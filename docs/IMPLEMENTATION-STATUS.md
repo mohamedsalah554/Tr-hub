@@ -1,42 +1,18 @@
 # Implementation Status
 
-## Current increment — Foundation and dashboard shell
-- Repository documentation and security guardrails added.
-- React + TypeScript + Vite single-app workspace initialized.
-- Arabic RTL dashboard shell and module navigation added.
-- Shared domain primitives package initialized.
-- Username/password authentication implementation contract documented.
-- GitHub Actions workflow added for typecheck and build.
+## Current increment — Member administration preview
+- Added an Arabic RTL member-management preview within the IAM module.
+- Added mock member records, local search, status filtering, summary counters, add/edit form, and local status transitions.
+- Added explicit preview-only notices: all changes are in component state and are not persisted to Supabase or any backend.
+- Account creation, username/password provisioning, and member-account linking remain intentionally unavailable pending server-side authorization and security implementation.
 
-## Explicitly not implemented yet
-- Authentication and username resolver.
-- Member/account provisioning.
-- RBAC enforcement and RLS policies.
-- Operational CRUD for the nine modules.
-- Supabase Edge Functions.
-- Production deployment and custom domain.
-
-## Database safety
-The existing Supabase project contains the IAM foundation tables and seed rows. RLS is enabled, and no RLS policies or Edge Functions have been confirmed in the current inspection. No database migration, grant, policy, Auth setting, account, or production data was changed in this increment.
+## Verified boundaries
+- This increment does not connect to Supabase.
+- It does not create, update, or delete real member records or authentication users.
+- Existing IAM unit tests and CI remain the baseline; run CI on this commit before considering the increment verified.
 
 ## Next implementation sequence
-1. Reconcile detailed IAM and permission design against the live schema.
-2. Finalize API request/response contracts and account lifecycle behavior.
-3. Define and test server-side authorization helpers and RLS policy matrix.
-4. Implement username/password resolver and account lifecycle functions in an isolated development environment.
-5. Build authenticated application shell and member administration.
-6. Implement modules 2–9 in approved dependency order.
-7. Add integration, authorization, and end-to-end tests before deployment.
-
-## Latest IAM foundation increment
-- Added shared IAM application contracts for member summaries, account summaries, roles, permissions, and account provisioning inputs/results.
-- Added deterministic username normalization and basic account lifecycle gate helpers.
-- Added a conservative v0.2 permission-matrix baseline with unresolved decisions and mandatory authorization test cases.
-- These are domain contracts and planning artifacts only; they do not enable authentication, grants, RLS policies, or live account provisioning.
-- CI verification for these latest commits is pending.
-
-## IAM domain test increment
-- Added unit tests for username normalization and allowed username format.
-- Added lifecycle tests distinguishing authentication eligibility from application access, including first-login password-change gating.
-- CI now runs unit tests before TypeScript checks and production build.
-- These tests cover pure domain helpers only; they do not replace server-side authorization, RLS, or integration tests.
+1. Review member fields and organizational positions against the approved data model.
+2. Add validation and focused tests for member create/update/status transitions.
+3. Define server-side member APIs and authorization tests.
+4. Only then connect the UI to protected backend operations.
