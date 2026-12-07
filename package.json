@@ -2,11 +2,20 @@
   "name": "tr-hub",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "npm run dev --workspace @tr-hub/web",
     "build": "npm run build --workspace @tr-hub/web",
-    "typecheck": "npm run typecheck --workspace @tr-hub/web"
+    "typecheck": "npm run typecheck --workspace @tr-hub/web",
+    "test": "vitest run"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
 }
