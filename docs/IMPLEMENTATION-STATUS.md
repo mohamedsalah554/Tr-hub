@@ -27,3 +27,10 @@ The existing Supabase project contains the IAM foundation tables and seed rows. 
 5. Build authenticated application shell and member administration.
 6. Implement modules 2–9 in approved dependency order.
 7. Add integration, authorization, and end-to-end tests before deployment.
+
+## Latest IAM foundation increment
+- Added shared IAM application contracts for member summaries, account summaries, roles, permissions, and account provisioning inputs/results.
+- Added deterministic username normalization and basic account lifecycle gate helpers.
+- Added a conservative v0.2 permission-matrix baseline with unresolved decisions and mandatory authorization test cases.
+- These are domain contracts and planning artifacts only; they do not enable authentication, grants, RLS policies, or live account provisioning.
+- CI verification for these latest commits is pending.
