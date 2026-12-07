@@ -1,0 +1,12 @@
+{
+  "name": "tr-hub",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev --workspace @tr-hub/web",
+    "build": "npm run build --workspace @tr-hub/web",
+    "typecheck": "npm run typecheck --workspace @tr-hub/web"
+  },
+  "engines": { "node": ">=20" }
+}
