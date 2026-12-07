@@ -34,3 +34,9 @@ The existing Supabase project contains the IAM foundation tables and seed rows. 
 - Added a conservative v0.2 permission-matrix baseline with unresolved decisions and mandatory authorization test cases.
 - These are domain contracts and planning artifacts only; they do not enable authentication, grants, RLS policies, or live account provisioning.
 - CI verification for these latest commits is pending.
+
+## IAM domain test increment
+- Added unit tests for username normalization and allowed username format.
+- Added lifecycle tests distinguishing authentication eligibility from application access, including first-login password-change gating.
+- CI now runs unit tests before TypeScript checks and production build.
+- These tests cover pure domain helpers only; they do not replace server-side authorization, RLS, or integration tests.
