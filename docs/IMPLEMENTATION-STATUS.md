@@ -4,7 +4,8 @@
 - Repository documentation and security guardrails added.
 - React + TypeScript + Vite single-app workspace initialized.
 - Arabic RTL dashboard shell and module navigation added.
-- Shared/validation package placeholders and Supabase function/test/seed guidance added.
+- Shared domain primitives package initialized.
+- Username/password authentication implementation contract documented.
 - GitHub Actions workflow added for typecheck and build.
 
 ## Explicitly not implemented yet
@@ -19,9 +20,10 @@
 The existing Supabase project contains the IAM foundation tables and seed rows. RLS is enabled, and no RLS policies or Edge Functions have been confirmed in the current inspection. No database migration, grant, policy, Auth setting, account, or production data was changed in this increment.
 
 ## Next implementation sequence
-1. Reconcile detailed approved IAM and permission design against the live schema.
-2. Define and test server-side authorization helpers and RLS policy matrix.
-3. Implement username/password resolver and account lifecycle functions.
-4. Build authenticated application shell and member administration.
-5. Implement modules 2–9 in approved dependency order.
-6. Add integration, authorization, and end-to-end tests before deployment.
+1. Reconcile detailed IAM and permission design against the live schema.
+2. Finalize API request/response contracts and account lifecycle behavior.
+3. Define and test server-side authorization helpers and RLS policy matrix.
+4. Implement username/password resolver and account lifecycle functions in an isolated development environment.
+5. Build authenticated application shell and member administration.
+6. Implement modules 2–9 in approved dependency order.
+7. Add integration, authorization, and end-to-end tests before deployment.
