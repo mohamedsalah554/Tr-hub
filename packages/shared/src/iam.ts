@@ -1,3 +1,5 @@
+import type { TechnicalRole } from "./index";
+
 /**
  * IAM application contracts.
  * These are API/domain shapes, not direct PostgreSQL row types.
