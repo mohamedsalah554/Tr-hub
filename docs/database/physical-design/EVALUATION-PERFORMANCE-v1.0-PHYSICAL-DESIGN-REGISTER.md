@@ -524,7 +524,7 @@ The approved logical module inventories and database-wide key convention establi
 
 ### 19.3 Explicitly unresolved
 - Final physical definitions and migration identifiers for the parent modules are not yet present in this repository; this section records logical target names only.
-- Actor FK mapping remains a separate decision in section 5.
+- Actor FK mapping is approved in section 21; physical DDL and local verification remain implementation work.
 - The transactional minimum-one-project-or-program link invariant remains open under blocker #7.
 
 
@@ -555,7 +555,7 @@ The user approved PostgreSQL deferred constraint triggers as the authoritative e
 Blocker #7 is CLOSED AS DESIGN. The trigger implementation, migration, security review, and local integrity/concurrency tests remain execution prerequisites.
 
 
-## 21. Actor identity FK mapping — proposal pending approval (2026-12-08)
+## 21. Actor identity FK mapping — APPROVED (2026-12-08)
 
 Read-only inspection of the existing `trhub` IAM schema confirms:
 - `trhub.user_accounts.id` is the technical account identity PK.
@@ -563,7 +563,7 @@ Read-only inspection of the existing `trhub` IAM schema confirms:
 - Existing IAM audit/assignment actor references (including `members.created_by/updated_by/archived_by`, `user_accounts.created_by/updated_by/archived_by`, `member_positions.assigned_by`, and `audit_log.actor_user_id`) target `trhub.user_accounts(id)`.
 - Business-member references such as `user_accounts.member_id` and `member_positions.member_id` target `trhub.members(id)`.
 
-### 21.1 Proposed EPM mapping
+### 21.1 Approved EPM mapping
 
 | EPM field purpose | Proposed physical column convention | FK target |
 |---|---|---|
@@ -576,7 +576,7 @@ Read-only inspection of the existing `trhub` IAM schema confirms:
 A person performing an action is always identified by their technical account (`user_accounts.id`), even when that account belongs to a committee Member. A person who is the subject, owner, or assignee of a business record is identified by the Member record (`members.id`). Do not overload one UUID column to mean both.
 
 ### 21.2 System-generated events
-For append-only EPM history, a human action must carry `actor_user_id UUID NOT NULL` -> `user_accounts(id)`. If approved workflows need autonomous system/service events, represent that explicitly with a constrained `actor_kind` (for example `User`, `System`, `Service`) and a nullable `actor_user_id`; enforce that `User` requires an account FK and `System/Service` requires a null account FK. Do not invent fake user accounts or use a polymorphic actor ID. This actor_kind extension is part of this proposal and needs approval.
+For append-only EPM history, a human action must carry `actor_user_id UUID NOT NULL` -> `user_accounts(id)`. If approved workflows need autonomous system/service events, represent that explicitly with a constrained `actor_kind` (for example `User`, `System`, `Service`) and a nullable `actor_user_id`; enforce that `User` requires an account FK and `System/Service` requires a null account FK. Do not invent fake user accounts or use a polymorphic actor ID. This actor_kind design is approved.
  
 ### 21.3 Referential integrity and nullability
 - All actor/account FKs use UUID -> `trhub.user_accounts(id)`; all Member subject/owner/assignee FKs use UUID -> `trhub.members(id)`.
@@ -586,5 +586,5 @@ For append-only EPM history, a human action must carry `actor_user_id UUID NOT N
 - An account being linked to a Member does not make `user_accounts.id` and `members.id` interchangeable; RLS evaluates account permissions and Member record scope separately.
 - No FK from an actor column to both tables, no unconstrained `actor_type + actor_id` polymorphic pair, and no implicit fallback from account ID to member ID.
 
-### 21.4 Decision requested
-Approve this actor mapping, including the explicit `actor_kind` distinction for autonomous System/Service history events, or request a change. Until approval, blocker #9 (actor FK mapping) remains OPEN and no EPM actor DDL is authorized.
+### 21.4 Approval and implementation gate
+Approved by the user on 2026-12-08, including the explicit `actor_kind` distinction for autonomous System/Service history events. **Blocker #9 (actor FK mapping) is CLOSED AS DESIGN.** Physical DDL must implement the mapping and constraints exactly as approved. This approval does not authorize applying migrations to live Supabase; physical implementation, local tests, and the separate live-change approval gate remain in force.
