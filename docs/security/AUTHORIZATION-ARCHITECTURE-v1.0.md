@@ -132,8 +132,18 @@ Acceptance cases IAM-001–IAM-094 are the specification baseline; executable te
 - Operational tables for modules 2–8 are not yet present in the live schema.
 - No helper functions, Edge Functions, new Auth users, or live permission changes were made.
 
+## Account lifecycle access policy (approved)
+The approved account-status behavior is:
+- `active`: may access protected application features according to effective permissions, record scope, field scope, and workflow rules.
+- `pending`: may access only the first-login password-change flow. No ordinary module/API access, profile access, or data reads are allowed.
+- `locked`: temporarily blocked from authentication/application access until an authorized administrative unlock process completes.
+- `disabled`: blocked from application access; existing sessions must fail protected-request checks.
+- `archived`: permanently unavailable for ordinary sign-in and protected application access; preserve records for audit/history.
+
+The server and database must enforce these states on every protected request, not only in the frontend. Password-change-only access for `pending` must be a dedicated narrowly scoped server flow that cannot be used to call ordinary APIs. State transitions must be audited. Account status is server-managed; users cannot change their own status.
+
 ## Decisions still required before implementation
-1. Confirm the exact set of account statuses that may access ordinary protected modules (for example, active only; pending must use password-change-only flow).
+1. Confirm whether Super Admin is a single reserved account or a role that may have more than one holder under an explicit recovery procedure.
 2. Confirm whether Super Admin is a single reserved account or a role that may have more than one holder under an explicit recovery procedure.
 3. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
 4. Finalize the session-to-JWT binding and revocation freshness target.
