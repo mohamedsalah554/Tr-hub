@@ -335,3 +335,12 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - EPM-001–EPM-262 remain documented acceptance criteria; no EPM SQL migrations or executable EPM RLS/integrity test suite exist yet.
 - Readiness decision: NOT READY for executable full-system DDL or live migration. Major design decisions remain approved; missing cross-module physical dictionaries, parent DDL, complete migration source history, EPM field-level dictionary, trusted workflows/triggers, RLS/projections, and executable tests must be completed first.
 - This review was documentation and read-only inspection only. No live Supabase schema, policies, grants, functions, triggers, Auth settings, accounts, or application data were changed.
+
+
+## Physical Implementation Plan v1.0 — 2026-12-08
+- Added `docs/database/PHYSICAL-IMPLEMENTATION-PLAN-v1.0.md`.
+- Defined implementation gates G0–G8: migration provenance, approved logical source catalog, physical dictionaries, dependency graph, constraints/indexes, trusted workflows/history, RLS/privacy, executable tests/CI, and separate deployment approval.
+- G0 is BLOCKED: live migration ledger contains versions 0002–0011, while the repository contains only the 0011 SQL source. Exact source files 0002–0010 must be recovered and verified before any new migration is created.
+- G1 is BLOCKED: detailed approved Master Database Design v1.0 inventories for all nine modules must be restored to source control; Database Overview is only a summary.
+- Proposed module order is explicitly provisional until the complete FK graph is derived.
+- No DDL, migration, or live Supabase change was performed.
