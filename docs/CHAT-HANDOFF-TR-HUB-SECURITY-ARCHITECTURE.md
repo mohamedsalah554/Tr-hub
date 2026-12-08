@@ -167,3 +167,12 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Approved multiple independent `IMPACT_FOLLOW_UPS` rows as the physical representation of logical `followup_schedule`; no JSON schedule. Each occurrence is independently authorized and includes its own planned time, Member owner, findings, status, and completion time.
 - Ownership alone does not grant access. Baseline and follow-up records remain restricted under EPM RLS rules.
 - Continue with remaining blockers: non-member workflow status/transition vocabulary; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model. No live DB changes.
+
+
+## EPM physical-design continuation — Impact Measurement Plan lifecycle approved (2026-12-08)
+- `IMPACT_MEASUREMENT_PLANS` exact statuses approved: Draft, Under_Review, Approved, Active, On_Hold, Completed, Cancelled, Archived.
+- Allowed transitions: Draft -> Under_Review; Under_Review -> Draft/Approved; Approved -> Active/Cancelled; Active -> On_Hold/Completed/Cancelled; On_Hold -> Active/Cancelled; Completed -> Archived; Cancelled -> Archived.
+- Completed/Cancelled cannot be directly reopened. Trusted workflow only; actor/time/status history required; reasons required for return, hold, cancellation, and exceptional administration. No hard deletion.
+- This lifecycle is specific to IMPACT_MEASUREMENT_PLANS and must not be generalized to other EPM tables.
+- Updated documentation and acceptance cases only. Live Supabase remains untouched.
+- Next EPM physical-design blocker: define exact lifecycle statuses/transitions for IMPACT_FOLLOW_UPS separately. Continue one workflow at a time; do not invent or reuse plan statuses.
