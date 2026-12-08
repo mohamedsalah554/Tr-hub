@@ -248,9 +248,9 @@ The user approved the three-layer immutable history architecture and proceeded t
 - Acceptance cases EPM-237–EPM-250 added. Design blocker #7 is closed; trigger DDL, migration, security review, and local tests remain. Live Supabase unchanged.
 
 
-## EPM actor FK mapping — proposal pending approval (2026-12-08)
+## EPM actor FK mapping — APPROVED (2026-12-08)
 - Existing IAM schema confirms `user_accounts.id` for technical actors and `members.id` for business Member identities; `user_accounts.member_id` is the relationship between them, not an ID equivalence.
-- Proposed human actor fields -> `trhub.user_accounts(id)`; evaluated/owned/assigned Member fields -> `trhub.members(id)`.
-- Proposed constrained actor_kind for User/System/Service history events, with a real account FK required for User events and NULL actor_user_id for autonomous events.
+- Approved human actor fields -> `trhub.user_accounts(id)`; evaluated/owned/assigned Member fields -> `trhub.members(id)`.
+- Approved constrained actor_kind for User/System/Service history events, with a real account FK required for User events and NULL actor_user_id for autonomous events.
 - Server derives actor identity and timestamps; historical references use ON DELETE RESTRICT.
-- Acceptance cases EPM-251–EPM-262 documented as proposals only. Await explicit approval before closing actor blocker or preparing actor DDL. Live Supabase remains unchanged.
+- Acceptance criteria EPM-251–EPM-262 are approved as design criteria; execution is pending. Actor mapping blocker #9 is CLOSED AS DESIGN. Physical DDL and local verification remain pending; live Supabase remains unchanged.
