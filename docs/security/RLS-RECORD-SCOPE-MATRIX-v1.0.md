@@ -693,10 +693,10 @@ Program evaluation: program_id, evaluator, trainer_quality, content_quality, del
 - Training enrollment, trainer assignment, attendance, or survey participation grants no evaluation access. Survey responses remain under Surveys Management. DELETE denied; audited void only.
 
 ### 12.11 IMPACT_MEASUREMENT_PLANS
-Impact plan references a project or program; fields methodology, baseline, followup_schedule, status, owner.
+Impact plan may cover a project, a program, or both. Physical relationships use typed junction tables IMPACT_PLAN_PROJECT_LINKS and IMPACT_PLAN_PROGRAM_LINKS; fields include methodology, baseline, followup_schedule, status, owner.
 - SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational plans in committee scope; Member published summary, or own assigned operational plan.
 - INSERT/UPDATE/status: Super Admin, exact delegated System Admin, or Deputy Admin with impact-plan permission.
-- DELETE denied; archive. Physical Design must enforce exactly one valid project/program parent. Related project/program visibility alone does not expose the plan.
+- DELETE denied; archive. Every plan must have at least one valid typed project/program link; both link types may coexist. Related project/program visibility alone does not expose the plan.
 
 ### 12.12 IMPACT_INDICATORS
 Child of plan_id; name, definition, unit, target nullable.
@@ -730,6 +730,20 @@ Actionable recommendation: source_type/source_id, recommendation, assigned_membe
 - Assigned Member may submit progress on own recommendation only; cannot reassign, change source/owner/due date, or close.
 - DELETE denied; cancel/archive. Source links and task links do not grant access to source entity or task; each target module independently authorizes access.
 
+
+
+### 12.17 IMPACT_PLAN_PROJECT_LINKS (typed relationship table)
+Relationship row linking one impact plan to one project using real FKs: plan_id and project_id; unique pair (plan_id, project_id).
+- SELECT: Super Admin all; System Admin exact delegated scope; Deputy Admin operational impact-plan scope; Member only when the linked plan is published or explicitly assigned to them, with safe relationship fields.
+- INSERT/UPDATE/DELETE: Super Admin; exact delegated System Admin; Deputy Admin only with impact-plan management permission. No Member writes.
+- Validate both the impact-plan scope and project scope. This link does not grant access to project internals or evaluation records. Use RESTRICT/no hard deletion for historical references.
+
+### 12.18 IMPACT_PLAN_PROGRAM_LINKS (typed relationship table)
+Relationship row linking one impact plan to one training/program record using real FKs: plan_id and program_id; unique pair (plan_id, program_id).
+- SELECT: Super Admin all; System Admin exact delegated scope; Deputy Admin operational impact-plan scope; Member only when the linked plan is published or explicitly assigned to them, with safe relationship fields.
+- INSERT/UPDATE/DELETE: Super Admin; exact delegated System Admin; Deputy Admin only with impact-plan management permission. No Member writes.
+- Validate both the impact-plan scope and program scope. This link does not grant access to training records, trainee data, or program evaluations. Use RESTRICT/no hard deletion for historical references.
+
 ## 13. Evaluation & Performance cross-table and field-security invariants
 
 1. Member monthly evaluations are mandatory; enforce one evaluation per Member and period. Only authorized Administration and Committee Chair evaluate/approve; System Admin requires exact active Super Admin delegation.
@@ -740,7 +754,7 @@ Actionable recommendation: source_type/source_id, recommendation, assigned_membe
 6. Project/program evaluations are restricted to authorized Administration and Committee Chair. Project-team membership, task assignment, training enrollment, trainer assignment, attendance, and survey participation confer no access.
 7. KPI measurements preserve target_snapshot, source, recorder, and measurement time; corrections append history.
 8. Committee performance reviews are monthly; preparer and approver separately attributed. Draft deliberations remain restricted; Members see published output only.
-9. Impact plan/indicator/measurement/follow-up children independently validate parent scope. An impact plan references exactly one project or program; linked evidence documents independently pass Documents Management authorization.
+9. Impact plan/indicator/measurement/follow-up children independently validate parent scope. An impact plan must link to at least one project and/or program through typed IMPACT_PLAN_PROJECT_LINKS and IMPACT_PLAN_PROGRAM_LINKS; both link types may coexist. Linked evidence documents independently pass Documents Management authorization.
 10. Annual performance review is analytical, not merely an average. Publishing summary does not disclose underlying private monthly evaluations.
 11. Recommendations do not grant access to their source or linked task. Assigned Members update only own permitted progress; reassignment, source/owner/due-date changes, and closure require separate authority.
 12. evaluator, prepared_by, approved_by, recorded_by, actor IDs, timestamps, ownership, and status transitions are validated/derived by trusted server workflows, never trusted from client input.
@@ -768,9 +782,9 @@ Use exact keys already present in the permission catalog. The following are acti
 
 ## 15. Evaluation & Performance Physical Design constraints (not SQL implementation)
 
-- Preserve the exact 16 approved entity names and logical relationships; this RLS increment adds no table or enum labels.
+- Preserve the exact 16 approved core entities. The approved Master Database Design also requires two typed relationship tables for impact-plan links: IMPACT_PLAN_PROJECT_LINKS and IMPACT_PLAN_PROGRAM_LINKS; these are supporting relation tables, not a change to the 16 core entities.
 - Evaluator/preparer/approver fields do not have uniformly specified FK targets. Resolve actor FKs against approved IAM in Physical Design; never trust client-supplied actor references.
-- IMPACT_MEASUREMENT_PLANS references either a project or program. Enforce exactly one valid parent using explicit nullable FKs plus CHECK or another approved typed-reference design; no unconstrained polymorphic FK.
+- IMPACT_MEASUREMENT_PLANS may cover a project, a program, or both. Implement the approved typed junction tables IMPACT_PLAN_PROJECT_LINKS and IMPACT_PLAN_PROGRAM_LINKS with real FKs and unique pairs. Enforce at least one link per plan transactionally; never use an unconstrained polymorphic FK.
 - PERFORMANCE_RECOMMENDATIONS.source_type/source_id is a logical polymorphic reference. Resolve to typed FK links or explicit constrained nullable FKs before SQL.
 - Define exact lifecycle labels/transitions for periods, evaluations, KPI measurements/reviews, project/program evaluations, impact plans/follow-ups, annual reviews, and recommendations from approved workflow records. Do not invent status values here.
 - Preserve score range 1–10 and completed weight total 100%; define weighted/final score precision and rounding without changing logical scoring.
