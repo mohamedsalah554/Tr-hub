@@ -79,3 +79,13 @@
 - System Admin cannot create/assign/modify Super Admin authority or exceed its delegation ceiling.
 - No audit-log access, data export, session revocation, or security-sensitive/global security settings. Narrow non-security settings require explicit delegation.
 - Added acceptance tests IAM-068–IAM-076. Live role grants, RLS, and database grants remain unchanged until executable authorization tests and secure policies are ready.
+
+
+## IAM increment — granular permission catalog v1.0
+- Added `docs/security/PERMISSION-CATALOG-v1.0.md` defining distinct keys for system settings, IAM/member/profile/account/role/session/audit/report operations and modules 2–8.
+- Defined module action separation: view/create/update/publish/approve/archive; no action implies another.
+- Defined separate sensitive-data permissions for evaluation responses, survey respondent identity, restricted documents, and sensitive member fields.
+- Recorded role grant strategy for Super Admin, System Admin, Deputy Admin, and Member, plus mandatory record/field/workflow/delegation/freshness/audit constraints.
+- Added acceptance cases IAM-077–IAM-094 for action separation, role scope, sensitive fields, workflow state, and revocation.
+- Supabase live schema remains unchanged: no new permission keys seeded, no role grants changed, no RLS policies or Data API grants enabled. The live IAM seed still has six legacy keys pending a tested replacement migration.
+- Next: map each operational table to its module and verified relationship scope; then implement executable authorization helper tests before any policy/grant migration.
