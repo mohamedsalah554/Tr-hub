@@ -82,7 +82,7 @@ Implement server-controlled lifecycle transitions, actor/time assignment, append
 Use the approved actor mapping: human actor identity -> `user_accounts(id)`; business Member identity -> `members(id)`; history `actor_kind` is constrained to User/System/Service with User requiring an account FK and autonomous System/Service requiring NULL actor_user_id.
 
 ### Gate G6 — Authorization and privacy
-Build a table-by-table permission/scope matrix before RLS. Keep Super Admin as sole global authority; System Admin receives only explicitly delegated technical permissions; Deputy Admin receives broad operational scope within the committee; Member access remains assigned/participating/personal with approved published-plan read exceptions.
+**DESIGN MATRIX IN PROGRESS.** The P&P matrix exists at `docs/security/RLS-RECORD-SCOPE-MATRIX-v1.0.md`; the companion modules 3–9 matrix is at `docs/security/RLS-RECORD-SCOPE-MATRIX-MODULES-3-9-v1.0.md`. Both are design artifacts only. Reconcile every physical table/column and final FK scope before policy SQL. Build a table-by-table permission/scope matrix before RLS. Keep Super Admin as sole global authority; System Admin receives only explicitly delegated technical permissions; Deputy Admin receives broad operational scope within the committee; Member access remains assigned/participating/personal with approved published-plan read exceptions.
 
 Implement and test:
 - verified Auth subject -> active user_accounts resolution;
@@ -138,7 +138,7 @@ Shared IAM and authorization primitives may be designed in parallel, but no new 
 | G3 Dependency graph | NOT STARTED | Verified FK graph and migration order |
 | G4 Constraints/indexes | NOT STARTED | DDL plus executable integrity/concurrency tests |
 | G5 Trusted workflows/history | NOT STARTED | DDL, routines, and transition/immutability tests |
-| G6 RLS/privacy | NOT STARTED | Policies/projections and positive/negative tests |
+| G6 RLS/privacy | DESIGN IN PROGRESS | P&P and modules 3–9 scope matrices documented; final column map, trusted helpers, policies and tests pending |
 | G7 CI/test proof | NOT STARTED | Reproducible successful test report |
 | G8 Deployment approval | NOT AUTHORIZED | Separate explicit approval |
 
