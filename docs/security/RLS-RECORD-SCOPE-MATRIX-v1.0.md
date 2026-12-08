@@ -788,7 +788,8 @@ Use exact keys already present in the permission catalog. The following are acti
 - PERFORMANCE_RECOMMENDATIONS.source_type/source_id is a logical polymorphic reference. Resolve to typed FK links or explicit constrained nullable FKs before SQL.
 - Define exact lifecycle labels/transitions for periods, evaluations, KPI measurements/reviews, project/program evaluations, impact plans/follow-ups, annual reviews, and recommendations from approved workflow records. Do not invent status values here.
 - COMMITTEE_KPI_MEASUREMENTS and COMMITTEE_PERFORMANCE_REVIEWS both reference MEMBER_EVALUATION_PERIODS through period_id; this is the approved canonical monthly-period relationship.
-- Preserve score range 1–10 and completed weight total 100%; define weighted/final score precision and rounding without changing logical scoring.
+- Preserve score range 1–10 and completed weight total 100%. Store weighted/final scores as NUMERIC(5,2), rounding once at the final calculation/storage boundary using PostgreSQL NUMERIC rounding; retain source criterion scores and applied-weight snapshots.
+- Store numeric KPI/impact targets, snapshots, and actual values as NUMERIC(18,6). The indicator `unit` defines interpretation; preserve source measurement precision on insert and round only for display/reporting.
 - Snapshot historical criteria, weights, KPI targets/definitions, and source context so later edits cannot rewrite prior results.
 - RLS is not column-level security. Member-safe results and published aggregates require safe views/RPCs/trusted projections excluding comments, drafts, private notes, raw evidence, and audit metadata.
 - Documentation only; do not deploy policies, grants, helpers, migrations, schema, seed data, Auth settings, accounts, or sessions in this increment.
