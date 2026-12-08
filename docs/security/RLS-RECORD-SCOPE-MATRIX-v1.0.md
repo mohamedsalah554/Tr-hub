@@ -799,3 +799,10 @@ Use exact keys already present in the permission catalog. The following are acti
 - Approved owner semantics: the owner of an impact measurement plan and the owner of an impact follow-up are committee Members.
 - Physical mapping: logical `owner` becomes `owner_member_id UUID NOT NULL` -> `trhub.members(id)`, `ON DELETE RESTRICT`, for both EPM entities. Ownership alone does not grant access; role, committee, record, field, and workflow checks remain mandatory.
 - This is a design-only decision. No live policy or database change was made.
+
+
+## EPM measurement-unit catalog — approved decision (2026-12-08)
+- Approved initial vocabulary: COUNT, PERCENTAGE, HOURS, DAYS, EGP, SCORE, OTHER (OTHER requires a custom unit label).
+- Future units may be added through system settings using a controlled `MEASUREMENT_UNITS` lookup/catalog. Only Super Admin may manage catalog entries; System Admin and Deputy Admin have read-only access. Referenced units cannot be hard-deleted; deactivate instead.
+- KPI/impact indicator unit references the catalog. Unit changes must not silently reinterpret historical values; block changes once measurements exist or use an audited version/change workflow. Numeric values remain NUMERIC(18,6), without implicit conversion.
+- Design only; no live RLS policies or database objects changed.
