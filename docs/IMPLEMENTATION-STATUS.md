@@ -247,3 +247,11 @@
 - Completed and Cancelled cannot be reopened by direct status update. Every transition is trusted-workflow-only, actor/time attributed, and status-history preserving; reasons required for return, hold, cancellation, and exceptional administration. No hard delete.
 - These statuses apply only to IMPACT_MEASUREMENT_PLANS; other EPM lifecycle vocabularies remain unresolved.
 - Updated physical-design register, RLS matrix, acceptance cases, and handoff as documentation only. No Supabase schema, migration, policy, grant, Auth, user, session, or data change.
+
+
+## EPM physical-design decision — Impact Follow-up lifecycle approved (2026-12-08)
+- Approved follow-up states: Scheduled, In_Progress, Completed, Overdue, Cancelled.
+- Overdue is derived/display-only when planned_at is in the past and the persisted state is not Completed or Cancelled. Persisted states: Scheduled, In_Progress, Completed, Cancelled. Clients cannot manually set/clear Overdue.
+- Allowed persisted transitions: Scheduled -> In_Progress/Cancelled; In_Progress -> Completed/Cancelled. Completed and Cancelled are terminal; exceptional correction needs a separately designed audited workflow. Cancellation requires a reason; completion requires required findings/data; actor/time are server-derived. No hard delete.
+- Owner designation alone grants no access; assigned owner may submit only explicitly permitted progress on own follow-up.
+- This lifecycle is specific to IMPACT_FOLLOW_UPS and is distinct from the Impact Measurement Plan lifecycle. Documentation only; no live Supabase changes.
