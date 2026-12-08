@@ -893,3 +893,12 @@ The following workflow definitions are table-specific. All status writes, actors
 - `linked_task_id` is a separate typed relationship. Task assignment, task visibility, project/program membership, and source visibility do not independently grant recommendation access.
 - Source and recommendation RLS are evaluated independently against exact committee scope, role, permission, field sensitivity, and workflow state. Source archiving does not delete or retarget the recommendation.
 - Source FKs use `ON DELETE RESTRICT`; source-to-recommendation lookup indexes do not grant SELECT access.
+
+
+## 21. EPM cross-module typed FK authorization — confirmed logical targets (2026-12-08)
+- EPM project references target `PROJECTS(id)`; program references target `TRAINING_PROGRAMS(id)`; evidence references target `DOCUMENTS(id)`; linked execution tasks target `TASKS(id)`. These are typed same-schema relationships, not polymorphic identifiers.
+- A valid FK proves record existence only. Every operation must independently validate committee scope, actor permission, field sensitivity, and source-record authorization.
+- Project visibility/team membership does not grant access to its EPM evaluation or impact plan. Program trainer/trainee/enrollment/attendance participation does not grant access to a program evaluation or impact plan.
+- A document's existence or attachment/link to a project/program does not grant access to its contents. EPM evidence access must be checked against the document's own confidentiality level, document access rules, and the user's exact EPM record scope.
+- Access to a linked task never grants access to its recommendation or the recommendation's source. Recommendation and task authorization remain independent.
+- Cross-module parent tables must be created before EPM FK migrations; use `ON DELETE RESTRICT` for historical references. Final physical parent DDL and local RLS tests remain required before executable migrations.
