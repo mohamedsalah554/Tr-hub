@@ -263,3 +263,16 @@
 - Separation of duties: recorder/submitter cannot verify the same measurement. Only Verified values count in confirmed impact reporting.
 - Corrections to Verified measurements create a linked new record; the prior value remains current until replacement verification, then becomes Superseded. Preserve actor/time/reason history; rejection and correction requests require reasons; no hard delete.
 - Documentation only. No Supabase schema, migration, RLS, grants, Auth, users, sessions, or data were changed.
+
+
+## EPM physical-design decision — consolidated lifecycle review approved (2026-12-08)
+The user authorized and approved one consolidated review of all remaining EPM lifecycle definitions. The physical-design register and RLS matrix now specify exact states, transition graphs, role boundaries, publication rules, and immutable-history behavior for:
+- MEMBER_EVALUATION_PERIODS; MEMBER_PERFORMANCE_EVALUATIONS (retaining its previously confirmed four labels); MEMBER_EVALUATION_CRITERIA (existing is_active boolean only); MEMBER_EVALUATION_SCORES and MEMBER_EVALUATION_WEIGHTS (inherit parent evaluation workflow, no independent status).
+- COMMITTEE_PERFORMANCE_INDICATORS; COMMITTEE_KPI_MEASUREMENTS; COMMITTEE_PERFORMANCE_REVIEWS.
+- PROJECT_EVALUATIONS; PROGRAM_EVALUATIONS.
+- IMPACT_INDICATORS; ANNUAL_PERFORMANCE_REVIEWS; PERFORMANCE_RECOMMENDATIONS.
+- Previously approved IMPACT_MEASUREMENT_PLANS, IMPACT_FOLLOW_UPS, and IMPACT_MEASUREMENTS remain unchanged.
+- Overdue is derived/display-only for follow-ups and recommendations. Approval is distinct from publication. Corrections to approved measurements/evaluations use linked replacement versions; no silent overwrite or hard delete.
+- Added consolidated acceptance coverage EPM-119 through EPM-172.
+- This closes the EPM lifecycle vocabulary blocker. Remaining blockers are structural/physical: typed recommendation source targets, exact cross-module FK names, transactional minimum-one-impact-plan-link enforcement, immutable correction/version tables/events, and final actor FK mapping.
+- Documentation only. No Supabase schema, migration, RLS, grants, Auth, users, sessions, or data were changed.
