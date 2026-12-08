@@ -442,3 +442,27 @@
 | EPM-098 | Client forges follow-up actor, timestamp, or lifecycle history | Reject/overwrite from trusted server; history is append-only |
 | EPM-099 | User attempts hard DELETE of follow-up or its history | Deny; retain history |
 | EPM-100 | User accesses follow-up only through parent plan/project/program visibility | Deny unless follow-up-specific relationship/permission independently passes |
+
+
+### EPM — Impact Measurement lifecycle acceptance cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-101 | Create a measurement with a client-forged lifecycle state or actor | Reject; trusted workflow assigns initial state/actor |
+| EPM-102 | Submit a valid Draft measurement | Allow Draft -> Submitted; append actor/time history |
+| EPM-103 | Reviewer requests correction without a reason/instructions | Reject |
+| EPM-104 | Return Submitted measurement for correction | Allow Submitted -> Needs_Correction with reviewer reason/instructions |
+| EPM-105 | Resubmit a corrected measurement | Allow Needs_Correction -> Submitted; retain prior review history |
+| EPM-106 | Recorder/submitter attempts to verify their own measurement | Deny, even if they otherwise hold review permission |
+| EPM-107 | Authorized independent reviewer verifies a valid Submitted measurement | Allow Submitted -> Verified; append actor/time history |
+| EPM-108 | Reject a Submitted measurement without a reason | Reject |
+| EPM-109 | Authorized independent reviewer rejects a Submitted measurement with reason | Allow Submitted -> Rejected; preserve history |
+| EPM-110 | Attempt to reopen or resubmit a Rejected measurement | Deny; require a new measurement record |
+| EPM-111 | Include Draft/Submitted/Needs_Correction/Rejected/Superseded measurement in confirmed impact totals | Exclude; only Verified values count |
+| EPM-112 | Edit/overwrite a Verified measurement in place | Deny; require a linked replacement record |
+| EPM-113 | Supersede a Verified measurement before its replacement is Verified | Deny; prior verified value remains current |
+| EPM-114 | Verify a linked replacement measurement and supersede the prior Verified record | Allow through trusted atomic workflow; preserve both records and link/history |
+| EPM-115 | Client attempts to forge verification actor/time, status history, or supersession link | Reject/overwrite from trusted server; history is append-only |
+| EPM-116 | Access measurement/evidence solely through indicator or document linkage without independent scope | Deny |
+| EPM-117 | User attempts hard DELETE of measurement or review history | Deny; retain history |
+| EPM-118 | System Admin attempts measurement review without exact active Super Admin delegation | Deny |
