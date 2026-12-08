@@ -328,3 +328,300 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 - Build executable tests with isolated synthetic fixtures before policy/grant migration.
 - Do not apply live Supabase policies, grants, helper functions, schema changes, Auth changes, users, sessions, or seed changes as part of this matrix work.
 - Table/column details that are not present in the approved logical dictionary must be resolved during Physical Database Design; do not invent columns to make a policy fit.
+
+
+## 4. Training Management — table-by-table RLS record-scope matrix
+
+**Approved module baseline:** Training Management v1.0; 18 entities. This section translates the approved logical entities and previously approved workflows into row/field access boundaries. It does not add entities or change the workflow.
+
+### 4.1 Module-wide role and workflow rules
+
+| Actor | Training Management scope |
+|---|---|
+| Super Admin | Full module authority, including the attendance-correction exception and sensitive audit/correction records. |
+| System Admin | No blanket access. Only the exact Training Management actions and records explicitly delegated by Super Admin; never infer access from the role label. |
+| Deputy Admin | Broad operational authority within committee scope: create, view, update, publish, approve, and archive operational training records, subject to sensitive-field, workflow, and document restrictions. |
+| Member | Own, assigned, participating, or explicitly shared scope only. No trainee registration or self-service enrollment. A Member linked as a trainee may see only their own permitted training records. |
+| External trainee / external trainer | No account or direct system access is created by the TRAINEES/TRAINERS record. Access is through authorized committee operators unless a separate future identity/access design is approved. |
+| Public visitor | No access to Training Management tables. Public survey responses, if enabled, remain isolated in Surveys Management. |
+
+**Action notation:** SA = Super Admin; SY = System Admin with exact active delegation; DA = Deputy Admin with the matching operational action and committee scope; M-OWN = own linked trainee/member record; M-ASSIGNED = explicitly assigned trainer/evaluator or other authorized training work; M-PARTICIPANT = enrolled participant's own program/session scope; — = deny. DELETE is denied for all roles; use archive, revoke, or controlled correction workflows.
+
+**Approved workflow constraints carried forward:**
+- Preserve the three approved program types; do not add or reinterpret program types in the RLS layer. Delivery mode remains `In_Person`, `Online`, or `Hybrid`.
+- Preserve the approved audience categories (Committee Members, Entity Members, External) as targeting/scope data; audience eligibility does not itself create enrollment.
+- Enrollment is manually created by authorized Admin/Deputy operators, individually or through controlled bulk import. No trainee self-registration and no waitlist. Preserve the six approved enrollment states and their approved transitions; do not invent extra states or transitions in policy code.
+- A trainee is a separate record from a committee Member and from a user account. `TRAINEES.member_id` is nullable; external trainees have no login.
+- Attendance values remain `Present`, `Absent`, `Late`, and `Excused`. Attendance is saved directly per session. Present + Late count toward attendance metrics; Excused is excluded. Preserve who originally recorded attendance.
+- Only Super Admin may correct attendance after initial save. Every correction requires a reason and an immutable before/after correction log.
+- Session evaluation and final program evaluation remain separate and identity-linked. One optional survey may be linked to a session and a separate final survey to the program; survey response access is independently enforced by Surveys Management.
+- Certificates are not added as a new Training table in this matrix; certificate/document access remains governed by the approved separate scope and central Documents Management.
+
+### 4.2 TRAINING_PROGRAMS
+
+**Relationship:** root training program; owns sessions, enrollments, and program-trainer links.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All committee programs | Explicitly delegated program scope | All committee programs | Published/visible programs targeted to the Member's audience, plus own enrolled programs |
+| INSERT / UPDATE | Allow | Exact delegated action | Allow with training create/update permission | Deny |
+| Publish / approve / archive | Allow | Exact delegated action | Matching permission + valid workflow | Deny |
+| DELETE | Deny | Deny | Deny | Deny |
+
+**Field controls:** Members receive only published program details and safe registration/schedule information relevant to their audience or own enrollment. Hide draft content, internal planning notes, restricted partner details, import data, and administrative fields. Program visibility does not create an enrollment. Enforce registration windows and capacity in the trusted workflow; do not treat RLS as a substitute for transactional capacity checks.
+
+### 4.3 TRAINERS
+
+**Relationship:** trainer profile; `member_id` is nullable. Internal trainers may link to a committee Member; external trainers do not require a user account.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated trainer scope | All operational trainer profiles | Own linked internal-trainer profile, or safe public-in-program profile when assigned/participating |
+| INSERT / UPDATE | Allow | Exact delegated action | Allow with trainer-management permission | Deny |
+| Activate / deactivate / archive | Allow | Exact delegated action | Matching permission + workflow | Deny |
+| DELETE | Deny | Deny | Deny | Deny |
+
+**Field controls:** Expose only name, category, relevant professional profile, and approved contact channel to users with a valid program/session relationship. Personal contact details and internal notes remain restricted to authorized training operators. A `member_id` link does not grant IAM access or expose the Member's account/profile. An external trainer record never creates a login.
+
+### 4.4 TRAINER_SPECIALTIES
+
+**Relationship:** child records of `TRAINERS`; multiple specialties may belong to one trainer.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated scope | All operational specialties | Only where the parent trainer profile is visible |
+| INSERT / UPDATE | Allow | Exact delegated action | Trainer-profile management permission | Deny |
+| DELETE | Deny; deactivate/archive parent detail | Deny | Deny | Deny |
+
+**Controls:** Parent trainer visibility is required but not sufficient to reveal other private trainer fields. No independent access by guessing `trainer_id`.
+
+### 4.5 TRAINER_QUALIFICATIONS
+
+**Relationship:** child records of `TRAINERS`; optional `document_id` references central Documents Management.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT metadata | All | Delegated scope | Operational qualification metadata | Only approved qualification summary needed for a visible trainer |
+| SELECT linked document | Per document policy | Per exact delegation + document policy | Per document policy | Only if document policy independently allows |
+| INSERT / UPDATE | Allow | Exact delegated action | Trainer-profile management permission | Deny |
+| DELETE | Deny; archive detail | Deny | Deny | Deny |
+
+**Controls:** The row never bypasses `DOCUMENTS.confidentiality_level`, document access rules, version authorization, or storage authorization. Do not expose storage keys.
+
+### 4.6 TRAINER_EXPERIENCES
+
+**Relationship:** child records of `TRAINERS`; records role, organization, description, and period.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated scope | Operational experience records | Only approved experience summary for a visible trainer |
+| INSERT / UPDATE | Allow | Exact delegated action | Trainer-profile management permission | Deny |
+| DELETE | Deny; archive detail | Deny | Deny | Deny |
+
+**Controls:** A visible trainer card may expose a safe summary; private internal notes or personal data are not inherited through the parent relationship.
+
+### 4.7 TRAINER_CERTIFICATIONS
+
+**Relationship:** child records of `TRAINERS`; optional `document_id` references a central document.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT metadata | All | Delegated scope | Operational certification metadata | Approved certification summary for a visible trainer |
+| SELECT linked document | Per document policy | Per exact delegation + document policy | Per document policy | Only if document policy independently allows |
+| INSERT / UPDATE | Allow | Exact delegated action | Trainer-profile management permission | Deny |
+| DELETE | Deny; archive detail | Deny | Deny | Deny |
+
+**Controls:** Certification metadata does not grant access to the underlying file. Central document confidentiality and version/storage checks remain mandatory.
+
+### 4.8 PROGRAM_TRAINERS
+
+**Relationship:** typed many-to-many link between `TRAINING_PROGRAMS` and `TRAINERS`; includes trainer role.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated scope | All operational program-trainer links | Only for a visible/enrolled program or own linked internal-trainer assignment |
+| INSERT / UPDATE / remove assignment | Allow | Exact delegated assignment action | Program trainer-management permission | Deny |
+| DELETE | Deny hard delete; end/revoke assignment through workflow | Deny | Deny | Deny |
+
+**Controls:** A link grants only the trainer's assigned program scope. It does not grant access to trainee contact data, attendance mutation, evaluations, other programs, or project/committee records. External trainers have no direct login by virtue of this link.
+
+### 4.9 TRAINING_SESSIONS
+
+**Relationship:** belongs to one `program_id`; session delivery mode is independent of program delivery mode.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated scope | All committee sessions | Own enrolled-program sessions; or sessions in explicitly shared/assigned scope |
+| INSERT / UPDATE | Allow | Exact delegated action | Training session-management permission | Deny |
+| Publish / cancel / reschedule | Allow | Exact delegated action | Matching permission + valid workflow | Deny |
+| DELETE | Deny; cancel/archive | Deny | Deny | Deny |
+
+**Field controls:** Members receive safe schedule, delivery mode, venue/meeting URL, and session status only for a visible program in which they are enrolled or explicitly included. Hide draft sessions and internal operational notes. A program's visibility alone does not reveal unpublished sessions.
+
+### 4.10 SESSION_TRAINERS
+
+**Relationship:** assigns trainers to a specific `session_id`; includes trainer role.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated scope | All operational session-trainer assignments | Own internal-trainer assignment, or safe trainer list for own enrolled session |
+| INSERT / UPDATE / remove assignment | Allow | Exact delegated action | Session trainer-management permission | Deny |
+| DELETE | Deny hard delete; revoke/end assignment | Deny | Deny | Deny |
+
+**Controls:** Session assignment is narrower than program assignment. It does not expose other sessions, trainee lists, attendance edits, or evaluation records. External trainer records remain non-authenticated.
+
+### 4.11 TRAINEES
+
+**Relationship:** separate person record; nullable `member_id` links a committee Member when applicable. No trainee login is created.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Exact delegated trainee-data scope | Operational trainee records needed for training administration | Own record only when `member_id` matches the authenticated Member |
+| INSERT / UPDATE | Allow | Exact delegated action | Trainee registration/management permission | Deny |
+| Archive / merge duplicate | Allow with audit | Exact delegated action | Matching permission + controlled workflow | Deny |
+| DELETE | Deny | Deny | Deny | Deny |
+
+**Field controls:** Trainee contact data is sensitive. Members see only their own safe profile fields, never other trainees. An internal Member's linked trainee row does not expose their user account, credentials, or unrelated member data. External trainees are inaccessible to direct end users.
+
+### 4.12 ENROLLMENTS
+
+**Relationship:** one enrollment per `(program_id, trainee_id)`; exactly six approved states, no waitlist.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated scope | All committee enrollments | Own enrollment only |
+| INSERT / register | Allow | Exact delegated enrollment action | Authorized manual registration permission | Deny |
+| UPDATE state / administrative fields | Allow | Exact delegated action | Enrollment-management permission + approved transition | Deny |
+| Cancel / withdraw / archive | Allow | Exact delegated action | Matching workflow permission | Deny |
+| DELETE | Deny | Deny | Deny | Deny |
+
+**Controls:** Members cannot self-enroll, change enrollment status, or alter registration timestamps. Capacity, registration window, duplicate enrollment, and six-state transition rules are enforced transactionally in the trusted service. Enrollment visibility does not expose other trainees in the same program.
+
+### 4.13 TRAINEE_IMPORT_BATCHES
+
+**Relationship:** controlled bulk-import batch; records uploader, source file, status, and import time.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Exact delegated import scope | Training import operators | Deny |
+| INSERT / upload / process | Allow | Exact delegated import action | Bulk trainee-import permission | Deny |
+| UPDATE status / retry / finalize | Allow | Exact delegated action | Import workflow permission | Deny |
+| DELETE | Deny; cancel/archive batch | Deny | Deny | Deny |
+
+**Controls:** Batch file metadata and imported personal data are restricted. Source files are handled through approved storage/document controls; never expose raw storage keys. Import permission does not grant data export permission. Record uploader and processing actor server-side.
+
+### 4.14 TRAINEE_IMPORT_ROWS
+
+**Relationship:** child of one `batch_id`; includes row number, raw data, validation status, matched trainee, and error message.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Exact delegated import scope | Authorized import operators only | Deny |
+| INSERT / validate / match | Trusted import workflow | Exact delegated import action | Bulk import workflow permission | Deny |
+| UPDATE validation result / match | Trusted import workflow | Exact delegated action | Controlled import correction workflow | Deny |
+| DELETE | Deny; retain audit/history | Deny | Deny | Deny |
+
+**Controls:** `raw_data` and `error_message` may contain personal data and must never be returned to ordinary Member views. A matched trainee reference does not grant access to the trainee record. Do not allow client-side editing of trusted validation or match outcomes.
+
+### 4.15 ATTENDANCE
+
+**Relationship:** one attendance row per `(session_id, trainee_id)`; initial attendance is saved directly per session.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Exact delegated attendance scope | Committee attendance operators; assigned session trainers only to the minimum required roster/attendance view | Own attendance only when linked trainee/member record matches |
+| INSERT initial attendance | Allow | Exact delegated attendance-entry action | Authorized attendance-entry permission | Deny |
+| UPDATE after initial save | Correction workflow only | Deny | Deny | Deny |
+| DELETE | Deny | Deny | Deny | Deny |
+
+**Controls:** enforce `UQ(session_id, trainee_id)` and verify the trainee has an enrollment in the same program as the session. Initial recorder and timestamp are server-derived and immutable. Values are only `Present`, `Absent`, `Late`, or `Excused`. Present + Late count; Excused is excluded from attendance metrics. Only Super Admin can correct a saved record, and only through the correction workflow below. Assigned trainers are read-only.
+
+### 4.16 ATTENDANCE_CORRECTION_LOG
+
+**Relationship:** append-only before/after log for a corrected `attendance_id`; correction reason is mandatory.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Deny unless a future explicit security review authorizes a narrow non-audit projection | Deny | Deny |
+| INSERT | Trusted Super Admin correction workflow only | Deny | Deny | Deny |
+| UPDATE / DELETE | Deny; append a new correction event if a correction is required | Deny | Deny | Deny |
+
+**Controls:** only Super Admin may initiate attendance correction. Require a non-empty reason and preserve old status, new status, corrected_by, and corrected_at. Actor/time are server-derived. This is a protected audit record; Deputy Admin and System Admin do not receive audit access by implication.
+
+### 4.17 PERFORMANCE_EVALUATION_CRITERIA
+
+**Relationship:** shared criterion definitions used by trainee performance evaluations; active flag controls availability.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Delegated scope | Operational criteria | Only criteria necessary to understand own evaluation, when exposed through a safe projection |
+| INSERT / UPDATE / activate / deactivate | Allow | Exact delegated action | Training evaluation-criteria management permission | Deny |
+| DELETE | Deny; deactivate | Deny | Deny | Deny |
+
+**Controls:** changing a criterion does not rewrite historical evaluation meaning. Preserve the criterion snapshot/relationship required by the approved evaluation record; any missing snapshot mechanics are resolved in Physical Design, not invented in RLS. No Member may alter criteria.
+
+### 4.18 TRAINEE_PERFORMANCE_EVALUATIONS
+
+**Relationship:** identity-linked evaluation for one trainee and program; optional `session_id` distinguishes session evaluation from final program evaluation; evaluator attribution is retained.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Exact delegated evaluation scope | Operational evaluation records; sensitive evaluator notes only with separate explicit permission or when the Deputy is the assigned evaluator | Own evaluation only when trainee is linked to authenticated Member; safe result projection |
+| INSERT | Allow | Exact delegated evaluation action | Authorized evaluator/assessment workflow | Deny |
+| UPDATE / submit / approve | Allow | Exact delegated action | Assigned evaluator or matching evaluation workflow permission | Deny |
+| DELETE | Deny; invalidate/void through audited workflow | Deny | Deny | Deny |
+
+**Controls:** keep session evaluation separate from final program evaluation. An assigned trainer/evaluator may access only the evaluation work explicitly assigned to them. Members may not view another trainee's evaluation or private evaluator notes. External trainees have no direct account access. Survey responses linked to a session/program are not exposed through this table; Surveys Management independently enforces respondent identity/anonymity and response permissions.
+
+### 4.19 TRAINEE_PERFORMANCE_SCORES
+
+**Relationship:** child score rows linking one evaluation to one criterion; includes score and notes.
+
+| Operation | SA | SY | DA | Member |
+|---|---|---|---|---|
+| SELECT | All | Exact delegated scope | Operational score scope; private notes remain restricted | Own score/result only through safe projection |
+| INSERT | Trusted evaluation workflow | Exact delegated evaluation action | Assigned evaluator/authorized assessment workflow | Deny |
+| UPDATE | Audited correction/reopen workflow only | Exact delegated correction workflow | Audited correction/reopen workflow only | Deny |
+| DELETE | Deny | Deny | Deny | Deny |
+
+**Controls:** validate that the criterion belongs to the evaluation's allowed criteria set. Do not expose notes merely because the Member can view their final score. Preserve identity, evaluator, and timestamps; history/correction mechanics must be explicit in the trusted workflow.
+
+## 5. Training cross-table and field-security invariants
+
+1. A visible program does not automatically expose all trainees, enrollments, attendance, import batches, evaluations, or trainer private details.
+2. An enrollment grants only the trainee's own program/session participation scope. It does not grant access to other participants or the complete program administration workspace.
+3. A program-trainer link grants only assigned trainer scope. A session-trainer link grants only the specific session scope. Neither grants trainee-data mutation or attendance correction.
+4. Internal trainer `member_id` linkage is not an IAM grant. External trainers and trainees have no login through their Training records.
+5. `TRAINEES.member_id` is resolved server-side from the authenticated Member relationship; clients cannot forge another person's trainee link.
+6. Every child table independently checks its parent scope. Guessed UUIDs, joins, counts, filters, and storage URLs must not reveal inaccessible records.
+7. Documents linked from trainer qualifications/certifications are independently checked by Documents Management, including confidentiality level, access rules, version, and storage object.
+8. Survey links are not authorization grants. Session and final program surveys use Surveys Management policies; anonymous response identity must remain separated.
+9. Attendance correction is a protected Super Admin-only workflow with mandatory reason and append-only before/after record. Neither System Admin nor Deputy Admin can correct attendance.
+10. Enrollment capacity, registration dates, duplicate prevention, and allowed status transitions require transactional server validation; do not rely on row policies alone.
+11. No Training table grants data export. Report/export remains Super Admin only under the approved global boundary.
+12. Hard DELETE is denied. Use archive, cancellation, withdrawal, revocation, or audited invalidation according to each workflow.
+
+## 6. Training permission-key mapping
+
+Use the existing catalog vocabulary and the exact permission keys defined there. These action families are not blanket grants:
+
+| Table family | Required action families |
+|---|---|
+| Programs / sessions | `training.view`, `training.create`, `training.update`, `training.publish`, `training.approve`, `training.archive` |
+| Trainers / trainer details / program and session trainer links | Training view/update plus explicit trainer assignment/profile-management actions, if present in the catalog; missing granular keys are recorded for Physical Design/catalog reconciliation, not silently invented here |
+| Trainees / enrollments | Training view/create/update plus explicit trainee-registration/enrollment actions; Member self-registration remains denied |
+| Import batches / rows | Explicit bulk-import action, separately delegated; never infer export permission |
+| Attendance | Explicit attendance-entry action; correction is Super Admin-only and not delegated to System Admin or Deputy Admin |
+| Evaluation criteria / evaluations / scores | Training view/update plus explicit evaluator assignment/assessment actions; sensitive evaluator notes require separate explicit permission |
+| Correction log | Super Admin protected correction/audit action only |
+
+Deputy Admin's approved broad operational role applies within committee scope and workflow. System Admin requires exact active Super Admin delegation. Member scope remains own/assigned/participating/shared. Direct grants cannot exceed the grantor's delegation ceiling.
+
+## 7. Training implementation and unresolved physical-design details
+
+- Preserve the approved six enrollment states and no-waitlist rule; the logical dictionary records the count but does not enumerate the literal labels. The existing approved workflow's exact labels/transitions must be carried verbatim into CHECK constraints/tests during Physical Design; do not invent alternatives.
+- Preserve the approved three program types. The logical dictionary names `program_type` but does not enumerate its literal values; carry the approved values from the Training workflow decision record into the physical constraint without broadening the set.
+- The logical dictionary's `evaluator` field does not specify whether it is a user-account or member reference. Resolve its exact FK target during Physical Design; RLS must bind it to the authenticated actor and assigned evaluation, not trust client input.
+- No extra certificate table or trainer/trainee login model is introduced by this matrix.
+- Any safe column projection, evaluator-note separation, import-file storage authorization, and append-only correction enforcement must be implemented in trusted server endpoints/views plus RLS; RLS alone is not column-level security.
+- Do not deploy policies, grants, helpers, migrations, schema changes, seed data, Auth settings, accounts, or sessions as part of this documentation increment.
