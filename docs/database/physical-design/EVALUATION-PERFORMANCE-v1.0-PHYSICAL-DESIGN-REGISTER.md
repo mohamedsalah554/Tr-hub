@@ -102,7 +102,7 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 1. CLOSED (2026-12-08): exact lifecycle labels and valid transitions for all EPM workflows are approved in section 16; member-evaluation labels remain the previously confirmed four values.
 2. CLOSED: KPI measurements and committee reviews use the canonical monthly `MEMBER_EVALUATION_PERIODS` record through `period_id`.
 3. CLOSED: measurement-unit catalog vocabulary and numeric precision are approved; see sections 4 and 11.
-4. OPEN: typed source targets and allowed source kinds for `PERFORMANCE_RECOMMENDATIONS`; the logical `source_type/source_id` pair must not become an unconstrained polymorphic FK.
+4. CLOSED AS DESIGN (2026-12-08): `PERFORMANCE_RECOMMENDATIONS` typed source targets and eligibility states approved in section 18.5. DDL still requires exact cross-module physical target names.
 5. CLOSED: impact plan and follow-up owner is a Member mapped to `owner_member_id`; see section 10.
 6. OPEN: confirm exact FK names/target table names for Planning & Projects, Training Management, and Documents Management against their final physical schemas.
 7. OPEN: implement and test the transactional invariant that every impact plan has at least one typed project/program link.
@@ -484,5 +484,9 @@ For member evaluations, the workflow may validate the `Closed` state without cop
 - The recommendation source FK is immutable. Changing the linked task does not change the source. Recommendation lifecycle remains the separately approved graph in section 16.11; linked task lifecycle remains independent.
 - Source records are retained by `ON DELETE RESTRICT`. Archiving a source does not rewrite or erase the recommendation's origin; authorization still applies to each record independently.
 
-### 18.5 Decision requested
-Approve or revise the five proposed source kinds and their eligibility states in 18.1. Until this list is approved, keep blocker #4 OPEN and do not generate DDL for recommendation source references.
+### 18.5 Approval record — approved 2026-12-08
+The user approved all five proposed source kinds and eligibility states exactly as listed in 18.1. The five typed nullable FK columns, exactly-one-source CHECK, `ON DELETE RESTRICT`, per-source partial indexes, immutable source reference, and trusted source-state/scope validation are approved as the physical design. The logical `source_type/source_id` pair must not be implemented as an unconstrained polymorphic reference.
+
+The approved source eligibility remains table-specific: member evaluation `Closed`; committee performance review `Approved`; project evaluation `Approved`; program evaluation `Approved`; annual performance review `Approved` or `Published`. Multiple recommendations may reference the same source. The linked task remains a separate relationship and never replaces the source.
+
+Blocker #4 is CLOSED AS DESIGN. Exact physical table/key names, source-row RLS, and local workflow tests remain implementation prerequisites. This approval does not authorize DDL or changes to live Supabase.
