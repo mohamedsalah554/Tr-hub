@@ -5,6 +5,11 @@
 **Target:** PostgreSQL 17.12, schema `trhub`.  
 **Purpose:** Preserve approved entity names and confirmed relationships while identifying the missing field-level source. No column names beyond verified cross-module contract names are invented here.
 
+## 0. Source recovery checkpoint — 2026-12-08
+The original Library artifacts `TR_Hub_Unified_ERD_Data_Dictionary_v0.9.docx` and `TR_Hub_Master_Database_Design_v1.0_Review_Draft.docx` have been recovered. The v0.9 source contains core field summaries for the approved 16 logical entities; the v1.0 conflict-resolution section resolves task context into three typed physical link tables and separates task-level from assignment-level status history. The logical inventory remains 16; the reconciled physical inventory is 19 tables. See `docs/database/physical-design/PLANNING-PROJECTS-SOURCE-RECONCILIATION-v1.0.md` for the traceable source-to-physical mapping and remaining gaps.
+
+The recovered source is a logical/core-field summary, not a complete per-column PostgreSQL dictionary. No migration is authorized by this checkpoint.
+
 ## 1. Approved entity inventory
 
 | # | Logical entity | Physical table candidate | Field dictionary | DDL readiness |
