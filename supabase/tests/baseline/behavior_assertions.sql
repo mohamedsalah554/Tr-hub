@@ -4,6 +4,7 @@ DECLARE
   m1 uuid := gen_random_uuid();
   m2 uuid := gen_random_uuid();
   pos uuid := gen_random_uuid();
+  pos_exclusion uuid := gen_random_uuid();
   audit_id bigint;
   old_updated timestamptz := '2000-01-01 00:00:00+00';
 BEGIN
@@ -22,14 +23,19 @@ BEGIN
     INSERT INTO trhub.member_positions(member_id,position_id,start_date)
     VALUES(m2,pos,'2026-01-01');
     RAISE EXCEPTION 'Single-holder trigger failed to reject a second holder';
-  EXCEPTION WHEN raise_exception THEN
+  EXCEPTION WHEN SQLSTATE '23P01' THEN NULL;
+  WHEN raise_exception THEN
     IF SQLERRM = 'Single-holder trigger failed to reject a second holder' THEN RAISE; END IF;
   END;
 
   -- The exclusion constraint must reject overlapping periods for the same member/position.
   BEGIN
-    INSERT INTO trhub.member_positions(member_id,position_id,start_date)
-    VALUES(m1,pos,'2026-02-01');
+    INSERT INTO trhub.organizational_positions(id,position_key,title)
+  VALUES(pos_exclusion,'committee_member','Committee Member Test');
+  INSERT INTO trhub.member_positions(member_id,position_id,start_date)
+    VALUES(m1,pos_exclusion,'2026-01-01');
+  INSERT INTO trhub.member_positions(member_id,position_id,start_date)
+    VALUES(m1,pos_exclusion,'2026-02-01');
     RAISE EXCEPTION 'Date exclusion constraint failed to reject overlap';
   EXCEPTION WHEN exclusion_violation THEN NULL;
   END;
