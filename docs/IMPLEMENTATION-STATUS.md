@@ -442,3 +442,16 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - These checks made no live schema, policy, grant, Auth, or data changes.
 - Continue implementation on the existing project. Do not replay the baseline against existing IAM objects. Preserve IAM seed data and fail-closed RLS. Operational-module migrations remain gated by complete approved physical dictionaries, cross-module dependencies, trusted workflows, RLS/projections, migration provenance handling, and executable tests.
 - Current status: **EXISTING PROJECT RETAINED; LIVE BASELINE PREFLIGHT PASSED; FULL LOCAL SUPABASE BASELINE TEST PASSED; OPERATIONAL DDL NOT YET READY**.
+
+
+## Physical-design continuation — source reconciliation increment (2026-12-08)
+- Recovered the original Library design artifacts and reconciled the approved entity inventories across all nine modules.
+- Added `docs/database/physical-design/PLANNING-PROJECTS-v1.0-PHYSICAL-DATA-DICTIONARY.md`: source-confirmed core fields for the approved 16 logical Planning & Projects entities and the 19-table physical mapping (three typed task-context link tables plus assignment-level history).
+- Added `docs/database/physical-design/TRAINING-MANAGEMENT-v1.0-PHYSICAL-DATA-DICTIONARY.md`: all 18 approved Training entities, source fields, dependencies, invariants, and unresolved physical details.
+- Added `docs/database/physical-design/MODULES-5-9-SOURCE-RECONCILIATION-v1.0.md`: detailed inventories and source field/type proposals for Meetings & Approvals (9), Documents (8), Communication & Notifications (9 new tables, reusing IAM NOTIFICATIONS), Surveys (11), and Reports & Analytics (7).
+- Added `docs/database/physical-design/CROSS-MODULE-DEPENDENCY-GRAPH-v1.0.md`: source-derived FK edges, circular-reference handling, provisional migration batches, and cross-module security invariants.
+- Updated `docs/database/LOGICAL-SOURCE-CATALOG-v1.0.md` and `docs/database/PHYSICAL-IMPLEMENTATION-PLAN-v1.0.md`: G1 entity inventory is closed; G2 physical dictionaries and G3 final dependency ordering remain in progress.
+- EPM remains documented in `docs/database/physical-design/EPM-v1.0-PHYSICAL-DATA-DICTIONARY-AND-DEPENDENCY-AUDIT.md` with 16 core entities and supporting typed structures.
+- No live Supabase DDL, migration, RLS policy, grant, Auth setting, account, or data change was performed. No migration 0012 was created or applied.
+- G0 remains blocked: exact historical migration SQL sources 0002–0010 are still absent and must not be reconstructed from names.
+- Next physical-design work: close remaining P&P/Training field gaps; reconcile IAM logical fields to the live catalog; resolve module 5–9 workflow gaps; finalize per-table actor/audit, FK delete, retention, and RLS matrices; then generate isolated executable tests.
