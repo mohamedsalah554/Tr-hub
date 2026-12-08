@@ -223,14 +223,14 @@
 - User approved that impact measurement plan owners and impact follow-up owners are committee Members.
 - Physical mapping recorded: logical `owner` -> `owner_member_id UUID NOT NULL` referencing `trhub.members(id)` with `ON DELETE RESTRICT` in both tables. Ownership does not independently grant access.
 - Updated physical-design register, RLS matrix, implementation status, and handoff. Documentation only; no migration or live Supabase changes.
-- Remaining EPM blockers: non-member workflow status/transition vocabulary; indicator unit vocabulary and typed baseline/follow-up schedule; typed recommendation source targets; exact cross-module FK targets; transactional minimum-one-link invariant; immutable measurement correction and evaluation reopen/version history.
+- Superseded by the consolidated EPM lifecycle approval dated 2026-12-08: workflow status/transition vocabulary is CLOSED. Remaining blockers are structural only: typed recommendation source targets, exact cross-module FK targets, transactional minimum-one-link invariant, and immutable correction/version schema.
 
 
 ## EPM physical-design decision — measurement units approved (2026-12-08)
 - User approved the initial measurement-unit vocabulary: Count, Percentage, Hours, Days, EGP, Score, Other (with a required custom label).
 - Future units may be added through system settings. Physical design uses a supporting `MEASUREMENT_UNITS` catalog; only Super Admin manages it, while System Admin and Deputy Admin can read it. Referenced units are deactivated, never hard-deleted.
 - Indicator unit references the catalog; unit changes cannot silently reinterpret historical measurements. Numeric storage remains NUMERIC(18,6). Documentation only; no migration or live Supabase changes.
-- Remaining EPM blockers: non-member workflow status/transition vocabulary; typed baseline and follow-up schedule structures; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable measurement correction and evaluation reopen/version history.
+- Superseded by approved typed baseline/follow-up design and consolidated lifecycle decision (2026-12-08). Remaining blockers: typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable measurement correction/version schema.
 
 
 ## EPM physical-design decision — baseline and follow-up structure approved (2026-12-08)
@@ -238,7 +238,7 @@
 - Approved representing logical `followup_schedule` as multiple independent rows in `IMPACT_FOLLOW_UPS`, not JSON/JSONB. Each occurrence has its own planned_at, owner_member_id, findings, status, completed_at, and audit fields.
 - Owner designation alone grants no access. EPM baseline/follow-up records remain restricted by the approved role, committee, record, field, and workflow rules.
 - Updated physical register, RLS matrix, acceptance tests, and handoff. Documentation only; no live Supabase changes.
-- Remaining blockers: non-member workflow status/transition vocabulary; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model.
+- Superseded by consolidated lifecycle approval (2026-12-08). Remaining blockers: typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model.
 
 
 ## EPM physical-design decision — Impact Measurement Plan lifecycle approved (2026-12-08)
