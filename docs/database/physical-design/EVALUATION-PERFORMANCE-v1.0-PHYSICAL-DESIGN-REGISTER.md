@@ -71,8 +71,7 @@ Use the approved database-wide conventions:
 - Free text: TEXT.
 - Lifecycle `status`: TEXT + CHECK constraints after exact allowed labels/transitions are approved; do not create arbitrary status values.
 - Numeric KPI/impact values and targets: precision/scale still requires a decision based on the supported units; do not guess NUMERIC precision.
-- `COMMITTEE_KPI_MEASUREMENTS.period_id` and `COMMITTEE_PERFORMANCE_REVIEWS.period_id`: UUID FK to `MEMBER_EVALUATION_PERIODS(id)` with `ON DELETE RESTRICT`; add indexes and validate one record per indicator/period where the approved workflow requires it.
-- `period_id` in committee KPI measurements and committee reviews: UUID FK to `MEMBER_EVALUATION_PERIODS(id)`. This shared monthly period relationship is approved; each measurement/review must reference one canonical committee period.
+- `COMMITTEE_KPI_MEASUREMENTS.period_id` and `COMMITTEE_PERFORMANCE_REVIEWS.period_id`: UUID FK to `MEMBER_EVALUATION_PERIODS(id)` with `ON DELETE RESTRICT`; add indexes and validate one record per indicator/period where the approved workflow requires it. This shared monthly-period relationship is approved.
 - `followup_schedule` and `baseline`: representation is unresolved; choose typed date/measurement fields or JSONB only after the intended shape is approved.
 
 ## 5. Actor and ownership FK mapping
