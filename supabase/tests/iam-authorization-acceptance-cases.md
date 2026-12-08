@@ -201,3 +201,14 @@
 | IAM-119 | A request presents a valid JWT whose provider session is revoked or absent from the active server-side session mapping | Deny |
 | IAM-120 | A protected operation is attempted directly through the client Data API, bypassing the trusted gateway | Deny while the gateway-only architecture is in force |
 | IAM-121 | A revocation event occurs and cache invalidation is available | Invalidate affected cached authorization/session decisions immediately; never exceed the 60-second ceiling |
+
+
+## Planning & Projects — published plans and objectives visibility
+| ID | Scenario | Expected |
+|---|---|---|
+| PP-001 | An authenticated Member reads a published annual, quarterly, or monthly plan within the committee | Allow read-only |
+| PP-002 | An authenticated Member reads objectives belonging to a published plan | Allow read-only |
+| PP-003 | A Member attempts to read a draft, in-review, archived, or otherwise unpublished plan/objective | Deny |
+| PP-004 | A Member attempts to create, update, publish, approve, or archive a plan/objective | Deny |
+| PP-005 | A Member reads internal KPI measurement values/history through the published-plan visibility path | Deny |
+| PP-006 | A Member can read a published plan linked to a project but is not a project team member or task assignee, then attempts to read that project/task | Allow plan/objective read; deny project/task read unless a separate scope rule grants access |
