@@ -1,6 +1,15 @@
 # Implementation Status
 
-## Current increment — Member profile validation
+## Current increment — Organizational position overlap correction
+- Inspected the live `trhub.member_positions` constraints and recorded migrations.
+- Found that the existing exclusion constraint blocks a member from holding any two distinct positions over overlapping dates.
+- Added migration `20261208000100_tr_hub_0011_allow_multiple_distinct_positions_per_member.sql` to scope overlap prevention to the same member and same position.
+- The existing leadership-position single-holder trigger from migration 0006 remains in place.
+- Migration file is committed to GitHub but has NOT been applied to Supabase.
+- Added shared contracts for organizational positions and database/application member-status mapping.
+- CI run 29 passed: unit tests, typecheck, and production build.
+
+## Previous increment — Member profile validation
 - Added shared validation for member full name, optional member code, phone fields, membership reference, and ISO calendar join date.
 - Added normalization that trims text fields and converts empty optional fields to null.
 - Added unit tests for valid/invalid names, optional field limits, valid/impossible dates, normalization, and invalid-input rejection.
