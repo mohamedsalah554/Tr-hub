@@ -178,3 +178,13 @@
 | IAM-106 | A user attempts to grant themselves the Super Admin role or equivalent global authority | Deny |
 | IAM-107 | Ordinary role assignment or direct permission grant attempts to reproduce Super Admin authority | Deny |
 | IAM-108 | Approved break-glass recovery is invoked for the sole Super Admin identity | Allow only through the separately approved and audited recovery procedure; no second standing Super Admin is created |
+
+
+## O. No direct user permission grants in v1 (approved)
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-109 | An administrator attempts to grant an individual permission directly to a user account in v1 | Deny; direct user grants are not supported |
+| IAM-110 | An account has a row in the legacy/future user_permissions table but no role-derived authority | Deny; the row must not contribute to effective permissions in v1 |
+| IAM-111 | An administrator delegates an operational permission within their own approved delegation ceiling | Allow only when the delegation workflow, scope, and audit requirements pass |
+| IAM-112 | An administrator attempts to delegate a permission they do not hold or exceed their delegation ceiling | Deny |
+| IAM-113 | A delegation attempts to confer Super Admin authority or bypass role boundaries | Deny |
