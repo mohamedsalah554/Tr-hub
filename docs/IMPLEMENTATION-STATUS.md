@@ -89,3 +89,17 @@
 - Added acceptance cases IAM-077–IAM-094 for action separation, role scope, sensitive fields, workflow state, and revocation.
 - Supabase live schema remains unchanged: no new permission keys seeded, no role grants changed, no RLS policies or Data API grants enabled. The live IAM seed still has six legacy keys pending a tested replacement migration.
 - Next: map each operational table to its module and verified relationship scope; then implement executable authorization helper tests before any policy/grant migration.
+
+
+## IAM increment — Authorization Architecture v1.0
+- Added `docs/security/AUTHORIZATION-ARCHITECTURE-v1.0.md` using the inspected live IAM schema and approved Permission Catalog v1.0.
+- Defined trusted actor resolution from verified `auth.uid()` to exactly one active `user_accounts.auth_subject`, then server-derived member linkage.
+- Defined effective permission resolution from active role grants and revocable direct grants, with delegation ceilings and the missing expiry-column gap documented.
+- Defined ordered deny-by-default checks for identity, lifecycle, permission, delegation, row scope, field scope, workflow state, and audit.
+- Defined record scopes for Super Admin, System Admin, Deputy Admin, Member, and public survey visitors; public access is limited to published safe survey fields.
+- Defined private-schema authorization helper contracts, safe SECURITY DEFINER constraints if needed, and RLS patterns for SELECT/INSERT/UPDATE/DELETE.
+- Documented the need for safe views/explicit column allowlists because RLS does not provide column-level security.
+- Documented session/JWT binding as unresolved and required before claiming immediate revocation.
+- Inspected live schema: 13 IAM tables; all have RLS enabled, no policies or client Data API grants; operational module tables 2–8 are not yet present.
+- No migrations, policies, grants, helper functions, Auth settings, Edge Functions, accounts, or live permission assignments were changed.
+- Next: resolve the five explicit architecture decisions in the document, then prepare executable helper/RLS tests and table-to-module mapping before implementation.
