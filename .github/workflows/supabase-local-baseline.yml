@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "supabase/baselines/**"
+      - "supabase/migrations/**"
       - "supabase/tests/baseline/**"
       - ".github/workflows/supabase-local-baseline.yml"
   pull_request:
     paths:
       - "supabase/baselines/**"
+      - "supabase/migrations/**"
       - "supabase/tests/baseline/**"
       - ".github/workflows/supabase-local-baseline.yml"
   workflow_dispatch:
@@ -52,6 +54,34 @@ jobs:
                        to_regrole('anon') IS NOT NULL AS anon_role_present,
                        to_regrole('authenticated') IS NOT NULL AS authenticated_role_present,
                        to_regrole('service_role') IS NOT NULL AS service_role_present;"
+
+      - name: Verify restored migration source inventory and ordering
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          expected = [
+              "20261207175721_tr_hub_0002_lock_down_internal_api_surface.sql",
+              "20261207183303_tr_hub_0003_index_foreign_key_columns.sql",
+              "20261207223201_tr_hub_0004_prevent_duplicate_active_access_grants.sql",
+              "20261207223252_tr_hub_0005_seed_initial_iam_role_permission_matrix.sql",
+              "20261207223453_tr_hub_0006_allow_multiple_committee_members.sql",
+              "20261207223553_tr_hub_0007_restrict_internal_function_execution.sql",
+              "20261207232208_tr_hub_0008_remove_duplicate_active_grant_indexes.sql",
+              "20261207232259_tr_hub_0009_relocate_extensions_out_of_public.sql",
+              "20261207232324_tr_hub_0010_enforce_rls_on_future_internal_tables.sql",
+              "20261208070805_tr_hub_0011_allow_multiple_distinct_positions_per_member.sql",
+          ]
+          folder = Path("supabase/migrations")
+          actual = sorted(p.name for p in folder.glob("*.sql"))
+          if actual != expected:
+              raise SystemExit(f"Migration inventory mismatch. Expected {expected}; got {actual}")
+          for name in expected:
+              sql = (folder / name).read_text()
+              if not sql.strip():
+                  raise SystemExit(f"Empty migration: {name}")
+          print("MIGRATION_SOURCE_INVENTORY_PASS: 0002-0011 present in order")
+          print("NOTE: This checks restored source inventory, not historical replay.")
+          PY
 
       - name: Apply catalog-derived baseline to disposable Supabase database
         run: |
