@@ -902,3 +902,14 @@ The following workflow definitions are table-specific. All status writes, actors
 - A document's existence or attachment/link to a project/program does not grant access to its contents. EPM evidence access must be checked against the document's own confidentiality level, document access rules, and the user's exact EPM record scope.
 - Access to a linked task never grants access to its recommendation or the recommendation's source. Recommendation and task authorization remain independent.
 - Cross-module parent tables must be created before EPM FK migrations; use `ON DELETE RESTRICT` for historical references. Final physical parent DDL and local RLS tests remain required before executable migrations.
+
+
+## 22. Impact Plan minimum-link invariant — approved transactional enforcement (2026-12-08)
+- Every persisted impact plan must have at least one row across `IMPACT_PLAN_PROJECT_LINKS` and `IMPACT_PLAN_PROGRAM_LINKS) at transaction commit. Project-only, program-only, and combined plans are valid; zero-link plans are invalid.
+- Enforce through server-owned PostgreSQL constraint triggers declared `DEFERRABLE INITIALLY DEFERRED` over plan writes and INSERT/UPDATE/DELETE on both link tables. Validate old and new parent plan IDs on reassignment.
+- Removing one link is permitted only when another valid link remains. Removing the final link must fail and roll back the transaction.
+- Validation must check same-committee scope for each linked project/program. FK existence does not imply authorization or scope validity.
+- Serialize validation per parent plan to prevent concurrent transactions from jointly removing the final valid links. Verify with concurrency tests.
+- Trigger helpers are internal trusted code with pinned safe search_path and narrowly reviewed execution/ownership privileges. Clients cannot invoke a bypass helper directly.
+- Link-table RLS and plan RLS remain independent. Having or seeing a link does not grant visibility into the plan, project, or program.
+- This is a design approval only; trigger DDL, local tests, and any migration remain pending. Live Supabase is unchanged.
