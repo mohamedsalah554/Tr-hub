@@ -455,3 +455,11 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - No live Supabase DDL, migration, RLS policy, grant, Auth setting, account, or data change was performed. No migration 0012 was created or applied.
 - G0 remains blocked: exact historical migration SQL sources 0002–0010 are still absent and must not be reconstructed from names.
 - Next physical-design work: close remaining P&P/Training field gaps; reconcile IAM logical fields to the live catalog; resolve module 5–9 workflow gaps; finalize per-table actor/audit, FK delete, retention, and RLS matrices; then generate isolated executable tests.
+
+
+## Authorization design increment — modules 3–9 RLS scope matrix (2026-12-08)
+- Added `docs/security/RLS-RECORD-SCOPE-MATRIX-MODULES-3-9-v1.0.md` covering Training, EPM, Meetings & Approvals, Documents, Communication & Notifications, Surveys, and Reports & Analytics.
+- Recorded role boundaries for Super Admin, delegated System Admin, Deputy Admin, Member, external trainee/recipient, and public visitor.
+- Added table-family scope rules for private evaluation data, attendance corrections, document confidentiality/version access, message/channel membership, anonymous survey isolation, invitation tokens, report execution, and Super Admin-only export.
+- Updated the Physical Implementation Plan: G6 authorization/privacy design is in progress; the new matrix is not policy SQL and does not enable any client access.
+- No live RLS policy, grant, helper function, Auth setting, account, or data was changed.
