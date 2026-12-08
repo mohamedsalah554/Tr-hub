@@ -246,3 +246,11 @@ The user approved the three-layer immutable history architecture and proceeded t
 - Validate old/new plan IDs on link reassignment, enforce same-committee scope, and serialize validation per plan to prevent concurrent transactions jointly removing the final link.
 - Internal trigger helper is server-owned, safe-search_path pinned, and not client-callable. RLS/workflow authorization remains independent.
 - Acceptance cases EPM-237–EPM-250 added. Design blocker #7 is closed; trigger DDL, migration, security review, and local tests remain. Live Supabase unchanged.
+
+
+## EPM actor FK mapping — proposal pending approval (2026-12-08)
+- Existing IAM schema confirms `user_accounts.id` for technical actors and `members.id` for business Member identities; `user_accounts.member_id` is the relationship between them, not an ID equivalence.
+- Proposed human actor fields -> `trhub.user_accounts(id)`; evaluated/owned/assigned Member fields -> `trhub.members(id)`.
+- Proposed constrained actor_kind for User/System/Service history events, with a real account FK required for User events and NULL actor_user_id for autonomous events.
+- Server derives actor identity and timestamps; historical references use ON DELETE RESTRICT.
+- Acceptance cases EPM-251–EPM-262 documented as proposals only. Await explicit approval before closing actor blocker or preparing actor DDL. Live Supabase remains unchanged.
