@@ -373,3 +373,11 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Marked unresolved nullability/defaults, actor/audit field naming, project/program evaluation scales, KPI revision uniqueness, and annual review inputs as explicit DDL blockers rather than guessing.
 - EPM is not ready for migration generation/application. Parent module DDL, G0 migration provenance, full source reconciliation, and executable local tests remain outstanding.
 - Documentation only; no Supabase live changes.
+
+
+## Database baseline recovery path — 2026-12-08
+- User approved the baseline strategy as the fallback if exact applied migration sources 0002–0010 cannot be recovered.
+- Added `docs/database/BASELINE-RECOVERY-PLAN-v1.0.md` defining a project-owned `trhub` schema-only baseline, strict exclusion of Supabase-managed schemas/data, catalog extraction requirements, clean-room verification, and separate ledger reconciliation gates.
+- The live database was inspected read-only. Current observed state: PostgreSQL 17.12; 13 project-owned IAM tables; RLS enabled on all 13; no policies found; project-owned IAM routines/triggers documented in the plan. The wider platform schemas are explicitly excluded from the project baseline.
+- The baseline is NOT yet executable or approved for deployment. Exact catalog extraction, baseline SQL authoring, clean local rebuild, schema fingerprint comparison, and disposable-clone ledger reconciliation remain NOT RUN / BLOCKED.
+- No live Supabase DDL, policies, grants, routines, triggers, Auth settings, accounts, migration ledger, or data were changed.
