@@ -37,3 +37,8 @@
 - تقرير المراجعة الشاملة: [PHYSICAL-DESIGN-READINESS-REVIEW-2026-12-08.md](PHYSICAL-DESIGN-READINESS-REVIEW-2026-12-08.md).
 - النتيجة الحالية: NOT READY لكتابة/تطبيق DDL للنظام بالكامل؛ توجد قرارات تصميمية معتمدة، لكن ما زالت هناك متطلبات توثيق واعتماد مادي وتبعيات migrations واختبارات.
 - المراجعة تمت بقراءة ملفات المشروع وفحص live catalog للقراءة فقط. لم يتم تعديل Supabase الحي.
+
+
+## Physical Implementation Plan v1.0
+- See [PHYSICAL-IMPLEMENTATION-PLAN-v1.0.md](PHYSICAL-IMPLEMENTATION-PLAN-v1.0.md) for gates G0–G8, implementation sequence, EPM checklist, and deployment safety boundary.
+- Immediate blocker: recover and verify the exact applied migration sources 0002–0010 before creating any new migration.
