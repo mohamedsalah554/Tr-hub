@@ -179,7 +179,6 @@ CREATE TABLE trhub.user_sessions (
   ip_fingerprint text
 );
 
-ALTER TABLE trhub.audit_log ADD CONSTRAINT audit_log_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.audit_log ADD CONSTRAINT audit_log_outcome_check CHECK (outcome = ANY (ARRAY['Success'::text, 'Denied'::text, 'Failed'::text]));
 
@@ -189,23 +188,18 @@ ALTER TABLE trhub.login_attempts ADD CONSTRAINT login_attempts_outcome_check CHE
 
 ALTER TABLE trhub.login_attempts ADD CONSTRAINT login_attempts_pkey PRIMARY KEY (id);
 
-ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_assigned_by_fkey FOREIGN KEY (assigned_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_check CHECK (end_date IS NULL OR end_date >= start_date);
 
-ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_member_id_fkey FOREIGN KEY (member_id) REFERENCES trhub.members(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_member_position_daterange_excl EXCLUDE USING gist (member_id WITH =, position_id WITH =, daterange(start_date, COALESCE(end_date + 1, 'infinity'::date), '[)'::text) WITH &&);
 
 ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_pkey PRIMARY KEY (id);
 
-ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_position_id_fkey FOREIGN KEY (position_id) REFERENCES trhub.organizational_positions(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.members ADD CONSTRAINT members_archived_by_fk FOREIGN KEY (archived_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.members ADD CONSTRAINT members_check CHECK (status <> 'Archived'::text OR archived_at IS NOT NULL);
 
-ALTER TABLE trhub.members ADD CONSTRAINT members_created_by_fk FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.members ADD CONSTRAINT members_full_name_check CHECK (length(TRIM(BOTH FROM full_name)) > 0);
 
@@ -215,51 +209,40 @@ ALTER TABLE trhub.members ADD CONSTRAINT members_pkey PRIMARY KEY (id);
 
 ALTER TABLE trhub.members ADD CONSTRAINT members_status_check CHECK (status = ANY (ARRAY['Active'::text, 'Inactive'::text, 'Suspended'::text, 'Archived'::text]));
 
-ALTER TABLE trhub.members ADD CONSTRAINT members_updated_by_fk FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.organizational_positions ADD CONSTRAINT organizational_positions_created_by_fkey FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.organizational_positions ADD CONSTRAINT organizational_positions_pkey PRIMARY KEY (id);
 
 ALTER TABLE trhub.organizational_positions ADD CONSTRAINT organizational_positions_position_key_key UNIQUE (position_key);
 
-ALTER TABLE trhub.organizational_positions ADD CONSTRAINT organizational_positions_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.password_reset_log ADD CONSTRAINT password_reset_log_outcome_check CHECK (outcome = ANY (ARRAY['Requested'::text, 'Completed'::text, 'Failed'::text, 'Expired'::text]));
 
-ALTER TABLE trhub.password_reset_log ADD CONSTRAINT password_reset_log_performed_by_fkey FOREIGN KEY (performed_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.password_reset_log ADD CONSTRAINT password_reset_log_pkey PRIMARY KEY (id);
 
 ALTER TABLE trhub.password_reset_log ADD CONSTRAINT password_reset_log_reset_method_check CHECK (reset_method = ANY (ARRAY['Admin_Reset'::text, 'Self_Service'::text, 'Recovery_Flow'::text]));
 
-ALTER TABLE trhub.password_reset_log ADD CONSTRAINT password_reset_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.permissions ADD CONSTRAINT permissions_permission_key_key UNIQUE (permission_key);
 
 ALTER TABLE trhub.permissions ADD CONSTRAINT permissions_pkey PRIMARY KEY (id);
 
-ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_permission_id_fkey FOREIGN KEY (permission_id) REFERENCES trhub.permissions(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_pkey PRIMARY KEY (id);
 
-ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_role_id_fkey FOREIGN KEY (role_id) REFERENCES trhub.system_roles(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_role_id_permission_id_key UNIQUE (role_id, permission_id);
 
-ALTER TABLE trhub.system_roles ADD CONSTRAINT system_roles_created_by_fk FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.system_roles ADD CONSTRAINT system_roles_pkey PRIMARY KEY (id);
 
 ALTER TABLE trhub.system_roles ADD CONSTRAINT system_roles_role_key_key UNIQUE (role_key);
 
-ALTER TABLE trhub.system_roles ADD CONSTRAINT system_roles_updated_by_fk FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_account_status_check CHECK (account_status = ANY (ARRAY['Pending'::text, 'Active'::text, 'Locked'::text, 'Disabled'::text, 'Archived'::text]));
 
-ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_archived_by_fk FOREIGN KEY (archived_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_auth_provider_check CHECK (auth_provider = ANY (ARRAY['pending'::text, 'supabase'::text, 'custom'::text]));
 
@@ -269,15 +252,12 @@ ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_check CHECK (auth_p
 
 ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_check1 CHECK (account_status <> 'Archived'::text OR archived_at IS NOT NULL);
 
-ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_created_by_fk FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_member_id_fkey FOREIGN KEY (member_id) REFERENCES trhub.members(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_member_id_key UNIQUE (member_id);
 
 ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_pkey PRIMARY KEY (id);
 
-ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_updated_by_fk FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_username_check CHECK (length(TRIM(BOTH FROM username::text)) >= 3 AND length(TRIM(BOTH FROM username::text)) <= 64);
 
@@ -285,27 +265,19 @@ ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_username_key UNIQUE
 
 ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_check CHECK (revoked_at IS NULL AND revoked_by IS NULL AND revocation_reason IS NULL OR revoked_at IS NOT NULL AND revoked_by IS NOT NULL AND NULLIF(TRIM(BOTH FROM revocation_reason), ''::text) IS NOT NULL);
 
-ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_permission_id_fkey FOREIGN KEY (permission_id) REFERENCES trhub.permissions(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_pkey PRIMARY KEY (id);
 
-ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_user_id_fkey FOREIGN KEY (user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_assigned_by_fkey FOREIGN KEY (assigned_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_check CHECK (revoked_at IS NULL AND revoked_by IS NULL AND revocation_reason IS NULL OR revoked_at IS NOT NULL AND revoked_by IS NOT NULL AND NULLIF(TRIM(BOTH FROM revocation_reason), ''::text) IS NOT NULL);
 
 ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_pkey PRIMARY KEY (id);
 
-ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_role_id_fkey FOREIGN KEY (role_id) REFERENCES trhub.system_roles(id) ON DELETE RESTRICT;
 
-ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_user_id_fkey FOREIGN KEY (user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 ALTER TABLE trhub.user_sessions ADD CONSTRAINT user_sessions_check CHECK (expires_at > created_at);
 
@@ -313,8 +285,37 @@ ALTER TABLE trhub.user_sessions ADD CONSTRAINT user_sessions_pkey PRIMARY KEY (i
 
 ALTER TABLE trhub.user_sessions ADD CONSTRAINT user_sessions_provider_session_ref_key UNIQUE (provider_session_ref);
 
-ALTER TABLE trhub.user_sessions ADD CONSTRAINT user_sessions_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
+
+ALTER TABLE trhub.audit_log ADD CONSTRAINT audit_log_actor_user_id_fkey FOREIGN KEY (actor_user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_assigned_by_fkey FOREIGN KEY (assigned_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_member_id_fkey FOREIGN KEY (member_id) REFERENCES trhub.members(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.member_positions ADD CONSTRAINT member_positions_position_id_fkey FOREIGN KEY (position_id) REFERENCES trhub.organizational_positions(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.members ADD CONSTRAINT members_archived_by_fk FOREIGN KEY (archived_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.members ADD CONSTRAINT members_created_by_fk FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.members ADD CONSTRAINT members_updated_by_fk FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.organizational_positions ADD CONSTRAINT organizational_positions_created_by_fkey FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.organizational_positions ADD CONSTRAINT organizational_positions_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.password_reset_log ADD CONSTRAINT password_reset_log_performed_by_fkey FOREIGN KEY (performed_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.password_reset_log ADD CONSTRAINT password_reset_log_user_id_fkey FOREIGN KEY (user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_permission_id_fkey FOREIGN KEY (permission_id) REFERENCES trhub.permissions(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.role_permissions ADD CONSTRAINT role_permissions_role_id_fkey FOREIGN KEY (role_id) REFERENCES trhub.system_roles(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.system_roles ADD CONSTRAINT system_roles_created_by_fk FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.system_roles ADD CONSTRAINT system_roles_updated_by_fk FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_archived_by_fk FOREIGN KEY (archived_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_created_by_fk FOREIGN KEY (created_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_member_id_fkey FOREIGN KEY (member_id) REFERENCES trhub.members(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_accounts ADD CONSTRAINT user_accounts_updated_by_fk FOREIGN KEY (updated_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_permission_id_fkey FOREIGN KEY (permission_id) REFERENCES trhub.permissions(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_permissions ADD CONSTRAINT user_permissions_user_id_fkey FOREIGN KEY (user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_assigned_by_fkey FOREIGN KEY (assigned_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_role_id_fkey FOREIGN KEY (role_id) REFERENCES trhub.system_roles(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_roles ADD CONSTRAINT user_roles_user_id_fkey FOREIGN KEY (user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
+ALTER TABLE trhub.user_sessions ADD CONSTRAINT user_sessions_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 ALTER TABLE trhub.user_sessions ADD CONSTRAINT user_sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES trhub.user_accounts(id) ON DELETE RESTRICT;
 
 CREATE INDEX audit_log_actor_time_idx ON trhub.audit_log USING btree (actor_user_id, occurred_at DESC);
