@@ -192,3 +192,19 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Recorder/submitter cannot verify the same measurement. Only Verified measurements feed confirmed impact reporting.
 - A correction to a Verified measurement creates a new linked record; old remains current until replacement is verified, then old becomes Superseded. Retain full actor/time/reason history; no silent overwrite or hard delete.
 - Continue with the next unresolved EPM lifecycle only after confirming its own semantics. This is documentation only; live Supabase remains untouched.
+
+
+## EPM handoff — consolidated lifecycle review approved (2026-12-08)
+The user approved a single consolidated review of all remaining EPM workflows. Exact state labels, transitions, role/record scope, publication boundaries, derived overdue behavior, and correction/version controls are documented in section 16 of the physical-design register and section 18 of the RLS matrix.
+- Periods: Scheduled/Open/Closed/Cancelled/Archived; no period reopen.
+- Member evaluations retain Open/In_Progress/Closed/Reopened with controlled reasoned version-preserving reopen.
+- Criteria retains is_active (no new status); score/weight rows inherit parent evaluation state.
+- Committee indicators and impact indicators use Draft/Active/Inactive/Archived with versioned definitions.
+- KPI measurements use Draft/Submitted/Needs_Correction/Verified/Rejected/Superseded, independently enforced; only Verified current values count.
+- Committee reviews use Draft/Submitted/Needs_Correction/Approved/Rejected/Archived; publication is separate.
+- Project and program evaluations each use Draft/Submitted/Needs_Correction/Approved/Rejected/Superseded; corrections after approval use linked replacements.
+- Annual reviews use Draft/In_Progress/Submitted/Needs_Correction/Approved/Published/Archived; member visibility only through published safe projection.
+- Recommendations use Draft/Open/In_Progress/Blocked/Completed/Cancelled/Archived; Overdue is derived, not persisted; task lifecycle remains independent.
+- All EPM state/actor/time/history writes are trusted-server controlled; no hard delete. Existing impact plan/follow-up/measurement lifecycles remain unchanged.
+- Lifecycle vocabulary blocker is closed. Continue with structural blockers: typed recommendation source FK design, exact cross-module FK targets, transactional minimum-one-link invariant, immutable correction/version schema, and actor FK finalization.
+- Documentation only; live Supabase remains untouched.
