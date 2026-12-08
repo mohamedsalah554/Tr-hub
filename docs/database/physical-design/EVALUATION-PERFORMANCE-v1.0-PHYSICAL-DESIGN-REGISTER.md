@@ -85,7 +85,7 @@ Proposed physical mapping consistent with the existing IAM model; confirm in the
 - `evidence_document_id` -> Documents Management documents table.
 - `linked_task_id` -> Planning & Projects tasks table.
 
-All parent module tables must exist before the EPM migration that references them. Use `ON DELETE RESTRICT` for historical relationships; no cascading deletion of evaluation history.
+All parent module tables must exist before the EPM migration that references them. Use `ON DELETE RESTRICT` for historical relationships; no cascading deletion of evaluation history. The exact logical target names and PK convention are recorded in section 19; final physical parent definitions and migration order must still be verified before DDL.
 
 ## 6. Lifecycle values confirmed vs unresolved
 
@@ -104,7 +104,7 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 3. CLOSED: measurement-unit catalog vocabulary and numeric precision are approved; see sections 4 and 11.
 4. CLOSED AS DESIGN (2026-12-08): `PERFORMANCE_RECOMMENDATIONS` typed source targets and eligibility states approved in section 18.5. DDL still requires exact cross-module physical target names.
 5. CLOSED: impact plan and follow-up owner is a Member mapped to `owner_member_id`; see section 10.
-6. OPEN: confirm exact FK names/target table names for Planning & Projects, Training Management, and Documents Management against their final physical schemas.
+6. PARTIALLY CLOSED (2026-12-08): exact logical target table/key names are mapped in section 19 (`PROJECTS(id)`, `TASKS(id)`, `TRAINING_PROGRAMS(id)`, `DOCUMENTS(id)`). Physical DDL dependency/order and final parent-table definitions remain a gate before EPM migrations.
 7. OPEN: implement and test the transactional invariant that every impact plan has at least one typed project/program link.
 8. CLOSED AS DESIGN (2026-12-08): immutable history/correction schema is specified in section 17. Remaining work is DDL preparation, exact physical target mapping, hash helper verification, and local tests.
 
@@ -490,3 +490,39 @@ The user approved all five proposed source kinds and eligibility states exactly 
 The approved source eligibility remains table-specific: member evaluation `Closed`; committee performance review `Approved`; project evaluation `Approved`; program evaluation `Approved`; annual performance review `Approved` or `Published`. Multiple recommendations may reference the same source. The linked task remains a separate relationship and never replaces the source.
 
 Blocker #4 is CLOSED AS DESIGN. Exact physical table/key names, source-row RLS, and local workflow tests remain implementation prerequisites. This approval does not authorize DDL or changes to live Supabase.
+
+
+## 19. Cross-module FK target map — logical names confirmed (2026-12-08)
+
+The approved logical module inventories and database-wide key convention establish the following exact target names. Every operational table uses `id UUID` as its primary key. These mappings are design-level confirmations; they do not assert that the parent module's physical DDL or migration has already been created.
+
+| EPM source field / relationship | Exact target | FK column type | Integrity rule |
+|---|---|---|---|
+| `PROJECT_EVALUATIONS.project_id` | `trhub.projects(id)` | UUID | `ON DELETE RESTRICT`; project and evaluation must share committee scope |
+| `IMPACT_PLAN_PROJECT_LINKS.project_id` | `trhub.projects(id)` | UUID | `ON DELETE RESTRICT`; project and impact plan must share committee scope |
+| `PROGRAM_EVALUATIONS.program_id` | `trhub.training_programs(id)` | UUID | `ON DELETE RESTRICT`; program and evaluation must share committee scope |
+| `IMPACT_PLAN_PROGRAM_LINKS.program_id` | `trhub.training_programs(id)` | UUID | `ON DELETE RESTRICT`; program and impact plan must share committee scope |
+| `IMPACT_MEASUREMENTS.evidence_document_id` | `trhub.documents(id)` | UUID NULL | `ON DELETE RESTRICT`; evidence document must be independently authorized and safe for this measurement |
+| `PERFORMANCE_RECOMMENDATIONS.linked_task_id` | `trhub.tasks(id)` | UUID NULL | `ON DELETE RESTRICT`; task link is execution context only and grants no recommendation/source access |
+
+### 19.1 Parent module table names and dependencies
+
+- Planning & Projects: `PROJECTS` and `TASKS` are the exact logical entities; their primary key is `id UUID`.
+- Training Management: `TRAINING_PROGRAMS` is the exact logical entity; its primary key is `id UUID`.
+- Documents Management: `DOCUMENTS` is the central document entity; its primary key is `id UUID`. Supporting logical entities include `DOCUMENT_CATEGORIES`, `DOCUMENT_VERSIONS`, `DOCUMENT_LINKS`, `DOCUMENT_ACCESS_RULES`, `DOCUMENT_TAGS`, `DOCUMENT_TAG_LINKS`, and `DOCUMENT_ACCESS_LOG`.
+- The approved Documents design uses one central `DOCUMENTS` record with typed optional links; a document link is not interchangeable with the document's identity FK used by EPM evidence.
+- All listed cross-module references remain same-schema typed FKs; no polymorphic `entity_type/entity_id` fallback is permitted for these EPM relationships.
+
+### 19.2 DDL sequencing and authorization gates
+
+1. Create and verify IAM parent tables (`members`, `user_accounts`) first.
+2. Create Planning & Projects parent tables (`projects`, `tasks`) and Training Management (`training_programs`) before EPM.
+3. Create Documents Management (`documents`) before EPM evidence references.
+4. EPM migration then adds the typed FKs above with `ON DELETE RESTRICT`; all referenced columns must be UUID primary keys and have supporting indexes on the EPM-side FK columns.
+5. Trusted workflows and RLS must validate same-committee scope and independent source/document/task authorization. FK existence alone is not authorization.
+6. Verify actual parent DDL, constraint names, indexes, and migration ordering in a local/branch database before generating or applying the EPM migration. Live Supabase remains untouched.
+
+### 19.3 Explicitly unresolved
+- Final physical definitions and migration identifiers for the parent modules are not yet present in this repository; this section records logical target names only.
+- Actor FK mapping remains a separate decision in section 5.
+- The transactional minimum-one-project-or-program link invariant remains open under blocker #7.
