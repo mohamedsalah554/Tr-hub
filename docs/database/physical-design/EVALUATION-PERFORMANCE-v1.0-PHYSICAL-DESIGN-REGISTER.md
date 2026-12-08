@@ -195,3 +195,20 @@ This is a supporting EPM table, not an additional core logical entity.
 - Owner designation does not grant access. The assigned owner may submit permitted progress only through the explicitly authorized follow-up workflow and own-record scope; all other access requires independent EPM permission and record scope.
 - This lifecycle applies only to `IMPACT_FOLLOW_UPS`; do not reuse the Impact Measurement Plan status labels.
 - Documentation/physical-design decision only; no migration or live Supabase change was made.
+
+
+## 15. Approved Impact Measurement lifecycle — 2026-12-08
+- User approved the exact lifecycle labels for `IMPACT_MEASUREMENTS`: `Draft`, `Submitted`, `Needs_Correction`, `Verified`, `Rejected`, and `Superseded`.
+- Allowed transitions:
+  - `Draft -> Submitted`.
+  - `Submitted -> Needs_Correction`, `Verified`, or `Rejected`.
+  - `Needs_Correction -> Submitted` after the required corrections are made.
+  - `Verified -> Superseded` only when a replacement measurement has completed review and is verified.
+  - `Rejected` and `Superseded` are terminal. A rejected measurement is not reopened; a new submission must be created as a new measurement record.
+- Verification must be performed by an authorized reviewer other than the user who recorded/submitted that measurement. Enforce separation of duties in the trusted workflow and RLS; a client-supplied actor or status is never authoritative.
+- Only `Verified` measurements are eligible as confirmed actual results in impact reports and calculations. Draft, Submitted, Needs_Correction, Rejected, and Superseded records must not be counted as current verified results.
+- Corrections to an unverified record may be made only through the authorized correction workflow; retain submission/review history and require a reason when returning a record for correction. A correction to an already Verified measurement must create a new measurement record linked to the prior record. The prior Verified value remains current until the replacement is Verified; at that point the prior record transitions to Superseded and the replacement becomes the current verified value. Do not silently overwrite a verified value or supersede it before the replacement is approved.
+- Preserve the submitted `actual_value NUMERIC(18,6)`, unit context, `measured_at`, source, non-negative `sample_size`, and optional evidence document reference. Preserve source precision; round only for display/reporting. Validate the measurement's indicator/unit compatibility and evidence/document scope.
+- Every submission, correction request, verification, rejection, and supersession must append actor/time/reason history. Rejection requires a reason; Needs_Correction requires reviewer instructions/reason; supersession must reference the verified replacement record. No hard delete.
+- This lifecycle applies only to `IMPACT_MEASUREMENTS`; it does not define statuses for impact plans, indicators, follow-ups, or other EPM workflows.
+- Documentation/physical-design decision only; no migration or live Supabase change was made.
