@@ -101,24 +101,41 @@ Planning & Projects acceptance cases PP-001–PP-045 were recorded in prior proj
 
 ## 5. Module 3 — Training Management
 
-### 5.1 Recovered approved scope
-The group was approved with an 18-table target inventory. Confirmed domain concepts include:
-- training needs;
-- training programs;
-- sessions;
-- trainers;
-- trainees;
-- enrollments/registration;
-- attendance;
-- training evaluation and quality;
-- impact measurement;
-- training certificates/records, subject to exact approved inventory.
+### 5.1 Recovered approved 18-entity inventory
+The original `TR_Hub_Unified_ERD_Data_Dictionary_v0.9.docx` was recovered. Its Training Management section explicitly labels the group v1.0 approved and lists these 18 entities:
 
-### 5.2 Approved decisions
-- Trainees are records-only participants; they do not require internal user accounts.
-- Program audience classification has three types: committee members, entity members, and external participants.
-- Participation/enrollment/attendance does not grant access to private evaluation or other restricted records.
-- The exact approved 18 table names and field/relationship inventory are not recoverable from the currently available repository source. Do not manufacture an 18-name list. Recover the original approved logical design artifact before physical mapping.
+1. `TRAINING_PROGRAMS`
+2. `TRAINERS`
+3. `TRAINER_SPECIALTIES`
+4. `TRAINER_QUALIFICATIONS`
+5. `TRAINER_EXPERIENCES`
+6. `TRAINER_CERTIFICATIONS`
+7. `PROGRAM_TRAINERS`
+8. `TRAINING_SESSIONS`
+9. `SESSION_TRAINERS`
+10. `TRAINEES`
+11. `ENROLLMENTS`
+12. `TRAINEE_IMPORT_BATCHES`
+13. `TRAINEE_IMPORT_ROWS`
+14. `ATTENDANCE`
+15. `ATTENDANCE_CORRECTION_LOG`
+16. `PERFORMANCE_EVALUATION_CRITERIA`
+17. `TRAINEE_PERFORMANCE_EVALUATIONS`
+18. `TRAINEE_PERFORMANCE_SCORES`
+
+### 5.2 Recovered approved decisions
+- Trainees are separate from committee members and internal user accounts; external trainees do not receive login accounts.
+- A committee member may be linked to a trainee record through nullable unique `member_id`.
+- Internal trainers link to a member; external trainers do not require accounts.
+- A program supports Committee_Members, Entity_Members, or External audience categories and In_Person, Online, or Hybrid delivery modes.
+- Session delivery mode is independent of the parent program's mode.
+- Program enrollment and session attendance are separate records; unique enrollment per trainee/program and unique attendance per trainee/session.
+- Enrollment states and the exact evaluator-field mapping must be preserved from the approved detailed source/decision records; do not invent or merge states.
+- Attendance corrections require a reason and are restricted to Super Admin.
+- Evaluation results and evaluator-private notes are distinct; participation does not grant access to restricted evaluation records.
+
+### 5.3 Physical-design status
+The 18-entity inventory is recovered. The source's core-field summary is available, but full PostgreSQL type/nullability/default, audit, lifecycle, FK action, indexes, RLS and executable tests still require a table-by-table physical dictionary. Do not generate DDL from the logical summary alone.
 
 ## 6. Module 4 — Evaluation & Performance Management
 
