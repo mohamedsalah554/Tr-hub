@@ -344,3 +344,12 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - G1 is BLOCKED: detailed approved Master Database Design v1.0 inventories for all nine modules must be restored to source control; Database Overview is only a summary.
 - Proposed module order is explicitly provisional until the complete FK graph is derived.
 - No DDL, migration, or live Supabase change was performed.
+
+
+## Logical source catalog — 2026-12-08
+- Added `docs/database/LOGICAL-SOURCE-CATALOG-v1.0.md` as a traceability register for the approved nine-module Master Database Design v1.0.
+- Recorded the verified 13-table live IAM baseline, the recovered 16-entity Planning & Projects inventory, the 16 approved EPM core entities, and approved EPM supporting structures/invariants.
+- Recorded Training Management's approved 18-table scope without inventing unavailable exact names; Modules 5–9 are explicitly marked for original inventory recovery.
+- Confirmed G1 remains BLOCKED pending recovery/reconciliation of the original detailed inventories for all nine groups. This catalog is not a replacement for the approved detailed source.
+- G0 remains BLOCKED for exact migration SQL sources 0002–0010.
+- No SQL migration or Supabase live change was made.
