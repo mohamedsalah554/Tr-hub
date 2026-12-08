@@ -427,7 +427,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION trhub.reject_audit_mutation()
@@ -438,7 +438,7 @@ AS $function$
 begin
   raise exception 'AUDIT_LOG is append-only; UPDATE and DELETE are prohibited';
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION trhub.set_updated_at()
@@ -450,7 +450,7 @@ begin
   new.updated_at := now();
   return new;
 end;
-$function$
+$function$;
 
 
 CREATE TRIGGER audit_log_no_mutation BEFORE DELETE OR UPDATE ON trhub.audit_log FOR EACH ROW EXECUTE FUNCTION trhub.reject_audit_mutation();
