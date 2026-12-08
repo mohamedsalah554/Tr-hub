@@ -176,3 +176,11 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - This lifecycle is specific to IMPACT_MEASUREMENT_PLANS and must not be generalized to other EPM tables.
 - Updated documentation and acceptance cases only. Live Supabase remains untouched.
 - Next EPM physical-design blocker: define exact lifecycle statuses/transitions for IMPACT_FOLLOW_UPS separately. Continue one workflow at a time; do not invent or reuse plan statuses.
+
+
+## EPM continuation — Impact Follow-up lifecycle approved (2026-12-08)
+- Approved presentation states for `IMPACT_FOLLOW_UPS`: Scheduled, In_Progress, Completed, Overdue, Cancelled.
+- Overdue is derived/display-only if planned_at is before current_timestamp and persisted state is not Completed/Cancelled. Persist only Scheduled, In_Progress, Completed, Cancelled. Do not allow client writes to Overdue.
+- Persisted transitions: Scheduled -> In_Progress/Cancelled; In_Progress -> Completed/Cancelled. Completed/Cancelled terminal. Cancellation requires reason; completion requires findings/completion data; actor/time server-derived; no hard delete. Exceptional corrections need a separately designed audited workflow.
+- Owner designation alone grants no access; own-owner progress submission is limited to an explicitly permitted workflow. Keep access checks independent from plan/project/program visibility.
+- Next: define lifecycle separately for the next EPM workflow; do not reuse plan or follow-up labels. Live Supabase remains untouched.
