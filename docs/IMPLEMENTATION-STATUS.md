@@ -315,3 +315,11 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Internal trigger helpers must be server-owned, use a pinned safe search_path, and not be client-callable. RLS/workflow permissions remain independently enforced.
 - Added acceptance cases EPM-237 through EPM-250. These are test specifications, not executed test results.
 - Structural design blocker #7 is CLOSED AS DESIGN. Trigger DDL, migration, security review, and local integrity/concurrency tests remain. No live Supabase changes.
+
+
+## EPM actor identity mapping — proposal pending approval (2026-12-08)
+- Read-only inspection of existing IAM confirms technical actor identity uses `trhub.user_accounts(id)`, while business Member identity uses `trhub.members(id)`.
+- Proposed all human actor FKs (evaluator, preparer, approver, recorder, verifier, publisher, audit actors) -> `user_accounts(id)`; evaluated Member, owner, assignee, and recipient -> `members(id)`.
+- Proposed explicit constrained `actor_kind` for append-only history events so autonomous System/Service events do not require fake user accounts; User events require a real account FK.
+- Actor IDs/timestamps are server-controlled; historical references use ON DELETE RESTRICT.
+- Added proposed acceptance cases EPM-251–EPM-262. Actor mapping remains pending user approval; no DDL or live Supabase changes.
