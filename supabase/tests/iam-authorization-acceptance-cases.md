@@ -591,3 +591,20 @@
 | EPM-223 | User can access linked task but lacks recommendation permission | Deny recommendation access |
 | EPM-224 | Source is archived after recommendation creation | Preserve source link; re-evaluate access independently; do not delete or retarget recommendation |
 | EPM-225 | Client submits a forged source kind/source ID pair or bypasses trusted source-state validation | Reject; source is resolved from exactly one typed FK and validated server-side |
+
+
+### EPM — cross-module typed FK and authorization cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-226 | Create Project Evaluation with a nonexistent project_id | Reject through real FK; no polymorphic fallback |
+| EPM-227 | Link Impact Plan to a project outside the plan's committee scope | Deny; FK existence does not override scope |
+| EPM-228 | Create Program Evaluation with a nonexistent program_id | Reject through real FK |
+| EPM-229 | Link Impact Plan to a program outside the plan's committee scope | Deny |
+| EPM-230 | Attach evidence_document_id referencing a nonexistent DOCUMENTS.id | Reject through real FK |
+| EPM-231 | User can access an impact measurement but lacks permission to view its evidence document | Deny document access; do not expose storage_key, filename, or sensitive metadata |
+| EPM-232 | Create recommendation with linked_task_id referencing a nonexistent TASKS.id | Reject through real FK |
+| EPM-233 | User can access linked task but lacks recommendation/source permission | Deny recommendation and source access |
+| EPM-234 | Attempt to delete a project, program, document, or task referenced by historical EPM records | Reject through ON DELETE RESTRICT; use authorized archival instead |
+| EPM-235 | Parent module migration has not created the referenced target table/key before EPM migration | Migration dependency check fails; do not apply EPM migration out of order |
+| EPM-236 | User attempts to infer EPM authorization from project team, training participation, or document linkage alone | Deny unless exact EPM and source/document permissions independently allow it |
