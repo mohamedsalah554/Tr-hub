@@ -153,3 +153,10 @@
 - Members do not gain access to other members' assignments/private updates, sensitive evaluations, restricted documents, or unrelated committee records.
 - Access is time-bounded by membership start/end/revocation.
 - Added acceptance tests PP-007–PP-012. Documentation only; no live RLS policies, grants, schema, or data changed.
+
+
+## Planning & Projects decision — task assignee permissions approved
+- Assigned Members can view task details and permitted linked project context; update only their own assignment status; add execution/progress updates; submit deliverables; and record delay reasons or extension requests.
+- Members cannot reassign tasks, edit another member's assignment, change the authoritative due date, delete tasks, or finally close/approve tasks without separate explicit authority/workflow.
+- Assignment changes and updates must be actor-attributed and retained; server-side ownership and workflow checks are mandatory.
+- Added acceptance tests PP-013–PP-018. Documentation only; no live RLS policies, grants, schema, or data changed.
