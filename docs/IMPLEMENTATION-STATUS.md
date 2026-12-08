@@ -276,3 +276,15 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Added consolidated acceptance coverage EPM-119 through EPM-172.
 - This closes the EPM lifecycle vocabulary blocker. Remaining blockers are structural/physical: typed recommendation source targets, exact cross-module FK names, transactional minimum-one-impact-plan-link enforcement, immutable correction/version tables/events, and final actor FK mapping.
 - Documentation only. No Supabase schema, migration, RLS, grants, Auth, users, sessions, or data were changed.
+
+
+## EPM physical-design decision — Immutable History & Versioning approved (2026-12-08)
+- Approved three-layer model: live business records; immutable version snapshots; append-only workflow history.
+- Approved four supporting tables: `EPM_RECORD_HISTORY`, `EPM_RECORD_VERSIONS`, `EPM_CORRECTION_LINKS`, `EPM_EVALUATION_VERSION_DETAILS`.
+- History and version subjects use exactly one real typed FK to one of the 17 EPM entities; no unconstrained `entity_type/entity_id` polymorphic IDs. Exact physical target names must be confirmed before DDL.
+- Snapshots are schema-versioned JSONB with deterministic server-computed SHA-256 content hashes; snapshots and event rows are immutable. Each versioned business row carries `version_chain_id`; correction replacements share the chain but are new business rows where the workflow requires replacement.
+- Correction links point to prior/replacement version rows. Same-chain/same-record-family checks, no branching current replacement, and application only after replacement approval/verification are enforced by trusted transactional workflow.
+- Member-evaluation version details are normalized by evaluation version and criterion; weights total 100.00 at completion.
+- Direct client writes/deletes are denied. RLS mirrors exact source-record access. Corrections, snapshots, history, and state changes are atomic; concurrency must serialize.
+- Added acceptance cases EPM-173 through EPM-207.
+- Remaining prerequisites before DDL: exact physical EPM target table names and actor FK; canonical snapshot serialization/hash helper and pgcrypto availability; per-record snapshot allowlists/redaction; per-workflow current-row uniqueness rules; local RLS/concurrency tests. No live Supabase changes.
