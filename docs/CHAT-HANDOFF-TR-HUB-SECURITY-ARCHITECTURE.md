@@ -124,3 +124,12 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Physical Design must resolve actor FK targets, status labels/transitions, typed project/program parent for impact plans, typed recommendation source references, and weighted/final score precision/rounding. Do not invent these.
 - Documentation/tests only; live Supabase remains untouched.
 - Next approved module: Meetings & Approvals.
+
+
+## Latest database continuation checkpoint — EPM physical design (2026-12-08)
+- Read-only Supabase inspection confirms PostgreSQL 17.12, schema `trhub`, and 13 existing IAM tables; no EPM core tables exist yet.
+- Correct architecture for impact plans: project-only, program-only, or both via typed IMPACT_PLAN_PROJECT_LINKS and IMPACT_PLAN_PROGRAM_LINKS. The earlier “exactly one parent” wording in EPM RLS docs was incorrect and has been corrected.
+- EPM RLS matrix now includes both typed relationship tables; acceptance tests EPM-059–EPM-063 cover link scope, parent integrity, and non-inheritance. EPM-040 updated accordingly.
+- MEMBER_PERFORMANCE_EVALUATIONS lifecycle labels confirmed from prior approved discussion: Open, In_Progress, Closed, Reopened. Do not apply these labels to other workflows.
+- Remaining DDL gates: status labels/transitions for other workflows, KPI/review period representation, numeric precision for KPI/impact values, typed source targets for PERFORMANCE_RECOMMENDATIONS, and final owner/actor FK mapping.
+- No migration or live schema/security change has been applied. Next: finish physical data dictionary and executable local/branch tests, then obtain explicit approval before any shared/live migration.
