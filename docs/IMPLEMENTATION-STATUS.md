@@ -224,3 +224,10 @@
 - Physical mapping recorded: logical `owner` -> `owner_member_id UUID NOT NULL` referencing `trhub.members(id)` with `ON DELETE RESTRICT` in both tables. Ownership does not independently grant access.
 - Updated physical-design register, RLS matrix, implementation status, and handoff. Documentation only; no migration or live Supabase changes.
 - Remaining EPM blockers: non-member workflow status/transition vocabulary; indicator unit vocabulary and typed baseline/follow-up schedule; typed recommendation source targets; exact cross-module FK targets; transactional minimum-one-link invariant; immutable measurement correction and evaluation reopen/version history.
+
+
+## EPM physical-design decision — measurement units approved (2026-12-08)
+- User approved the initial measurement-unit vocabulary: Count, Percentage, Hours, Days, EGP, Score, Other (with a required custom label).
+- Future units may be added through system settings. Physical design uses a supporting `MEASUREMENT_UNITS` catalog; only Super Admin manages it, while System Admin and Deputy Admin can read it. Referenced units are deactivated, never hard-deleted.
+- Indicator unit references the catalog; unit changes cannot silently reinterpret historical measurements. Numeric storage remains NUMERIC(18,6). Documentation only; no migration or live Supabase changes.
+- Remaining EPM blockers: non-member workflow status/transition vocabulary; typed baseline and follow-up schedule structures; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable measurement correction and evaluation reopen/version history.
