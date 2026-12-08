@@ -95,3 +95,15 @@
 | IAM-052 | Deputy Admin requests audit log | Deny |
 | IAM-053 | Member requests audit log | Deny |
 | IAM-054 | Super Admin requests audit log | Allow; access is audited where feasible |
+
+
+## I. Deputy Admin operational authority (approved design)
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-055 | Deputy Admin creates, views, updates, publishes, approves, or archives a normal operational record in modules 2–9 within committee scope | Allow; audit event recorded |
+| IAM-056 | Deputy Admin performs the same action on a record outside committee scope or without a required record relationship | Deny |
+| IAM-057 | Deputy Admin attempts account, role, permission, credential, or session administration | Deny |
+| IAM-058 | Deputy Admin attempts global settings or audit-log access | Deny |
+| IAM-059 | Deputy Admin attempts data export | Deny |
+| IAM-060 | Deputy Admin requests private evaluation answers, survey respondent identity, or restricted documents without a separate explicit sensitive-data authorization | Deny |
+| IAM-061 | Deputy Admin publishes a public survey | Allow only when required validation/approval workflow is satisfied; public visitor sees published survey fields only |
