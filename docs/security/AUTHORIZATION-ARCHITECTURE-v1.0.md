@@ -170,3 +170,12 @@ The server and database must enforce these states on every protected request, no
 3. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
 4. Finalize the session-to-JWT binding and revocation freshness target.
 5. Map the future module tables and relationship keys from the approved detailed database design before writing record-scope helpers and RLS policies.
+
+## Planning & Projects — published plan visibility (approved)
+- All authenticated committee members may read published plans and their published objectives across the committee, regardless of project/team/task membership.
+- Draft, in-review, archived, or otherwise unpublished plans/objectives are not visible to ordinary Members.
+- This read access does not grant update, create, publish, approve, archive, or delete authority.
+- KPI targets/definitions may be exposed only as part of the published plan/objective view where explicitly approved; internal KPI measurements and measurement history are not included in this member-wide visibility rule.
+- Project, team, task, assignment, update, milestone, deliverable, and other operational records retain their own record-scope rules; visibility of a published plan/objective does not grant access to linked project/task records.
+- Deputy Admin retains committee-wide operational access subject to sensitive-field and workflow restrictions. System Admin requires explicit delegation for each action. Super Admin remains the sole global administrator.
+- Enforce publication state and member read scope server-side; do not rely on frontend filtering.
