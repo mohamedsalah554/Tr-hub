@@ -463,3 +463,13 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Added table-family scope rules for private evaluation data, attendance corrections, document confidentiality/version access, message/channel membership, anonymous survey isolation, invitation tokens, report execution, and Super Admin-only export.
 - Updated the Physical Implementation Plan: G6 authorization/privacy design is in progress; the new matrix is not policy SQL and does not enable any client access.
 - No live RLS policy, grant, helper function, Auth setting, account, or data was changed.
+
+
+## Migration provenance recovery — original SQL restored (2026-12-08)
+- Found the exact SQL bodies for applied migrations 0002–0011 in the live project's `supabase_migrations.schema_migrations.statements` arrays using read-only SQL inspection.
+- Recovered migrations 0002–0010 and restored their original timestamps and names under `supabase/migrations/`. Existing migration 0011 was retained unchanged.
+- Verified the SQL character counts for 0002–0010 against the stored statement lengths (repository files differ only by the final newline); all ten migration files were fetched back from GitHub and confirmed present.
+- Updated `docs/database/MIGRATION-PROVENANCE-AND-BASELINE-ADOPTION-PLAN-v1.0.md` and `docs/database/PHYSICAL-IMPLEMENTATION-PLAN-v1.0.md`: G0 source recovery is closed; clean bootstrap/replay and CLI history alignment remain.
+- Re-ran the live read-only adoption preflight: `ADOPTION_PREFLIGHT_PASS`.
+- No production DDL, data, Auth, grants, RLS policies, or migration-ledger rows were changed. No `migration repair` or `db push` was run against production.
+- Remaining technical caveat: repository history begins at migration 0002; the initial 0001/base schema is represented by the verified baseline bootstrap. The combined bootstrap + 0002–0011 replay must be proven on a disposable local Supabase stack before treating the migration chain as fully reproducible.
