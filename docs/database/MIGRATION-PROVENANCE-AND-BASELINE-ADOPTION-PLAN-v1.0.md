@@ -1,0 +1,134 @@
+# Migration Provenance & Baseline Adoption Plan v1.0
+Date: 2026-12-08
+Repository: `mohamedsalah554/Tr-hub`
+Supabase project ref: `rdukbgwaxfrjqnhvnhvi`
+
+## 1. Executive decision
+
+The exact historical SQL source for applied migrations 0002–0010 has not been recovered from the current repository history, available branches, pull requests, artifacts, or repository search. Do not recreate those files from migration names or infer their SQL from the current catalog.
+
+The live project is healthy on PostgreSQL 17.12. Its migration ledger contains ten applied versions (0002–0011). The repository currently contains only the SQL file for 0011. The live `trhub` schema contains 13 IAM tables, RLS is enabled on all 13, and the current IAM catalog-derived baseline has passed both clean PostgreSQL and disposable full Supabase local-stack verification.
+
+The catalog-derived baseline is a verified schema snapshot, not a recovered historical migration sequence and not a production upgrade script.
+
+## 2. Evidence captured
+
+### Live project (read-only inspection)
+- Project status: `ACTIVE_HEALTHY`.
+- PostgreSQL: `17.12.0.002`.
+- Applied migration ledger:
+  - `20261207175721` — `tr_hub_0002_lock_down_internal_api_surface`
+  - `20261207183303` — `tr_hub_0003_index_foreign_key_columns`
+  - `20261207223201` — `tr_hub_0004_prevent_duplicate_active_access_grants`
+  - `20261207223252` — `tr_hub_0005_seed_initial_iam_role_permission_matrix`
+  - `20261207223453` — `tr_hub_0006_allow_multiple_committee_members`
+  - `20261207223553` — `tr_hub_0007_restrict_internal_function_execution`
+  - `20261207232208` — `tr_hub_0008_remove_duplicate_active_grant_indexes`
+  - `20261207232259` — `tr_hub_0009_relocate_extensions_out_of_public`
+  - `20261207232324` — `tr_hub_0010_enforce_rls_on_future_internal_tables`
+  - `20261208070805` — `tr_hub_0011_allow_multiple_distinct_positions_per_member`
+- Current `trhub` schema: 13 IAM tables, RLS enabled across all 13.
+- Existing system-role and permission reference data is present; member/account and operational tables were observed empty in the prior catalog audit. Never infer that all project data is empty.
+- No changes were made to the live project during this inspection.
+
+### Repository provenance search
+- Current `supabase/migrations/` contains only migration 0011.
+- Branches: `main` only.
+- No pull requests or Actions artifacts were found that provide the missing SQL.
+- Repository commit history for the migration directory did not expose the exact SQL source for 0002–0010.
+- Therefore, historical source recovery is currently unsuccessful, not proof that no external backup exists.
+
+### Baseline verification
+- Clean PostgreSQL 17 baseline verification passed.
+- Disposable full Supabase local-stack verification passed: https://github.com/mohamedsalah554/Tr-hub/actions/runs/48060692030
+- These tests validate the baseline's catalog shape and selected behavior in disposable environments. They do not prove historical migration equivalence, live backup recoverability, production upgrade safety, Auth login flows, or application-wide readiness.
+
+## 3. Non-negotiable invariants
+
+1. Never invent or backfill migrations 0002–0010.
+2. Never delete, rewrite, renumber, or manually fabricate rows in `supabase_migrations.schema_migrations`.
+3. Never apply the catalog snapshot as an ordinary upgrade to a database that already contains its objects.
+4. Never drop/recreate the `trhub` schema or existing IAM tables as a shortcut.
+5. Preserve existing role/permission seed records and all production data.
+6. Keep current RLS fail-closed behavior (RLS enabled, no API policies/grants) until the complete authorization gateway, safe projections, and policy tests are approved and ready.
+7. Keep the baseline outside `supabase/migrations/` until an explicit, tested adoption/bootstrap mechanism exists.
+8. Any new migration must have a timestamp later than the currently applied latest version and must be forward-only.
+9. No auth users, sessions, passwords, or credentials may be created or altered as part of baseline adoption.
+10. The existing live project is not considered deployable merely because the schema baseline passes local tests.
+
+## 4. Target strategy: two distinct paths
+
+### Path A — Existing live project
+The live project already has the catalog represented by the verified baseline. It must **not** re-run the baseline DDL.
+
+1. Capture a provider-managed backup/PITR recovery point using the Supabase dashboard or supported backup facility.
+2. Verify backup completion, timestamp, retention, and the documented restore procedure. A backup is not accepted merely because a button was clicked.
+3. Capture a read-only pre-deployment fingerprint of the complete owned `trhub` catalog: tables, columns/types/defaults, constraints, indexes, functions, triggers, RLS flags, policies, grants, extensions, and migration ledger.
+4. Compare the live fingerprint with the baseline's expected fingerprint and document intentional differences.
+5. Develop a forward-only baseline-adoption migration that **validates** the existing schema and fails closed on drift. It must not recreate or mutate existing IAM objects or seed data. It may only add a controlled adoption marker/check after exact validation, and must not rewrite historical ledger rows.
+6. Test the exact adoption migration against:
+   - a disposable full Supabase stack with the current baseline pre-applied;
+   - a clean disposable Supabase stack using the approved bootstrap path;
+   - a deliberately drifted stack, which must fail before mutation.
+7. Run application-level regression and authorization tests, including denial-by-default checks.
+8. Only after all gates pass, apply the forward-only migration to the live project, then re-run catalog/security checks and monitor errors.
+
+### Path B — New or recreated environments
+A new environment must start from a deterministic bootstrap path that produces the exact approved IAM baseline before later feature migrations.
+
+1. Use a dedicated bootstrap mechanism based on the verified catalog baseline, with a checksum/version and explicit PostgreSQL/Supabase prerequisites.
+2. Validate the resulting catalog before any operational-module migrations run.
+3. Establish a new environment's migration tracking through the supported Supabase migration workflow; do not copy production ledger rows or claim the new environment replayed unavailable historical SQL.
+4. Document that its provenance is “baseline bootstrap + forward migrations”, not “historical replay of 0002–0011”.
+5. Test that a second clean environment can be built reproducibly from the same repository commit.
+
+The exact bootstrap mechanism and migration-ledger behavior must be proven in CI before adoption. Do not improvise a production migration that embeds a large baseline or silently skips DDL without a tested, deterministic contract.
+
+## 5. Mandatory release gates
+
+| Gate | Required evidence | Current status |
+|---|---|---|
+| Historical SQL recovery | Exact trusted source for 0002–0010 | Not recovered |
+| Baseline reproducibility | Clean PostgreSQL + full local Supabase tests | Passed |
+| Existing-live fingerprint | Full catalog comparison against baseline | Partial; requires a dedicated report |
+| Backup/PITR | Verified recovery point and restore procedure | Not verified |
+| Adoption migration | Tested validate-only forward migration | Not built |
+| Clean-environment bootstrap | Repeatable full Supabase build and ledger semantics | Not proven |
+| Auth/application regression | Username/password and end-to-end flows | Not tested |
+| RLS/policy readiness | Complete policy matrix and positive/negative tests | Not ready |
+| Production rollout | Approved change window, recovery plan, post-checks | Not ready |
+
+## 6. Execution order
+
+1. Preserve current live state and keep all operations read-only.
+2. Produce a complete live-vs-baseline catalog diff, including role/permission seed data checksums without exposing secrets.
+3. Design and implement the deterministic clean-environment bootstrap in an isolated workspace.
+4. Design a validate-only adoption migration for already-provisioned environments.
+5. Add CI jobs for clean bootstrap, existing-baseline adoption, drift rejection, migration-ledger assertions, and repeated-build reproducibility.
+6. Run application and security regression suites.
+7. Verify a provider-managed backup/recovery point and document a tested restore path.
+8. If every release gate passes, deploy the forward-only adoption migration to the live project and immediately run post-deployment verification.
+9. Keep operational modules 2–9 out of production until their physical DDL, dependencies, trusted workflows, RLS, and tests are individually complete.
+
+## 7. Stop conditions
+
+Stop before any live write if:
+- a verified backup/recovery point is unavailable;
+- the live schema differs from the expected baseline in an unexplained way;
+- the migration would drop, rewrite, or recreate existing objects or data;
+- the migration ledger would need manual edits or historical rows;
+- clean bootstrap and existing-live adoption do not both pass;
+- RLS or API grants would become broader than the approved fail-closed model;
+- a test result is missing, ambiguous, or not reproducible.
+
+## 8. Authorization and execution boundary
+
+The user has asked that work continue without repeated check-ins. Proceed autonomously with repository documentation, read-only inspection, isolated test environments, and CI implementation.
+
+This standing instruction does not waive the stop conditions above. In particular, it does not authorize bypassing backup verification, altering historical migration records, or accepting untested/destructive production SQL. If a required provider action cannot be performed by the available tools (such as obtaining and validating a managed backup/restore point), document the exact blocker and leave production unchanged rather than claiming deployment readiness.
+
+## 9. Current conclusion
+
+**Status: BASELINE VERIFIED LOCALLY; PRODUCTION ADOPTION NOT READY.**
+
+The safest path is not to reconstruct old migration files. It is to preserve the live schema, establish a deterministic bootstrap for new environments, and add a tested validate-only forward migration for already-provisioned environments. The two paths must converge on the same catalog fingerprint while keeping the production ledger and data intact.
