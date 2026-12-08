@@ -18,12 +18,12 @@ Legend: **Full** = permitted subject to audit; **Scoped** = only within assigned
 
 | Capability | Super Admin | System Admin | Deputy Admin | Member |
 |---|---|---|---|---|
-| Global system settings | Full | No by default; explicitly delegated settings only | No | No |
+| Global system settings | Full | No by default; narrowly delegated non-security settings only | No | No |
 | Create/update member profiles | Full | Scoped administrative access | No by default | Member may update own approved contact fields only; other profile changes require an authorized administrator |
 | View member directory | Full | Scoped | No by default; operational minimum only if approved | Own profile only |
-| Create/disable/archive accounts | Full | Granular delegation only | No | No |
-| Reset passwords / issue temporary credentials | Full | Explicit delegation only | No | No |
-| Assign/revoke technical roles and permissions | Full | No by default | No | No |
+| Create/disable/archive accounts | Full | Granular delegated account operations only | No | No |
+| Reset passwords / issue temporary credentials | Full | Explicit per-operation delegation only | No | No |
+| Assign/revoke technical roles and permissions | Full | No by default; never Super Admin or privilege elevation | No | No |
 | Revoke another user's sessions | Full | No by default | No | No |
 | Operate Planning & Projects (module 2) | Full | Scoped | Full operational CRUD/publish/approve/archive | Own/assigned/participating/shared |
 | Operate Training Management (module 3) | Full | Scoped | Full operational CRUD/publish/approve/archive | Own/assigned/participating/shared |
@@ -37,6 +37,13 @@ Legend: **Full** = permitted subject to audit; **Scoped** = only within assigned
 | View audit log | Full | No | No | No |
 
 Deputy Admin receives full operational authority across modules 2–9, including create, view, update, publish, approve, and archive within the committee's operational scope. This does not grant IAM/security authority, data export, or unrestricted access to sensitive fields, private survey identities, private evaluation responses, or restricted documents. Record and field protections remain mandatory.
+
+## System Admin delegation boundary (approved design)
+- System Admin handles day-to-day technical administration only through explicit, granular permissions assigned by Super Admin.
+- Permitted delegation may include member-profile administration and selected account lifecycle operations (view/create/disable/reset password) only where each operation is separately granted.
+- System Admin cannot create, assign, or modify Super Admin authority; cannot grant permissions beyond its own explicit delegation ceiling; cannot change technical roles/permissions by default.
+- System Admin has no audit-log access, data export, session revocation, or security-sensitive/global security settings.
+- Any narrowly delegated non-security setting must be explicit, revocable, and audited. No implied authority from the System Admin role itself.
 
 ## Permission granularity required
 Do not implement coarse permissions such as iam.accounts.manage as a single switch. Define separate keys at minimum:
