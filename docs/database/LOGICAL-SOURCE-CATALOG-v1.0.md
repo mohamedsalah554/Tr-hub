@@ -135,7 +135,7 @@ The original `TR_Hub_Unified_ERD_Data_Dictionary_v0.9.docx` was recovered. Its T
 - Evaluation results and evaluator-private notes are distinct; participation does not grant access to restricted evaluation records.
 
 ### 5.3 Physical-design status
-The 18-entity inventory is recovered. The source's core-field summary is available, but full PostgreSQL type/nullability/default, audit, lifecycle, FK action, indexes, RLS and executable tests still require a table-by-table physical dictionary. Do not generate DDL from the logical summary alone.
+The 18-entity inventory and source core fields have been transcribed into `docs/database/physical-design/TRAINING-MANAGEMENT-v1.0-PHYSICAL-DATA-DICTIONARY.md`. It records typed dependencies, approved behavior, constraints/test requirements, and unresolved physical decisions. Exact enrollment states, full nullability/defaults, audit fields, RLS and executable tests remain open. Do not generate DDL from the logical summary alone.
 
 ## 6. Module 4 — Evaluation & Performance Management
 
@@ -205,7 +205,7 @@ The user's subsequent project approval confirms groups 5–9 as approved. The re
 `REPORT_DEFINITIONS`, `REPORT_FILTERS`, `REPORT_SCHEDULES`, `REPORT_EXPORT_LOG`, `DASHBOARD_DEFINITIONS`, `DASHBOARD_WIDGETS`, `DASHBOARD_USER_PREFERENCES`.
 
 ### 7.6 Approval and implementation status
-These are approved logical inventories. The recovered v1.0 artifact provides core field/type proposals, not a complete per-column physical approval. Exact nullability/defaults, actor/audit coverage, lifecycle edges, RLS and tests remain in the physical-design reconciliation. The explicit open decisions and safety rules are not silently treated as resolved. No module 5–9 DDL is authorized by this catalog.
+These are approved logical inventories. The recovered v1.0 artifact provides core field/type proposals, not a complete per-column physical approval. Exact nullability/defaults, actor/audit coverage, lifecycle edges, RLS and tests remain in the physical-design reconciliation. The explicit open decisions and safety rules are not silently treated as resolved. No module 5–9 DDL is authorized by this catalog. See `docs/database/physical-design/CROSS-MODULE-DEPENDENCY-GRAPH-v1.0.md` for source-derived cross-module FK dependencies and provisional migration batches.
 
 ## 8. Cross-module relationship contracts already approved
 - EPM project references -> `trhub.projects(id)`.
