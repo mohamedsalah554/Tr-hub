@@ -458,7 +458,7 @@ A recommendation is an actionable follow-through item derived from a finalized e
 | Program evaluation | `source_program_evaluation_id UUID NULL` -> `PROGRAM_EVALUATIONS(id)` | Source evaluation must be `Approved` |
 | Annual performance review | `source_annual_review_id UUID NULL` -> `ANNUAL_PERFORMANCE_REVIEWS(id)` | Source review must be `Approved` or `Published` |
 
-The source set is deliberately limited to evaluation/review records that represent a formal assessment or committee decision. Raw KPI measurements, impact measurements, and follow-up occurrences are evidence/operational records rather than finalized assessment sources; they are not direct source kinds in this proposal. They may inform an eligible evaluation/review. Adding another source kind later requires an explicit change to this allowlist, FK, RLS, and acceptance tests.
+The approved source set is deliberately limited to evaluation/review records that represent a formal assessment or committee decision. Raw KPI measurements, impact measurements, and follow-up occurrences are evidence/operational records rather than finalized assessment sources; they are not direct source kinds in this design. They may inform an eligible evaluation/review. Adding another source kind later requires an explicit change to this allowlist, FK, RLS, and acceptance tests.
 
 ### 18.2 Approved physical shape and integrity
 Replace the logical `source_type + source_id` pair with the five typed nullable FK columns in 18.1. Do not persist a second writable `source_type`; the source kind is derived from the one populated FK for API/UI display.
@@ -471,7 +471,7 @@ Constraints:
 - Once a recommendation is created, its source FK is immutable. If the wrong source was selected, cancel the incorrect recommendation with a reason and create a new one linked to the correct source; do not silently retarget its history.
 - Keep `linked_task_id` as a separate typed FK to the Planning & Projects task table. A linked task is execution work, not the recommendation's origin/source.
 
-Exact physical FK target table names and UUID key names must be confirmed against the final physical schemas of EPM before DDL. The logical target names in this proposal do not authorize guessed physical table names.
+Exact physical FK target table names and UUID key names must be confirmed against the final physical schemas of EPM before DDL. The logical target names in this approved design do not authorize guessed physical table names.
 
 ### 18.3 Trusted creation and source-state validation
 Recommendation creation must go through a trusted workflow that:
@@ -492,7 +492,7 @@ For member evaluations, the workflow may validate the `Closed` state without cop
 - Source records are retained by `ON DELETE RESTRICT`. Archiving a source does not rewrite or erase the recommendation's origin; authorization still applies to each record independently.
 
 ### 18.5 Approval record — approved 2026-12-08
-The user approved all five proposed source kinds and eligibility states exactly as listed in 18.1. The five typed nullable FK columns, exactly-one-source CHECK, `ON DELETE RESTRICT`, per-source partial indexes, immutable source reference, and trusted source-state/scope validation are approved as the physical design. The logical `source_type/source_id` pair must not be implemented as an unconstrained polymorphic reference.
+The user approved all five source kinds and eligibility states exactly as listed in 18.1. The five typed nullable FK columns, exactly-one-source CHECK, `ON DELETE RESTRICT`, per-source partial indexes, immutable source reference, and trusted source-state/scope validation are approved as the physical design. The logical `source_type/source_id` pair must not be implemented as an unconstrained polymorphic reference.
 
 The approved source eligibility remains table-specific: member evaluation `Closed`; committee performance review `Approved`; project evaluation `Approved`; program evaluation `Approved`; annual performance review `Approved` or `Published`. Multiple recommendations may reference the same source. The linked task remains a separate relationship and never replaces the source.
 
