@@ -1,0 +1,140 @@
+# Authorization Architecture v1.0
+
+## Status and scope
+Design baseline for the IAM authorization layer. This document does not deploy code or change the live database. It describes the authorization flow and safe implementation gates using the current IAM schema and the approved Permission Catalog v1.0.
+
+Live schema inspection on 2026-12-08 confirmed 13 tables in `trhub`; all 13 have RLS enabled, and no RLS policies or Data API grants are configured for the client roles. The operational module tables for modules 2–8 do not yet exist in the live schema. No authorization helper functions have been deployed.
+
+## Security invariants
+1. Deny by default. Missing, inactive, unknown, or ambiguous authorization data means deny.
+2. Authentication is not authorization. A valid Supabase Auth JWT alone grants no application permission.
+3. The server derives the actor from `auth.uid()`; never trust client-supplied user IDs, member IDs, role keys, permission keys, owner IDs, or relationship claims.
+4. Technical roles are independent of organizational positions.
+5. A permission key authorizes one action only. It does not grant row scope, sensitive fields, workflow transitions, export, or another action.
+6. All protected data operations must be enforced server-side and by database RLS where the client can reach the database.
+7. Service-role credentials remain server-only and are never used as a shortcut around application authorization.
+8. All sensitive mutations and privileged decisions are audited without credentials, tokens, passwords, or synthetic Auth emails.
+
+## Trusted actor resolution
+For a request using Supabase Auth:
+1. Read the authenticated subject only from the verified request context (`auth.uid()` in Postgres or the verified Auth user in an Edge Function).
+2. Resolve exactly one active `trhub.user_accounts` row where `auth_subject` matches the verified subject.
+3. Require `account_status` to be an explicitly allowed active state, `archived_at IS NULL`, and any required session checks to pass.
+4. Resolve the linked `member_id` from that row. The member link is server-derived.
+5. Reject missing, duplicate, disabled, locked, pending-first-login, or archived accounts for ordinary protected operations. Password-change-only flows are a separate narrowly scoped exception.
+
+Do not resolve identity from username, display name, request body, URL parameters, user-editable Auth metadata, or a synthetic email supplied by the browser.
+
+## Effective permission calculation
+A permission is effective only if all conditions hold:
+- Actor identity resolves to one active internal account.
+- The permission definition exists and `permissions.is_active = true`.
+- At least one active assigned technical role grants the permission through `user_roles` + `role_permissions`, OR an active direct user grant exists through `user_permissions`.
+- The grant has not been revoked.
+- For direct grants, the grantor was authorized to delegate that exact permission and the grant did not exceed the grantor's delegation ceiling.
+- The role/user grant is not expired. Current `user_permissions` and `user_roles` tables do not have expiry columns; expiry support is a required physical-design change before time-limited delegation is enabled.
+- No explicit deny/suspension rule applies. The current schema has no deny-grant model; do not imply one exists.
+
+Role grants are additive in the proposed v1 model. A direct grant must not be treated as a way to elevate System Admin beyond its ceiling or bypass a role boundary. The Super Admin role is not assignable by System Admin or Deputy Admin. Only the authorized Super Admin control path may assign/revoke privileged technical roles.
+
+## Authorization decision pipeline
+Evaluate in this order; fail closed at the first failed check:
+
+1. **Identity:** authenticated subject maps to exactly one internal account.
+2. **Lifecycle:** account and member state permit the requested operation.
+3. **Permission:** exact key for the requested action is effective.
+4. **Role/delegation boundary:** actor's role and delegation ceiling permit the action; no protected-role escalation.
+5. **Record scope:** requested row is in the committee boundary and the actor has a verified relationship to it, or an explicitly authorized administrative scope.
+6. **Field scope:** selected/returned/updated columns are allowed; sensitive fields require a separate sensitive permission.
+7. **Workflow:** state transition is valid; publish/approve/archive are separate actions.
+8. **Audit:** record privileged mutation and required security events without secrets.
+
+The frontend may hide unavailable controls for usability, but UI checks never replace any step above.
+
+## Record scope model
+- **Super Admin:** global system scope within the approved application boundary.
+- **System Admin:** no blanket access. Only the exact technical/admin resources and records covered by explicit delegated permissions.
+- **Deputy Admin:** committee operational scope for modules 2–8. Sensitive fields, restricted documents, private evaluation answers, respondent identities, IAM, audit, and export remain separately protected.
+- **Member:** own profile; own/assigned/participating records; attendee/trainee/evaluator records where the data model proves that relationship; explicitly shared documents or records. No committee-wide read.
+- **Public visitor:** only published public surveys and their public fields through a dedicated public-safe endpoint/view. No direct access to internal tables or respondent identity.
+
+The database must prove scope using stored foreign-key relationships. Never accept a request-body assertion such as `member_id = me`, `owner_id = me`, or `is_assigned = true` as evidence.
+
+## Field-level protection
+Ordinary table-level SELECT is not sufficient where a row contains both public-to-role and restricted columns. Use one of:
+- a narrow safe view with an explicit column list and `security_invoker = true` where supported; or
+- a server-side endpoint that selects an explicit allowlist of columns after authorization.
+
+Do not expose `SELECT *` for member, evaluation, survey response, account, session, or audit records. Self-service profile updates must use a strict allowlist: current member may update approved contact fields only (currently identified candidates: `phone_primary`, `phone_secondary`); member code, full name, membership reference, join date, status, notes, positions, account fields, roles, and permissions remain protected. Server must reject extra protected fields, not silently trust UI omissions.
+
+## Helper-function architecture
+Proposed helpers belong in a non-exposed schema (for example, `private`), not in the API-exposed `trhub` schema:
+- `private.current_account_id()` — resolve one active account from verified `auth.uid()`.
+- `private.current_member_id()` — return the linked member ID for the resolved actor.
+- `private.has_permission(permission_key text)` — evaluate the exact active permission.
+- `private.can_access_record(module_key text, record_id uuid, action_key text)` — enforce module relationship scope after the module schema exists.
+- `private.can_access_sensitive(permission_key text)` — separate sensitive-field/record authorization.
+- `private.can_transition(module_key text, record_id uuid, transition_key text)` — enforce workflow state and assigned approval authority when workflow tables exist.
+
+Implementation requirements:
+- Prefer SECURITY INVOKER when it can safely read the required data without recursive RLS.
+- If a SECURITY DEFINER helper is necessary to read internal authorization tables under RLS, it must be narrowly scoped, owned by a trusted non-login database role, use a fixed safe `search_path`, fully qualify object names, validate `auth.uid()` internally, avoid dynamic SQL, and expose only boolean/UUID decisions rather than raw authorization rows.
+- Revoke default EXECUTE from PUBLIC/anon. Grant only the minimum EXECUTE needed to authenticated (and only safe public-survey helpers to anon if later required).
+- Keep helper schema out of exposed API schemas. Never grant client roles direct read access to role/grant tables merely to make helpers work.
+- Add tests proving helpers cannot be used to impersonate another actor, enumerate accounts, or bypass record/field checks.
+- Do not add helper functions until the required behavior has executable tests and a reviewed migration.
+
+## RLS policy pattern
+For each table, document the table's module, sensitivity, supported actions, and row-scope relationship before creating a policy.
+- SELECT: exact view permission AND record-scope predicate.
+- INSERT: exact create permission AND WITH CHECK validates server-derived actor/committee/relationship values.
+- UPDATE: exact update permission AND USING validates the existing row AND WITH CHECK validates the resulting row. Protect immutable identity, ownership, committee, and relationship columns unless a separate workflow explicitly permits changes.
+- DELETE: deny by default. Prefer archive/status transitions; no hard-delete permission is in the catalog.
+- Sensitive columns: never assume RLS hides individual columns. Use safe views or trusted server endpoints.
+- Cross-table policies must be reviewed for recursion, side channels, and unauthorized relationship discovery.
+
+The current IAM tables already have RLS enabled but no policies. Do not enable client grants or add broad policies as part of this design increment.
+
+## Direct grants and delegation
+The current `user_permissions` table records grantor and revocation metadata but has no expiry, scope, or delegation-ceiling columns. Before enabling direct grants:
+- add explicit expiry and optional resource/record scope only if supported by the approved product model;
+- validate grantor authority for the exact permission;
+- prohibit System Admin and Deputy Admin from granting any protected IAM, audit, export, security, or Super Admin capability;
+- record grant/revoke events in audit log;
+- define what happens when the grantor loses the permission used to delegate;
+- ensure revocation is effective on the next protected request.
+
+No direct-user grant should be considered production-ready until these controls are implemented and tested.
+
+## Session and authorization freshness
+Account disablement, role revocation, permission revocation, and session revocation must block protected requests according to a documented freshness contract.
+- Do not assume deleting `trhub.user_sessions` invalidates a Supabase Auth JWT.
+- The current schema has `provider_session_ref`, `expires_at`, and `revoked_at`, but the exact binding between a verified JWT and an internal session row is not yet established.
+- Before rollout, choose and test one trusted mapping: a server-issued application session identifier/claim verified against the active session row, or a bounded short-lived JWT strategy combined with Auth revocation and server-side account/permission checks.
+- Do not claim immediate revocation until a protected-request test proves it.
+- Any refresh flow must re-check account status and effective permissions.
+
+## Authorization test layers
+1. Pure unit tests for permission resolution, additive grants, revocations, delegation ceilings, and role boundaries.
+2. SQL helper tests under simulated authenticated subjects, including missing/duplicate account mapping and inactive accounts.
+3. RLS integration tests as anon and authenticated for each operation, including negative cross-member and cross-record attempts.
+4. Field tests that attempt to read/update protected columns through direct API requests.
+5. Workflow tests for invalid publish/approve/archive transitions.
+6. Revocation tests that retry a protected request after role, permission, account, and session revocation.
+7. Privilege tests proving client roles cannot read internal role/grant/audit/session tables or invoke helpers to bypass policy.
+
+Acceptance cases IAM-001–IAM-094 are the specification baseline; executable tests must reference the relevant IDs.
+
+## Live-state observations and non-changes
+- Live schema `trhub` has 13 IAM tables; all have RLS enabled and `relforcerowsecurity = false`.
+- No policies or Data API grants have been introduced by this increment.
+- Live seed still contains legacy coarse permission keys and legacy audit grants to System Admin and Deputy Admin. These are known discrepancies against the approved target design; do not treat the live seed as compliant.
+- Operational tables for modules 2–8 are not yet present in the live schema.
+- No helper functions, Edge Functions, new Auth users, or live permission changes were made.
+
+## Decisions still required before implementation
+1. Confirm the exact set of account statuses that may access ordinary protected modules (for example, active only; pending must use password-change-only flow).
+2. Confirm whether Super Admin is a single reserved account or a role that may have more than one holder under an explicit recovery procedure.
+3. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
+4. Finalize the session-to-JWT binding and revocation freshness target.
+5. Map the future module tables and relationship keys from the approved detailed database design before writing record-scope helpers and RLS policies.
