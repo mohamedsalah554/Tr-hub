@@ -208,3 +208,16 @@ The user approved a single consolidated review of all remaining EPM workflows. E
 - All EPM state/actor/time/history writes are trusted-server controlled; no hard delete. Existing impact plan/follow-up/measurement lifecycles remain unchanged.
 - Lifecycle vocabulary blocker is closed. Continue with structural blockers: typed recommendation source FK design, exact cross-module FK targets, transactional minimum-one-link invariant, immutable correction/version schema, and actor FK finalization.
 - Documentation only; live Supabase remains untouched.
+
+
+## EPM handoff — Immutable History & Versioning approved (2026-12-08)
+The user approved the three-layer immutable history architecture and proceeded to detailed fields/relationships/constraints.
+- Four support tables: EPM_RECORD_HISTORY, EPM_RECORD_VERSIONS, EPM_CORRECTION_LINKS, EPM_EVALUATION_VERSION_DETAILS.
+- History/version rows point to exactly one EPM subject through real typed FKs; no polymorphic entity_type/entity_id.
+- Versions are schema-versioned JSONB snapshots with trusted deterministic SHA-256 hashes; business rows carry a version_chain_id for lineage. Replacement rows share lineage but are distinct records when workflow semantics require a replacement.
+- Correction links connect prior/replacement version IDs; trusted validation checks same chain/family, increasing version, no branching/cycles, and applies replacement/supersession atomically after approval/verification.
+- Append-only history captures event type, actor, server timestamp, reason, safe metadata, and optional version link. No direct client writes or history mutation.
+- Member evaluation versions also have normalized criterion/weight/score detail rows, preserving criterion labels and applied weights.
+- RLS for history/version/link/detail follows exact source record scope; lineage never grants access.
+- Acceptance cases EPM-173–EPM-207 added.
+- Continue DDL preparation only after exact physical table mapping, actor FK, snapshot canonicalization/hash prerequisite, redaction schemas, current-version uniqueness, and local RLS/concurrency test design. Live Supabase remains untouched.
