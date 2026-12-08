@@ -31,3 +31,22 @@
 2. Define server-side member APIs and authorization tests.
 3. Implement protected backend operations only after RLS and server-side authorization are ready.
 4. Connect the preview UI to those protected APIs and add integration tests.
+
+
+## Current increment — IAM permission audit (read-only review)
+- Compared documented role boundaries with live trhub.system_roles, trhub.permissions, and trhub.role_permissions seed data.
+- Confirmed four active technical roles and six active permission keys.
+- Observed grants: Super Admin has all six seeded keys; System Admin has member manage/view, audit.view, and accounts.manage; Deputy Admin has members.view and audit.view; Member has no direct seeded role permission.
+- Flagged Deputy Admin audit access as conflicting with the approved boundary; flagged System Admin audit access for explicit decision; flagged coarse accounts.manage and members.manage keys for decomposition.
+- Confirmed user_permissions supports direct user grants; delegation ceiling, expiry, and revocation enforcement need explicit tests.
+- Updated permission matrix to reviewed baseline v0.3 and added IAM authorization acceptance test specification.
+- No live permissions, RLS policies, database grants, accounts, Auth settings, or Edge Functions were changed.
+- Reviewed current Supabase RLS guidance; authenticated status alone is not authorization, and policies must constrain row scope.
+- Latest checked CI runs #33–#37 passed before this documentation update.
+
+## Next steps after this review
+1. Resolve System Admin narrow audit visibility and member-management boundaries.
+2. Confirm Deputy Admin CRUD/publish/approve/archive powers for modules 2–9.
+3. Define member record relationships and sensitive-field visibility.
+4. Convert acceptance cases into executable authorization tests.
+5. Design secure authorization helpers and RLS policies; only then plan permission seed migration.
