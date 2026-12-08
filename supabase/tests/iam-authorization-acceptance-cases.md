@@ -630,7 +630,7 @@
 | EPM-250 | Remove one link while another link exists but the actor lacks permission to mutate that relationship | Deny under RLS/workflow authorization |
 
 
-### EPM — actor/account versus Member identity acceptance cases (proposal)
+### EPM — actor/account versus Member identity acceptance cases (approved design; execution pending)
 
 | ID | Scenario | Expected result |
 |---|---|---|
