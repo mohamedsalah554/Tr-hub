@@ -108,3 +108,6 @@ A user may access an operational record only when a verified relationship exists
 - UPDATE policies need both USING and WITH CHECK; test required SELECT policy behavior.
 - Views must not accidentally bypass RLS; use security-invoker views where supported or keep them inaccessible to client roles.
 - Never expose service-role credentials to the browser.
+
+## Granular permission catalog
+The approved key vocabulary and module action pattern are defined in [PERMISSION-CATALOG-v1.0.md](./PERMISSION-CATALOG-v1.0.md). The catalog is a design baseline only; it is not seeded into the live database. Exact table-to-module mapping and row/field policies remain implementation gates.
