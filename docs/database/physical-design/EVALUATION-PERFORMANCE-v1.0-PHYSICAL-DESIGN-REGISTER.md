@@ -1,0 +1,126 @@
+# Evaluation & Performance Management — Physical Database Design Register v0.1
+
+**Status:** Physical-design working draft. Not a migration. Not approved for execution.  
+**Logical baseline:** Evaluation & Performance Management v1.0 (16 core entities).  
+**Database target:** PostgreSQL 17.12, schema `trhub`.  
+**Safety:** This document was committed to GitHub only. It does not alter Supabase schema, policies, grants, users, Auth, or data.
+
+## 1. Verified database baseline
+
+A read-only inspection of the connected Supabase project confirms:
+- PostgreSQL 17.12.
+- Existing application schema: `trhub`.
+- 13 existing tables, all within Identity & Access Management.
+- No Evaluation & Performance tables exist yet.
+- The existing IAM model uses UUID primary keys and actor references to `trhub.user_accounts(id)`; member relationships point to `trhub.members(id)`.
+- Existing tables have RLS enabled. No module-level client grants/policies should be assumed.
+
+## 2. Approved logical entities and field inventory
+
+The following field names are preserved from the approved logical design. Standard audit fields (`created_at/by`, `updated_at/by`, and where applicable `archived_at/by`) are inherited from the database standards and must be added consistently during final DDL review.
+
+| # | Logical entity | Core fields from approved design |
+|---:|---|---|
+| 1 | MEMBER_EVALUATION_CRITERIA | id, criterion_name, description, weight_percentage, display_order, is_active |
+| 2 | MEMBER_EVALUATION_PERIODS | id, period_year, period_month, start_date, end_date, submission_deadline, status |
+| 3 | MEMBER_PERFORMANCE_EVALUATIONS | id, member_id, period_id, evaluator, status, comments, final_score, approved_at |
+| 4 | MEMBER_EVALUATION_SCORES | id, evaluation_id, criterion_id, score, weighted_score, applied_weight, notes |
+| 5 | MEMBER_EVALUATION_WEIGHTS | id, evaluation_id, criterion_id, weight_snapshot |
+| 6 | COMMITTEE_PERFORMANCE_INDICATORS | id, indicator_name, definition, unit, source, calculation_method, frequency, target, status |
+| 7 | COMMITTEE_KPI_MEASUREMENTS | id, indicator_id, period, actual_value, target_snapshot, source_ref, recorded_by, measured_at |
+| 8 | COMMITTEE_PERFORMANCE_REVIEWS | id, period, summary, challenges, recommendations, prepared_by, status, approved_by |
+| 9 | PROJECT_EVALUATIONS | id, project_id, evaluator, quality, goal_achievement, schedule_performance, outcomes, recommendations, status |
+| 10 | PROGRAM_EVALUATIONS | id, program_id, evaluator, trainer_quality, content_quality, delivery_quality, outcomes, recommendations, status |
+| 11 | IMPACT_MEASUREMENT_PLANS | id, methodology, baseline, followup_schedule, status, owner |
+| 12 | IMPACT_INDICATORS | id, plan_id, name, definition, unit, target |
+| 13 | IMPACT_MEASUREMENTS | id, indicator_id, actual_value, measured_at, source, sample_size, evidence_document_id |
+| 14 | IMPACT_FOLLOW_UPS | id, plan_id, planned_at, owner, findings, status, completed_at |
+| 15 | ANNUAL_PERFORMANCE_REVIEWS | id, year, summary, achievements, challenges, plan_achievement, recommendations, status |
+| 16 | PERFORMANCE_RECOMMENDATIONS | id, source_type, source_id, recommendation, assigned_member_id, status, due_date, linked_task_id |
+
+## 3. Required typed relationship entities
+
+The approved Master Database Design v1.0 explicitly allows one impact plan to cover a project, a program, or both. Therefore implement these two supporting relationship tables (they do not change the count of 16 core EPM entities):
+
+### IMPACT_PLAN_PROJECT_LINKS
+- id UUID PK
+- plan_id UUID FK to the EPM impact plan
+- project_id UUID FK to the Planning & Projects project
+- UNIQUE(plan_id, project_id)
+- RLS independently validates the impact plan and project scope.
+
+### IMPACT_PLAN_PROGRAM_LINKS
+- id UUID PK
+- plan_id UUID FK to the EPM impact plan
+- program_id UUID FK to Training Management program
+- UNIQUE(plan_id, program_id)
+- RLS independently validates the impact plan and program scope.
+
+A plan may have project links only, program links only, or both. A plan with no linked project/program is invalid. Enforce the cross-table minimum-one-link invariant transactionally (for example, a deferred constraint trigger or a trusted write RPC). Do not model this as one polymorphic FK or as a CHECK that cannot inspect another table.
+
+## 4. Preliminary type mapping (subject to field-level confirmation)
+
+Use the approved database-wide conventions:
+- Primary keys and relational FKs: UUID; PK default `gen_random_uuid()`.
+- Timestamps: TIMESTAMPTZ stored in UTC.
+- Calendar dates: DATE.
+- Member evaluation `score`: INTEGER with CHECK 1..10.
+- `weight_percentage`, `applied_weight`, `weight_snapshot`: NUMERIC(5,2), range 0..100.
+- `weighted_score` and `final_score`: NUMERIC(5,2), pending approved rounding rule.
+- `sample_size`: INTEGER, non-negative.
+- Free text: TEXT.
+- Lifecycle `status`: TEXT + CHECK constraints after exact allowed labels/transitions are approved; do not create arbitrary status values.
+- Numeric KPI/impact values and targets: precision/scale still requires a decision based on the supported units; do not guess NUMERIC precision.
+- `period` in committee KPI measurements and committee reviews: exact representation/relationship is unresolved; do not silently turn it into a text label or a FK.
+- `followup_schedule` and `baseline`: representation is unresolved; choose typed date/measurement fields or JSONB only after the intended shape is approved.
+
+## 5. Actor and ownership FK mapping
+
+Proposed physical mapping consistent with the existing IAM model; confirm in the final data dictionary before DDL:
+- `evaluator`, `prepared_by`, `approved_by`, `recorded_by`, and audit actor columns -> `trhub.user_accounts(id)`.
+- `member_id` and `assigned_member_id` -> `trhub.members(id)`.
+- `owner` on impact plans/follow-ups -> likely `trhub.members(id)`; confirm the logical owner semantics before naming the physical FK column.
+- `project_id` -> Planning & Projects projects table.
+- `program_id` -> Training Management programs table.
+- `evidence_document_id` -> Documents Management documents table.
+- `linked_task_id` -> Planning & Projects tasks table.
+
+All parent module tables must exist before the EPM migration that references them. Use `ON DELETE RESTRICT` for historical relationships; no cascading deletion of evaluation history.
+
+## 6. Lifecycle values confirmed vs unresolved
+
+Confirmed from prior approved discussion for `MEMBER_PERFORMANCE_EVALUATIONS.status`:
+- `Open`
+- `In_Progress`
+- `Closed`
+- `Reopened`
+
+Do not copy these labels to the period, KPI, review, project/program evaluation, impact-plan/follow-up, annual-review, or recommendation tables. Their exact lifecycle labels and transition rules remain to be confirmed from their approved workflow definitions.
+
+## 7. Physical design blockers before executable DDL
+
+1. Exact status labels and valid transitions for all workflows except the confirmed member-evaluation status values above.
+2. Exact period type/relationship for `COMMITTEE_KPI_MEASUREMENTS.period` and `COMMITTEE_PERFORMANCE_REVIEWS.period`.
+3. Precision/scale and units for KPI/impact targets and actual values; rounding for weighted/final member scores.
+4. Typed source targets and allowed source kinds for `PERFORMANCE_RECOMMENDATIONS`; the logical `source_type/source_id` pair must not become an unconstrained polymorphic FK.
+5. Confirm owner semantics for impact plans and follow-ups.
+6. Confirm exact FK names/target table names for Planning & Projects, Training Management, and Documents Management against their final physical schemas.
+7. Define and test the transactional invariant that every impact plan has at least one typed project/program link.
+8. Define immutable history/correction storage for KPI and impact measurements and member evaluation reopen/version events.
+
+## 8. Build order and security gates
+
+1. Finalize this field-level dictionary (type, nullability, default, PK/FK/UNIQUE/CHECK, indexes).
+2. Confirm dependency tables exist or are included earlier in the ordered migration chain.
+3. Generate DDL in a Supabase CLI-created migration; do not hand-invent migration filenames.
+4. Enable RLS on every EPM table, including the two typed impact-plan link tables.
+5. Keep the `trhub` schema ungranted to client roles until policies and safe projections are reviewed; do not assume schema exposure.
+6. Implement safe member-result and published-aggregate projections without exposing private comments, drafts, raw evidence, or audit metadata. Use `security_invoker = true` for any client-readable view where supported.
+7. Add transactional constraints/triggers for 100% completed evaluation weights, one evaluation per member/period, one period per year/month, impact-plan minimum-one-link, and append-only corrections.
+8. Run positive and negative authorization tests plus constraint tests on a local database or isolated Supabase branch.
+9. Run Supabase security/performance issues checks and inspect migration diff.
+10. Obtain explicit approval before applying any migration to a shared/live Supabase environment.
+
+## 9. Supabase platform notes
+
+The connected project is PostgreSQL 17.12. Current Supabase changelog notes that new tables are no longer automatically exposed to Data/GraphQL APIs; do not rely on implicit exposure. Explicitly review schema exposure and grants as a separate step. This EPM design keeps direct client grants closed until RLS and safe projections are ready.
