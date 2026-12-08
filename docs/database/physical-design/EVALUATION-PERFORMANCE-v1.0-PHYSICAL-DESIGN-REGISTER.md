@@ -72,7 +72,7 @@ Use the approved database-wide conventions:
 - Lifecycle `status`: TEXT + CHECK constraints after exact allowed labels/transitions are approved; do not create arbitrary status values.
 - Committee KPI and impact measurement values/targets (`target`, `target_snapshot`, `actual_value`, and numeric `baseline` values once baseline is typed): `NUMERIC(18,6)`. The corresponding `unit` field defines the interpretation (e.g., count, percentage, hours); do not convert or round source measurements on insert. Preserve the submitted source precision and round only for display/reporting.
 - `COMMITTEE_KPI_MEASUREMENTS.period_id` and `COMMITTEE_PERFORMANCE_REVIEWS.period_id`: UUID FK to `MEMBER_EVALUATION_PERIODS(id)` with `ON DELETE RESTRICT`; add indexes and validate one record per indicator/period where the approved workflow requires it. This shared monthly-period relationship is approved.
-- `followup_schedule` and `baseline`: representation is unresolved; choose typed date/measurement fields or JSONB only after the intended shape is approved.
+- Baseline and follow-up representations are approved in section 12: typed IMPACT_BASELINE_MEASUREMENTS rows and multiple independent IMPACT_FOLLOW_UPS rows; do not store either as JSON/JSONB.
 
 ## 5. Actor and ownership FK mapping
 
@@ -90,7 +90,7 @@ Cross-module business references:
 
 All parent module tables must exist before the EPM migration that references them. Use `ON DELETE RESTRICT` for historical relationships; no cascading deletion of evaluation history. The exact logical target names and PK convention are recorded in section 19; final physical parent definitions and migration order must still be verified before DDL.
 
-## 6. Lifecycle values confirmed vs unresolved
+## 6. Lifecycle values — approved table-specific workflows
 
 Confirmed from prior approved discussion for `MEMBER_PERFORMANCE_EVALUATIONS.status`:
 - `Open`
@@ -110,6 +110,7 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 6. PARTIALLY CLOSED (2026-12-08): exact logical target table/key names are mapped in section 19 (`PROJECTS(id)`, `TASKS(id)`, `TRAINING_PROGRAMS(id)`, `DOCUMENTS(id)`). Physical DDL dependency/order and final parent-table definitions remain a gate before EPM migrations.
 7. CLOSED AS DESIGN (2026-12-08): enforce the minimum-one typed project/program link invariant using PostgreSQL DEFERRABLE INITIALLY DEFERRED constraint triggers; implementation and local transaction tests remain required before migration.
 8. CLOSED AS DESIGN (2026-12-08): immutable history/correction schema is specified in section 17. Remaining work is DDL preparation, exact physical target mapping, hash helper verification, and local tests.
+9. CLOSED AS DESIGN (2026-12-08): actor FK mapping and User/System/Service history actor_kind are approved in section 21. Physical DDL and local verification remain required.
 
 ## 8. Build order and security gates
 
@@ -337,7 +338,9 @@ Required columns:
 - the 17 typed nullable subject FK columns listed in 17.2, exactly one populated
 - `event_type TEXT NOT NULL` with a closed allowlist enforced by CHECK/reference catalog (e.g. `Created`, `Submitted`, `Correction_Requested`, `Verified`, `Approved`, `Rejected`, `Reopened`, `Superseded`, `Published`, `Archived`, `Field_Corrected`, `Status_Changed`)
 - `from_status TEXT NULL`, `to_status TEXT NULL` (informational snapshots; actual state remains on the business row and is validated against that table's own lifecycle)
-- `actor_user_account_id UUID NOT NULL` FK to `trhub.user_accounts(id)` with `ON DELETE RESTRICT`
+- `actor_kind TEXT NOT NULL` CHECK limited to `User`, `System`, `Service`.
+- `actor_user_id UUID NULL` FK to `trhub.user_accounts(id)` with `ON DELETE RESTRICT`.
+- Actor consistency CHECK: `User` requires non-NULL `actor_user_id`; `System` and `Service` require NULL `actor_user_id`. Both fields are server-controlled by trusted workflows; no client-supplied actor classification.
 - `occurred_at TIMESTAMPTZ NOT NULL DEFAULT transaction_timestamp()` (server-generated; client cannot supply/override)
 - `reason TEXT NULL`; mandatory for every workflow action whose lifecycle requires a reason
 - `change_summary JSONB NULL` for allowlisted, non-secret metadata only; never store passwords, tokens, session secrets, or duplicate sensitive comments here
@@ -347,7 +350,8 @@ Required columns:
 
 Indexes:
 - one partial index per typed subject FK with `occurred_at DESC`
-- `(actor_user_account_id, occurred_at DESC)`
+- `(actor_user_id, occurred_at DESC)` as a partial index where `actor_user_id IS NOT NULL`.
+- `(actor_kind, occurred_at DESC)`.
 - `(event_type, occurred_at DESC)`
 - unique idempotency key for non-NULL request identifiers.
 
@@ -436,15 +440,15 @@ Concurrent corrections must serialize; two replacements cannot both become curre
 
 ### 17.9 DDL gates and explicit non-goals
 Before writing migrations, confirm exact physical names for all 17 EPM target tables and the actor FK target; verify `user_accounts` exists with the approved key; choose the final canonical JSON serialization/hash implementation; define versionable fields and redaction schemas per record family; map current-row uniqueness rules per workflow; and test RLS on linked versions and history.
-This design does not create migrations, run SQL, alter live Supabase, or decide retention durations. It is the approved physical design for subsequent local DDL/test preparation only.
+This design does not create migrations, run SQL, alter live Supabase, or decide retention durations. It is the approved physical design for subsequent local DDL/test preparation only. See PHYSICAL-DESIGN-READINESS-REVIEW-2026-12-08.md for the full cross-module readiness assessment.
 
 
-## 18. PERFORMANCE_RECOMMENDATIONS typed source mapping — proposal pending approval
+## 18. PERFORMANCE_RECOMMENDATIONS typed source mapping — APPROVED (2026-12-08)
 
-**Status:** Proposed design for user decision. Not approved for DDL. The approved logical entity currently has `source_type` and `source_id`; these must not be implemented as an unconstrained polymorphic reference.
+**Status:** Approved physical design; DDL and local verification remain gated. The approved logical entity currently has `source_type` and `source_id`; these must not be implemented as an unconstrained polymorphic reference.
 
-### 18.1 Proposed allowed source kinds
-A recommendation is an actionable follow-through item derived from a finalized evaluation/review. The proposed closed source set is:
+### 18.1 Approved allowed source kinds
+A recommendation is an actionable follow-through item derived from a finalized evaluation/review. The approved closed source set is:
 
 | Logical source kind | Typed source FK column on PERFORMANCE_RECOMMENDATIONS | Source eligibility before recommendation creation |
 |---|---|---|
@@ -456,7 +460,7 @@ A recommendation is an actionable follow-through item derived from a finalized e
 
 The source set is deliberately limited to evaluation/review records that represent a formal assessment or committee decision. Raw KPI measurements, impact measurements, and follow-up occurrences are evidence/operational records rather than finalized assessment sources; they are not direct source kinds in this proposal. They may inform an eligible evaluation/review. Adding another source kind later requires an explicit change to this allowlist, FK, RLS, and acceptance tests.
 
-### 18.2 Proposed physical shape and integrity
+### 18.2 Approved physical shape and integrity
 Replace the logical `source_type + source_id` pair with the five typed nullable FK columns in 18.1. Do not persist a second writable `source_type`; the source kind is derived from the one populated FK for API/UI display.
 
 Constraints:
@@ -528,7 +532,7 @@ The approved logical module inventories and database-wide key convention establi
 ### 19.3 Explicitly unresolved
 - Final physical definitions and migration identifiers for the parent modules are not yet present in this repository; this section records logical target names only.
 - Actor FK mapping is approved in section 21; physical DDL and local verification remain implementation work.
-- The transactional minimum-one-project-or-program link invariant remains open under blocker #7.
+- The transactional minimum-one-project-or-program link invariant is approved in section 20 and CLOSED AS DESIGN; deferred trigger implementation and concurrency tests remain prerequisites.
 
 
 ## 20. Impact Plan minimum-one typed link invariant — approved (2026-12-08)
