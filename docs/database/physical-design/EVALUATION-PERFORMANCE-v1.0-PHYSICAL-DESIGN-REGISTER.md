@@ -180,3 +180,18 @@ This is a supporting EPM table, not an additional core logical entity.
 - No hard deletion. Archival preserves the plan and all related measurements, baselines, follow-ups, links, and audit history.
 - This lifecycle applies only to `IMPACT_MEASUREMENT_PLANS`. It does not define or imply statuses for `IMPACT_FOLLOW_UPS`, indicators, measurements, or other EPM workflows.
 - Documentation/physical-design decision only; no migration or live Supabase change was made.
+
+
+## 14. Approved Impact Follow-up lifecycle — 2026-12-08
+- User approved the follow-up lifecycle vocabulary: `Scheduled`, `In_Progress`, `Completed`, `Overdue`, `Cancelled`.
+- `Overdue` is a derived/display state, not a manually assignable persisted lifecycle value. It is shown when `planned_at < current_timestamp` and the persisted follow-up state is neither `Completed` nor `Cancelled`. The authoritative persisted states are therefore `Scheduled`, `In_Progress`, `Completed`, and `Cancelled`; a trusted view/projection derives `Overdue`.
+- Allowed transitions:
+  - `Scheduled -> In_Progress` or `Cancelled`.
+  - `In_Progress -> Completed` or `Cancelled`.
+  - When a scheduled/in-progress occurrence becomes overdue, it remains overdue in the derived projection until it is completed, cancelled, or execution is resumed/recorded. A user cannot manually set or clear Overdue.
+  - From the derived Overdue presentation, the occurrence may be completed or cancelled; execution resumption is represented by the persisted `In_Progress` state (for a previously Scheduled occurrence, the authorized start action changes it to `In_Progress`).
+- `Completed` and `Cancelled` are terminal. No direct reopening; any exceptional correction must use a separately designed, authorized, audited correction workflow and preserve the prior version.
+- Every persisted transition is performed through trusted workflow validation and records actor/time. Cancellation requires a reason. Completion requires the applicable findings/completion data. No hard delete; preserve all follow-up history.
+- Owner designation does not grant access. The assigned owner may submit permitted progress only through the explicitly authorized follow-up workflow and own-record scope; all other access requires independent EPM permission and record scope.
+- This lifecycle applies only to `IMPACT_FOLLOW_UPS`; do not reuse the Impact Measurement Plan status labels.
+- Documentation/physical-design decision only; no migration or live Supabase change was made.
