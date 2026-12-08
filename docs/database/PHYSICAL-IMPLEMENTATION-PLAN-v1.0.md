@@ -24,6 +24,8 @@ This plan authorizes documentation and local/disposable-environment preparation 
 Deliverables: ten ordered migration files 0002–0011, provenance notes, checksum/integrity report, clean replay proof in a disposable database.
 
 ### Gate G1 — Logical specification source of truth
+**PARTIALLY CLOSED / RECONCILIATION IN PROGRESS.** The original retained logical-design artifacts have now been recovered from the user's Library. Planning & Projects has a traceable 16-entity logical inventory and source core-field summary, with a reconciled 19-table physical task-context/history mapping documented in `docs/database/physical-design/PLANNING-PROJECTS-SOURCE-RECONCILIATION-v1.0.md`. The original unified design also contains detailed group inventories for modules 5–9; their later user approval is retained in project history. Training Management's exact 18-table inventory and all field-level details still require extraction/reconciliation. Do not call G1 closed until every approved module's exact inventory and relationships have been transcribed and conflicts resolved.
+
 **BLOCKED.** Restore/commit the detailed approved Master Database Design v1.0 inventories for all nine functional groups, including all entities, fields, relationships, lifecycle definitions, and approval references. Current Database Overview is explicitly a summary, not a substitute.
 
 Deliverables: versioned logical catalog and per-module entity/relationship inventory, reconciled against prior approved decisions.
