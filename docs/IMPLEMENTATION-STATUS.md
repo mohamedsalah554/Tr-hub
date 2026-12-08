@@ -353,3 +353,15 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Confirmed G1 remains BLOCKED pending recovery/reconciliation of the original detailed inventories for all nine groups. This catalog is not a replacement for the approved detailed source.
 - G0 remains BLOCKED for exact migration SQL sources 0002–0010.
 - No SQL migration or Supabase live change was made.
+
+
+## Physical design increment — IAM and Planning & Projects (2026-12-08)
+- Read-only queried live PostgreSQL catalogs for all 13 IAM tables, column types/nullability/defaults, constraints, FKs, and indexes.
+- Added `docs/database/physical-design/IAM-v1.0-PHYSICAL-DATA-DICTIONARY.md` with the observed 13-table dictionary, constraints/index summary, FK map, security findings, and explicit unresolved provenance/delegation items.
+- Added `docs/database/physical-design/PLANNING-PROJECTS-v1.0-PHYSICAL-DESIGN-REGISTER.md` preserving the approved 16-entity inventory and confirmed cross-module contracts while marking missing field-level source details as blocked (no invented columns).
+- EPM remains documented in its existing detailed physical-design register; no EPM DDL was generated.
+- Indexed the physical-design registers from `docs/database/OVERVIEW.md`.
+- G2 progress: IAM live-schema dictionary documented; EPM physical-design register available; Planning & Projects inventory scaffold documented. Full G2 remains BLOCKED until original logical field/relationship sources are recovered and all nine modules are reconciled.
+- G0 remains BLOCKED: exact applied migration SQL sources 0002–0010 are not present in the repository.
+- G1 remains BLOCKED: canonical detailed logical source for all nine modules is not yet restored.
+- All database inspection was read-only. No SQL migration, DDL, policy, grant, helper, Auth, user, or data change was made in Supabase.
