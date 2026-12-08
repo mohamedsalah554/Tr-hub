@@ -913,3 +913,13 @@ The following workflow definitions are table-specific. All status writes, actors
 - Trigger helpers are internal trusted code with pinned safe search_path and narrowly reviewed execution/ownership privileges. Clients cannot invoke a bypass helper directly.
 - Link-table RLS and plan RLS remain independent. Having or seeing a link does not grant visibility into the plan, project, or program.
 - This is a design approval only; trigger DDL, local tests, and any migration remain pending. Live Supabase is unchanged.
+
+
+## 23. EPM actor identity versus Member identity — proposal pending approval (2026-12-08)
+- A human actor is identified by `user_accounts.id`; the Member being evaluated, assigned, or owning a record is identified by `members.id`.
+- This distinction applies even when the acting account is linked to a Member through `user_accounts.member_id`. Account ID and Member ID are never interchangeable.
+- Actor/account FKs and Member subject/owner/assignee FKs are independently checked. RLS uses the authenticated account for permission decisions and the Member record for business scope/ownership rules.
+- Actor IDs and event timestamps are server-controlled. Clients cannot choose, forge, or rewrite them.
+- Historical FKs use ON DELETE RESTRICT; disable/archive identities rather than deleting referenced accounts or Members.
+- Proposed autonomous event representation: constrained `actor_kind` (`User`, `System`, `Service`) plus nullable `actor_user_id`; User requires an account FK, System/Service requires NULL. No fake account and no polymorphic actor ID.
+- This section is pending explicit approval; it does not authorize DDL or live policy changes.
