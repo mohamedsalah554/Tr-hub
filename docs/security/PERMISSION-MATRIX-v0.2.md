@@ -1,38 +1,97 @@
-# IAM Permission Matrix — implementation baseline v0.2
+# IAM Permission Matrix — reviewed baseline v0.3
 
-## Status and interpretation
-This is a conservative implementation baseline derived from the approved access-control decisions. It is not a final grant list and must not be translated directly into database grants or RLS policies until each permission has positive and negative tests.
+## Status
+**Reviewed against live seed data on 2026-12-08.** This is a proposed authorization contract, not a deployed grant list. No live permissions, RLS policies, database grants, accounts, Auth settings, or functions were changed.
 
-## Technical roles
+Technical roles are separate from organizational positions. Holding Chair, Vice Chair, Governorate Coordinator, or another organizational position does not automatically assign a technical role.
+
+## Role intent
+| Technical role | Intended scope | Explicit exclusions |
+|---|---|---|
+| Super Admin | Full system ownership, security administration, IAM, global settings, audit, restricted export | None within approved system boundary; all actions audited |
+| System Admin | Day-to-day system administration within explicitly granted permissions | No implicit Super Admin authority; no unrestricted security/session controls or export |
+| Deputy Admin | Broad operational authority across modules 2–9 | No IAM/account lifecycle, credentials, role/permission administration, session revocation, global settings, audit, or export |
+| Member | Own, assigned, participating, or explicitly shared records | No committee-wide read; no administrative or export access |
+
+## Proposed capability matrix
+Legend: **Full** = permitted subject to audit; **Scoped** = only within assigned permissions and record scope; **No** = denied by default.
 
 | Capability | Super Admin | System Admin | Deputy Admin | Member |
 |---|---|---|---|---|
-| Manage system settings | Yes | Only explicitly delegated settings | No | No |
-| Manage accounts and credentials | Yes | Granular permissions only, after approval | No | No |
-| Manage roles and permissions | Yes | Only explicitly delegated permissions | No | No |
-| Revoke other users sessions | Yes | No by default | No | No |
-| Operate modules 2–9 | Yes | Within granted permissions | Broad operational scope | Own/assigned/participating/shared records |
-| View audit log | Yes | Only if explicitly granted | No | No |
-| Export committee data | Yes | No by default | No | No |
-| Approve workflow items | According to assigned workflow | According to assigned workflow | Only explicitly assigned approvals | No, unless a workflow explicitly assigns it |
+| Global system settings | Full | No by default; explicitly delegated settings only | No | No |
+| Create/update member profiles | Full | Scoped administrative access | No by default | Own profile fields only, if enabled |
+| View member directory | Full | Scoped | No by default; operational minimum only if approved | Own profile only |
+| Create/disable/archive accounts | Full | Granular delegation only | No | No |
+| Reset passwords / issue temporary credentials | Full | Explicit delegation only | No | No |
+| Assign/revoke technical roles and permissions | Full | No by default | No | No |
+| Revoke another user's sessions | Full | No by default | No | No |
+| Operate Planning & Projects (module 2) | Full | Scoped | Broad operational scope | Own/assigned/participating/shared |
+| Operate Training Management (module 3) | Full | Scoped | Broad operational scope | Own/assigned/participating/shared |
+| Operate Evaluation & Performance (module 4) | Full | Scoped | Broad operational scope, sensitive-field limits | Own results / assigned tasks only |
+| Operate Meetings & Approvals (module 5) | Full | Scoped | Broad operational scope; approvals only when assigned | Invited/assigned items only |
+| Operate Documents (module 6) | Full | Scoped | Broad operational scope; restricted/private documents excluded unless shared | Explicitly shared documents only |
+| Operate Communication (module 7) | Full | Scoped | Broad operational scope | Relevant channels/notifications only |
+| Operate Surveys (module 8) | Full | Scoped | Broad operational scope | Published public survey submission; internal survey only if invited |
+| View reports/dashboard | Full | Scoped | Operational dashboards within modules 2–9 | Personal/assigned summaries only |
+| Export committee data | Full, audited | No by default | No | No |
+| View audit log | Full | No by default; explicit narrow grant only | No | No |
 
-## Mandatory permission boundaries
-- Deny by default; a role grants no capability that is not explicitly represented by an active permission.
-- Keep view, create, update, publish, approve, archive, and export separate.
-- Deputy Admin must not inherit IAM, security, account lifecycle, session revocation, audit, or export capabilities.
-- Member row access requires a verified relationship: owner, assignee, participant, or explicit share. No committee-wide read by default.
-- Public survey access is token-scoped and limited to the published survey and its submission endpoint.
-- Organizational positions do not automatically grant technical roles.
-- Sensitive fields require field-level controls; row-level access alone is insufficient.
+Deputy Admin operational scope does not automatically imply access to every record, sensitive field, private survey identity, or private evaluation response. Record and field scopes remain mandatory.
 
-## Known reconciliation items before implementation
-1. Remove audit.view from deputy_admin unless a new explicit decision approves it.
-2. Replace coarse iam.accounts.manage with granular account create, update, disable/lock, reset-password, and session-revoke permissions.
-3. Separate report/dashboard viewing from data export.
-4. Define which roles may publish/close programs, issue certificates, publish evaluations, manage documents, and approve requests.
-5. Define explicit record relationships for member-scoped RLS.
-6. Define field-level handling for phone numbers, evaluation answers, survey respondent identity, and private notes.
-7. Confirm exact System Admin delegated settings and operational boundaries.
+## Permission granularity required
+Do not implement coarse permissions such as iam.accounts.manage as a single switch. Define separate keys at minimum:
+- iam.members.view, iam.members.create, iam.members.update, iam.members.archive
+- iam.accounts.view, iam.accounts.create, iam.accounts.disable, iam.accounts.reset_password
+- iam.roles.view, iam.roles.assign, iam.roles.manage
+- iam.sessions.revoke
+- audit.view
+- For each operational module: .view, .create, .update, .publish, .approve, .archive
+- reports.view, reports.export
 
-## Required authorization tests
-For every permission and record scope, test both allowed and denied cases through the server/API path (not only UI visibility). Include cross-member ID substitution, revoked grants, inactive roles/permissions, archived records, and public survey token misuse.
+Only introduce permissions for operations that exist in the product. Publish, approve, archive, and export must not be implied by update or view.
+
+## Live seed audit — observed, not desired
+The current live seed contains four active roles and six active permissions. Observed assignments:
+
+| Role | Current seeded permissions |
+|---|---|
+| Super Admin | system.settings.manage, iam.roles.manage, iam.members.manage, iam.members.view, audit.view, iam.accounts.manage |
+| System Admin | iam.members.manage, iam.members.view, audit.view, iam.accounts.manage |
+| Deputy Admin | iam.members.view, audit.view |
+| Member | None |
+
+### Findings requiring reconciliation
+1. **Critical — Deputy Admin has audit.view.** This conflicts with the approved exclusion of audit access. Remove from the future intended grant set; do not change the live seed until replacement authorization and tests are ready.
+2. **High — System Admin has audit.view.** Current seed grants it, while the reviewed baseline says no by default and only a narrowly approved grant if required. Decide whether there is an operational need.
+3. **High — iam.accounts.manage is too broad.** Split account viewing, creation, disabling, password reset, and session revocation. Never let this key silently include session revocation.
+4. **High — iam.members.manage is too broad.** Split create, update, archive, and sensitive-field access.
+5. **High — Deputy Admin's current iam.members.view is narrower than approved operational scope.** Module-level permissions for modules 2–9 have not been seeded; record and field scopes still need definition.
+6. **Medium — Member currently has no direct seeded permissions.** Model self/assignment/participation/share-scoped access explicitly, not committee-wide access.
+7. **Medium — user_permissions exists.** Direct user grants must be constrained, audited, and must not exceed the grantor's delegation ceiling; define expiry and revocation behavior.
+8. **Medium — permissions.is_sensitive exists.** Sensitive fields and operations need explicit server-side handling; the boolean flag alone is not an authorization policy.
+
+## Record-scope rules
+A user may access an operational record only when a verified relationship exists: owner, assignee, participant/attendee/trainee, or explicit share. Never accept a client-supplied member ID, owner ID, assignment, role, or permission as proof of access. Every update must verify both existing-row scope and resulting-row scope.
+
+## Sensitive data boundaries
+- Member phone numbers and private notes: smallest administrative scope; ordinary operators receive only required fields.
+- Evaluation answers and individual performance notes: assigned evaluators and explicitly authorized review roles only.
+- Survey respondent identity: separate anonymous/public submission from identifiable internal responses; identity is not exposed to ordinary operators by default.
+- Private documents and meeting notes: explicit sharing/assignment required.
+- Audit log: Super Admin only by default; any exception must be narrow, justified, and separately tested.
+
+## Implementation gates
+1. Approve exact capability keys and role grants.
+2. Define ownership, assignment, participant, and sharing relations per module.
+3. Define System Admin delegation ceiling and direct-user-grant rules.
+4. Write positive and negative authorization tests for every operation and record scope.
+5. Implement trusted server-side authorization helpers.
+6. Only then add RLS policies and minimum required database grants.
+7. Verify with Supabase security advisors and integration tests before enabling client access.
+
+## Security implementation notes
+- RLS is row filtering, not a replacement for application authorization or field-level controls.
+- Never use user-editable Auth metadata for authorization decisions.
+- UPDATE policies need both USING and WITH CHECK; test required SELECT policy behavior.
+- Views must not accidentally bypass RLS; use security-invoker views where supported or keep them inaccessible to client roles.
+- Never expose service-role credentials to the browser.
