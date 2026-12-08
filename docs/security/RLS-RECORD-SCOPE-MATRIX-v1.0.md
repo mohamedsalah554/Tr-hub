@@ -806,3 +806,10 @@ Use exact keys already present in the permission catalog. The following are acti
 - Future units may be added through system settings using a controlled `MEASUREMENT_UNITS` lookup/catalog. Only Super Admin may manage catalog entries; System Admin and Deputy Admin have read-only access. Referenced units cannot be hard-deleted; deactivate instead.
 - KPI/impact indicator unit references the catalog. Unit changes must not silently reinterpret historical values; block changes once measurements exist or use an audited version/change workflow. Numeric values remain NUMERIC(18,6), without implicit conversion.
 - Design only; no live RLS policies or database objects changed.
+
+
+## EPM baseline and follow-up access rules — approved design (2026-12-08)
+- `IMPACT_BASELINE_MEASUREMENTS` is a supporting table. Access is restricted to the same authorized EPM impact-management scope as its parent plan and indicator; validate that the indicator belongs to the same plan. A baseline row never grants access to its plan, indicator, evidence document, or other measurements.
+- One baseline record per (plan, indicator); numeric value NUMERIC(18,6), measured_at required, source required, optional non-negative sample_size, optional evidence document. No hard delete or silent overwrite; correction/version history is governed by the EPM immutable-history workflow.
+- The logical `followup_schedule` is represented by multiple independent `IMPACT_FOLLOW_UPS` rows, not JSON. Each occurrence is separately authorized. Naming a Member as owner does not independently grant read/write access.
+- Member access to baseline/follow-up rows remains denied unless a separate explicitly approved safe projection/permission is defined. All live policies remain untouched.
