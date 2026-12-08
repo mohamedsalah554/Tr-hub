@@ -567,3 +567,27 @@
 | EPM-205 | Authorized correction of an erroneous history fact is requested | Append a compensating event referencing the original; do not mutate/delete original |
 | EPM-206 | User attempts to infer hidden source data from event metadata/change_summary | Deny sensitive fields; only allowlisted metadata visible |
 | EPM-207 | Source record is archived and history is requested by an unauthorized role | Deny; archive does not broaden historical access |
+
+
+### EPM — PERFORMANCE_RECOMMENDATIONS typed-source acceptance cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-208 | Create recommendation with no source FK | Reject: exactly one approved typed source is required |
+| EPM-209 | Create recommendation with two or more source FKs populated | Reject via exactly-one-source CHECK |
+| EPM-210 | Create recommendation with a source ID that does not exist | Reject via real FK; no polymorphic fallback |
+| EPM-211 | Create recommendation from a Member Performance Evaluation not in Closed state | Reject |
+| EPM-212 | Create recommendation from a Committee Performance Review not in Approved state | Reject |
+| EPM-213 | Create recommendation from a Project Evaluation not in Approved state | Reject |
+| EPM-214 | Create recommendation from a Program Evaluation not in Approved state | Reject |
+| EPM-215 | Create recommendation from an Annual Performance Review in Draft, In_Progress, Submitted, or Needs_Correction | Reject |
+| EPM-216 | Create recommendation from an Annual Performance Review in Approved or Published state | Allow only if actor also has exact source-use and recommendation-create permissions |
+| EPM-217 | Create recommendation from a source in another committee scope | Deny |
+| EPM-218 | Actor has recommendation-create permission but lacks permission to access/use restricted source | Deny without disclosing source contents |
+| EPM-219 | User reads recommendation linked to a restricted member evaluation | Do not expose private comments, scores, evidence, or hidden source details |
+| EPM-220 | User attempts to change source FK after recommendation creation | Deny; cancel with reason and create a new correctly linked recommendation |
+| EPM-221 | Multiple recommendations reference the same eligible source | Allow; no uniqueness restriction on source FK |
+| EPM-222 | Recommendation has linked_task_id and source FK | Treat them as independent typed relationships |
+| EPM-223 | User can access linked task but lacks recommendation permission | Deny recommendation access |
+| EPM-224 | Source is archived after recommendation creation | Preserve source link; re-evaluate access independently; do not delete or retarget recommendation |
+| EPM-225 | Client submits a forged source kind/source ID pair or bypasses trusted source-state validation | Reject; source is resolved from exactly one typed FK and validated server-side |
