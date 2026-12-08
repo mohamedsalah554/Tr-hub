@@ -526,3 +526,44 @@
 | EPM-170 | Assigned Member changes recommendation source, assignee, due date, or closes/cancels it | Deny; allow only permitted own-progress submission |
 | EPM-171 | Recommendation due date passes while persisted state is nonterminal | Display derived Overdue; do not persist or accept client-supplied Overdue |
 | EPM-172 | Recommendation status is changed because linked task status changed, or vice versa | Reject implicit synchronization; each workflow transitions independently |
+
+
+### EPM — Immutable History & Versioning acceptance cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-173 | Insert history/version row with no typed subject FK or more than one typed subject FK | Reject via exactly-one typed-subject constraint |
+| EPM-174 | Insert history/version row with a typed subject ID that does not exist | Reject via real FK; no polymorphic fallback |
+| EPM-175 | Client attempts direct INSERT into history/version/correction/detail tables | Deny; only trusted workflow writer may append |
+| EPM-176 | Client or ordinary admin attempts UPDATE/DELETE of immutable history/version/detail row | Deny; append compensating event/new version instead |
+| EPM-177 | Trusted workflow appends status-change event without authenticated actor or server timestamp | Reject |
+| EPM-178 | Client forges actor_user_account_id, occurred_at, version number, or content hash | Ignore/reject client values; trusted writer derives them |
+| EPM-179 | Append history event with an invalid event_type | Reject via allowlist |
+| EPM-180 | History event requires a reason under the source workflow but reason is missing | Reject |
+| EPM-181 | Store password, access token, session token, or secret in snapshot/change_summary | Reject/redact before persistence |
+| EPM-182 | Create a material snapshot with missing/unsupported snapshot_schema_version | Reject |
+| EPM-183 | Create two snapshots with same version_chain_id and version_number | Reject via unique constraint |
+| EPM-184 | Snapshot typed parent row has a different version_chain_id | Reject |
+| EPM-185 | Snapshot hash is client-supplied or fails deterministic server-side recomputation | Reject |
+| EPM-186 | Attempt to update/delete a snapshot after creation | Deny |
+| EPM-187 | Create correction link where prior and replacement versions are identical | Reject |
+| EPM-188 | Link versions from different version chains or different typed record families | Reject in trusted validation |
+| EPM-189 | Create two prior-version links for the same replacement version | Reject |
+| EPM-190 | Create correction link with replacement version number not greater than prior | Reject |
+| EPM-191 | Apply correction link without both applied_at and applied_by, or with only one populated | Reject |
+| EPM-192 | Replacement measurement/evaluation is rejected | Keep prior verified/approved record current; correction link remains unapplied |
+| EPM-193 | Verify/approve replacement and supersede prior record in separate transactions | Reject design path; apply atomically in one transaction |
+| EPM-194 | Two concurrent replacements attempt to become current in the same chain | Serialize; only one replacement may become current |
+| EPM-195 | Create member-evaluation detail row referencing a non-member-evaluation version | Reject |
+| EPM-196 | Complete member-evaluation version has criterion weights not totaling 100.00 | Reject at transaction boundary |
+| EPM-197 | Reopen a closed member evaluation | Create new version/detail set; retain prior immutable version |
+| EPM-198 | Member attempts to read evaluator comments or restricted evaluation history through version tables | Deny; expose only approved/released safe projection |
+| EPM-199 | User guesses another committee's version/history ID | Deny; exact source-record scope still applies |
+| EPM-200 | User accesses correction link without access to both linked source records | Deny or return only a non-disclosing authorization-safe result |
+| EPM-201 | Trusted workflow changes a business status but omits required history event | Transaction fails/rolls back |
+| EPM-202 | Snapshot is created but business-row transition fails | Transaction rolls back snapshot, history, and correction link |
+| EPM-203 | Correction changes a verified measurement's value in place instead of creating replacement record | Deny |
+| EPM-204 | Schema evolves and an old snapshot is read without its original schema version/decoder | Reject unsafe reinterpretation; use version-aware decoder |
+| EPM-205 | Authorized correction of an erroneous history fact is requested | Append a compensating event referencing the original; do not mutate/delete original |
+| EPM-206 | User attempts to infer hidden source data from event metadata/change_summary | Deny sensitive fields; only allowlisted metadata visible |
+| EPM-207 | Source record is archived and history is requested by an unauthorized role | Deny; archive does not broaden historical access |
