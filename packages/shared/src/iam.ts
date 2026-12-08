@@ -6,6 +6,52 @@ import type { TechnicalRole } from "./index";
  * Never add passwords, Auth tokens, synthetic Auth emails, or service credentials here.
  */
 export type MemberStatus = "active" | "inactive" | "suspended" | "archived";
+export type DatabaseMemberStatus = "Active" | "Inactive" | "Suspended" | "Archived";
+
+export type OrganizationalPositionKey =
+  | "committee_chair"
+  | "deputy_committee_chair"
+  | "governorate_coordinator"
+  | "deputy_governorate_coordinator"
+  | "committee_member";
+
+export interface OrganizationalPositionSummary {
+  id: string;
+  key: OrganizationalPositionKey;
+  title: string;
+  description: string | null;
+  active: boolean;
+}
+
+export interface MemberPositionSummary {
+  id: string;
+  memberId: string;
+  positionId: string;
+  startDate: string;
+  endDate: string | null;
+  assignedBy: string | null;
+  assignmentNote: string | null;
+}
+
+export function toDatabaseMemberStatus(status: MemberStatus): DatabaseMemberStatus {
+  const values: Record<MemberStatus, DatabaseMemberStatus> = {
+    active: "Active",
+    inactive: "Inactive",
+    suspended: "Suspended",
+    archived: "Archived",
+  };
+  return values[status];
+}
+
+export function fromDatabaseMemberStatus(status: DatabaseMemberStatus): MemberStatus {
+  const values: Record<DatabaseMemberStatus, MemberStatus> = {
+    Active: "active",
+    Inactive: "inactive",
+    Suspended: "suspended",
+    Archived: "archived",
+  };
+  return values[status];
+}
 export type AccountStatus = "pending" | "active" | "locked" | "disabled" | "archived";
 export type AuthProvider = "pending" | "supabase" | "custom";
 
