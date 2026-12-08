@@ -234,3 +234,36 @@
 | PP-016 | An assignee submits a deliverable or records a delay reason/extension request | Allow; preserve submission/request history |
 | PP-017 | An assignee attempts to reassign the task, edit another member's assignment, change the authoritative due date, delete the task, or finally close/approve it without explicit authority | Deny |
 | PP-018 | A project team member who is not the assignee attempts to read the assignee's private assignment updates | Deny unless separately authorized |
+
+
+## Q. Planning & Projects — table-level RLS and relationship isolation (PP-019 onward)
+
+| ID | Scenario | Expected |
+|---|---|---|
+| PP-019 | A Member reads a published plan and published objectives but attempts to enumerate linked projects/tasks through their IDs or joins | Allow plan/objective safe fields; deny project/task rows unless a separate team/assignment scope exists |
+| PP-020 | A Member reads a published objective whose parent plan is draft, archived, or unpublished | Deny objective row and prevent parent-state leakage |
+| PP-021 | A Member reads an objective under a published plan but attempts to read KPI definitions or KPI measurements | Deny KPI rows and values/history |
+| PP-022 | A Member reads KPI measurements by guessing an `objective_kpi_id` | Deny; no row-existence or value leakage |
+| PP-023 | A Member is an active project-team member and reads project details, linked objectives, milestones, project updates, and deliverable metadata | Allow only non-sensitive workspace fields within active membership dates |
+| PP-024 | A Member's project-team membership has not started, has ended, or has been revoked | Deny project workspace access; enforce revocation within 60 seconds |
+| PP-025 | A project-team Member reads another member's task assignment, task updates, or assignment status history | Deny unless the requester independently has a valid assignment relationship and the specific field scope |
+| PP-026 | A Member has a published-plan read relationship but no project-team membership or task assignment | Allow published plan/objective only; deny project, milestone, project update, task, and assignment |
+| PP-027 | A Member is assigned to a task and reads task details plus safe linked project context | Allow within own active assignment; do not grant project administration or project-team membership |
+| PP-028 | A task assignee attempts to read linked meeting minutes, attendance, training participants, or other linked-module records solely through a typed task link | Deny target records unless the target module independently authorizes the relationship |
+| PP-029 | A Member attempts to update another member's assignment or submit an update against another `task_assignment_id` | Deny; no mutation and no row-existence leakage |
+| PP-030 | An assignee updates their own assignment status through an allowed transition | Allow; server derives actor and appends assignment status history |
+| PP-031 | An assignee attempts to change `member_id`, `task_id`, assignment due date, authoritative task due date, or reassign themselves | Deny |
+| PP-032 | An assignee submits a progress update, deliverable reference, delay reason, or extension request for their own active assignment | Allow append-only; attribute actor/time server-side |
+| PP-033 | An assignee edits/deletes a prior task update or history row | Deny; allow a new correction/follow-up entry through the workflow |
+| PP-034 | An assignee submits an extension request and then attempts to use the request to change the authoritative due date | Deny due-date change until separately approved |
+| PP-035 | A project-team Member attempts to insert a project-wide update or edit a project milestone based only on membership | Deny |
+| PP-036 | A project-team Member reads a deliverable whose linked document is Confidential/Highly_Confidential or otherwise restricted | Deny document content/metadata fields not permitted by the document policy |
+| PP-037 | A Member can read a project deliverable metadata row and then attempts to fetch the linked storage object/version directly | Deny unless document/version/storage authorization independently passes |
+| PP-038 | A Deputy Admin creates or updates a normal Planning & Projects record within committee scope with the matching action permission | Allow; audit event and workflow validation required |
+| PP-039 | A Deputy Admin attempts a Planning & Projects action without its exact granular permission or outside committee scope | Deny |
+| PP-040 | A System Admin attempts a Planning & Projects operation without an exact active Super Admin delegation | Deny |
+| PP-041 | A client attempts to forge `created_by`, `recorded_by`, `changed_by`, `member_id`, or another actor/ownership field | Reject or overwrite from trusted server context; no privilege escalation |
+| PP-042 | A user attempts hard DELETE on any Planning & Projects table, including history/link rows | Deny; use approved archive/revoke/unlink workflow where available |
+| PP-043 | A user changes a row's project/plan/objective/task relationship to move it into a scope they can access | Deny unless the actor has the exact relationship-management permission and the full workflow passes |
+| PP-044 | A project-team membership or task assignment is revoked while the user has a cached authorization decision | Deny within 60 seconds; invalidate sooner when possible |
+| PP-045 | A query joins a permitted parent row to a restricted child row or uses counts/existence filters to infer restricted records | Deny restricted child data and prevent side-channel leakage |
