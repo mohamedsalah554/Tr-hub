@@ -217,3 +217,10 @@
 - User approved weighted/final member scores as `NUMERIC(5,2)` with two decimal places. Retain criterion scores and applied-weight snapshots; round once at final calculation/storage boundary using PostgreSQL NUMERIC rounding.
 - Updated the EPM physical-design register and RLS matrix. This is documentation only; no migration or live Supabase change was made.
 - Remaining blockers: lifecycle labels/transitions for non-member-evaluation workflows; unit vocabulary and typed baseline/follow-up schedule; typed source targets for PERFORMANCE_RECOMMENDATIONS; owner semantics; cross-module FK target names; transactional minimum-one-link enforcement; immutable correction/version history.
+
+
+## EPM physical-design decision — impact ownership approved (2026-12-08)
+- User approved that impact measurement plan owners and impact follow-up owners are committee Members.
+- Physical mapping recorded: logical `owner` -> `owner_member_id UUID NOT NULL` referencing `trhub.members(id)` with `ON DELETE RESTRICT` in both tables. Ownership does not independently grant access.
+- Updated physical-design register, RLS matrix, implementation status, and handoff. Documentation only; no migration or live Supabase changes.
+- Remaining EPM blockers: non-member workflow status/transition vocabulary; indicator unit vocabulary and typed baseline/follow-up schedule; typed recommendation source targets; exact cross-module FK targets; transactional minimum-one-link invariant; immutable measurement correction and evaluation reopen/version history.
