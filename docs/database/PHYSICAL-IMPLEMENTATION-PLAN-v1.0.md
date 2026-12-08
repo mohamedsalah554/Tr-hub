@@ -130,7 +130,7 @@ Shared IAM and authorization primitives may be designed in parallel, but no new 
 ## 6. Work tracking
 | Gate | Status | Exit evidence |
 |---|---|---|
-| G0 Migration provenance | SOURCE RECOVERED / REPLAY PENDING | Exact 0002–0010 SQL restored; verify CLI history alignment and clean bootstrap replay |
+| G0 Migration provenance | SOURCE RECOVERED / BASELINE-LEDGER ADOPTION TEST PENDING | Exact 0002–0011 SQL restored from ledger; verify disposable baseline + metadata-only ledger adoption |
 | G1 Logical source catalog | CLOSED (entity inventories) | Nine approved inventories reconciled; field-level work continues in G2 |
 | G2 Physical dictionaries | IN PROGRESS | Complete per-table dictionaries with unresolved decisions closed |
 | G3 Dependency graph | NOT STARTED | Verified FK graph and migration order |
@@ -141,4 +141,4 @@ Shared IAM and authorization primitives may be designed in parallel, but no new 
 | G8 Deployment approval | NOT AUTHORIZED | Separate explicit approval |
 
 ## 7. Immediate next action
-Complete G0 by running `supabase migration list --remote=rdukbgwaxfrjqnhvnhvi` from a linked checkout, then prove clean bootstrap + 0002–0011 replay on a disposable Supabase stack. The 0002–0010 SQL source has already been restored from the ledger. Do not run `migration repair` or production `db push` merely to silence a mismatch.
+Complete G0 by proving the disposable clean-environment path: apply the final-state baseline, record versions 0002–0011 as applied in the disposable local ledger only, and verify `supabase migration list --local`. Do not execute 0002–0011 SQL on top of the baseline. The existing live project already has all ten versions recorded; keep production read-only during this test.
