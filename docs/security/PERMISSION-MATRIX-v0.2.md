@@ -19,7 +19,7 @@ Legend: **Full** = permitted subject to audit; **Scoped** = only within assigned
 | Capability | Super Admin | System Admin | Deputy Admin | Member |
 |---|---|---|---|---|
 | Global system settings | Full | No by default; explicitly delegated settings only | No | No |
-| Create/update member profiles | Full | Scoped administrative access | No by default | Own profile fields only, if enabled |
+| Create/update member profiles | Full | Scoped administrative access | No by default | Member may update own approved contact fields only; other profile changes require an authorized administrator |
 | View member directory | Full | Scoped | No by default; operational minimum only if approved | Own profile only |
 | Create/disable/archive accounts | Full | Granular delegation only | No | No |
 | Reset passwords / issue temporary credentials | Full | Explicit delegation only | No | No |
@@ -72,6 +72,12 @@ The current live seed contains four active roles and six active permissions. Obs
 
 ## Record-scope rules
 A user may access an operational record only when a verified relationship exists: owner, assignee, participant/attendee/trainee, or explicit share. Never accept a client-supplied member ID, owner ID, assignment, role, or permission as proof of access. Every update must verify both existing-row scope and resulting-row scope.
+
+## Member self-service profile boundary
+- Members may view their own profile and update only explicitly approved contact fields (for example, their own phone/contact number fields where present).
+- Members cannot change their member ID/code, official membership reference, join date, organizational positions, membership/account status, technical roles, permissions, or another member's data.
+- Changes to legal/official identity fields such as full name are handled through an authorized administrator and should be audited; do not treat self-service contact editing as permission to rewrite the official member record.
+- The UI must expose only the editable fields; the server must enforce an allowlist and reject protected-field changes even if a client submits them manually.
 
 ## Sensitive data boundaries
 - Member phone numbers and private notes: smallest administrative scope; ordinary operators receive only required fields.
