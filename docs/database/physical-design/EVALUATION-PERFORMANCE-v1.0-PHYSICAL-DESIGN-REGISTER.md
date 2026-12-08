@@ -106,7 +106,7 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 5. CLOSED: impact plan and follow-up owner is a Member mapped to `owner_member_id`; see section 10.
 6. OPEN: confirm exact FK names/target table names for Planning & Projects, Training Management, and Documents Management against their final physical schemas.
 7. OPEN: implement and test the transactional invariant that every impact plan has at least one typed project/program link.
-8. OPEN: define immutable history/correction storage for KPI and impact measurements, project/program evaluation replacements, and member evaluation reopen/version events.
+8. CLOSED AS DESIGN (2026-12-08): immutable history/correction schema is specified in section 17. Remaining work is DDL preparation, exact physical target mapping, hash helper verification, and local tests.
 
 ## 8. Build order and security gates
 
@@ -291,7 +291,7 @@ Persisted states: `Draft`, `Open`, `In_Progress`, `Blocked`, `Completed`, `Cance
 - A state called `Approved` is not automatically `Published`; publication is a separate explicit action wherever specified.
 - `Overdue` is derived only for IMPACT_FOLLOW_UPS and PERFORMANCE_RECOMMENDATIONS; it is not a generic persisted EPM status.
 - Similar labels in separate tables are independently enforced. No table may inherit another table's transition graph by name similarity.
-- This consolidated decision closes the EPM lifecycle vocabulary blocker. Other physical blockers (typed recommendation source FKs, exact cross-module FK targets, transactional minimum-one-impact-plan-link enforcement, immutable correction/version schema, actor FK finalization) remain separate and must be resolved before DDL.
+- This consolidated decision closes the EPM lifecycle vocabulary blocker. Remaining physical blockers at that point were typed recommendation source FKs, exact cross-module FK targets, transactional minimum-one-impact-plan-link enforcement, immutable correction/version design, and actor FK finalization. The immutable correction/version design is now CLOSED AS DESIGN in section 17; implementation prerequisites remain before DDL.
 - Documentation/physical-design decision only; no migration or live Supabase change was made.
  
 
@@ -365,7 +365,7 @@ Required columns:
 Constraints and behavior:
 - Unique `(version_chain_id, version_number)`; unique idempotency for non-NULL source request.
 - Typed parent FK uses `ON DELETE RESTRICT`; never cascade-delete snapshots.
-- The version writer verifies that the typed parent row's `version_chain_id` matches the version row and that the version number is the next number in the chain.
+- The version writer verifies that the typed parent row's `version_chain_id` matches the version row and that the version number is the next number in the chain. A trusted validation trigger also verifies that `EPM_RECORD_HISTORY.record_version_id`, when populated, belongs to the exact same typed subject as the history row.
 - Every versioned business row carries `version_chain_id UUID NOT NULL`; a new unrelated record receives a new UUID. A correction/replacement row inherits the original chain UUID. This is lineage metadata, not an access grant.
 - Create snapshots at controlled material checkpoints: first submission, verification/approval/publication, authorized reopen, material definition changes, and correction/replacement. Do not snapshot every keystroke or harmless UI-only edit.
 - The snapshot is a historical fact and cannot be updated or deleted. A schema change creates a new `snapshot_schema_version`; never reinterpret an old JSONB snapshot silently.
