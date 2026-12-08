@@ -288,3 +288,13 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Direct client writes/deletes are denied. RLS mirrors exact source-record access. Corrections, snapshots, history, and state changes are atomic; concurrency must serialize.
 - Added acceptance cases EPM-173 through EPM-207.
 - Remaining prerequisites before DDL: exact physical EPM target table names and actor FK; canonical snapshot serialization/hash helper and pgcrypto availability; per-record snapshot allowlists/redaction; per-workflow current-row uniqueness rules; local RLS/concurrency tests. No live Supabase changes.
+
+
+## EPM physical-design decision — PERFORMANCE_RECOMMENDATIONS source mapping approved (2026-12-08)
+- Approved five allowed typed source kinds: Member Performance Evaluation (source must be Closed); Committee Performance Review (Approved); Project Evaluation (Approved); Program Evaluation (Approved); Annual Performance Review (Approved or Published).
+- Physical shape: five nullable typed FK columns with exactly one populated; source kind is derived, not a separately writable polymorphic `source_type/source_id` pair.
+- Source FKs use ON DELETE RESTRICT and partial lookup indexes; multiple recommendations may reference one source. Source reference is immutable after creation; incorrect source requires reasoned cancellation and a new recommendation.
+- linked_task_id remains separate from source lineage. Source visibility, task assignment, and recommendation permissions remain independent.
+- RLS independently validates source and recommendation scope; source-use permission is required in addition to recommendation-create permission. Restricted member evaluation details must never leak through recommendation metadata.
+- Added acceptance cases EPM-208 through EPM-225.
+- Blocker #4 (typed recommendation sources) is CLOSED AS DESIGN. Exact cross-module physical names and local DDL/RLS/workflow tests remain prerequisites. No live Supabase changes.
