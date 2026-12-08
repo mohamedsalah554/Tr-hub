@@ -871,3 +871,14 @@ The following workflow definitions are table-specific. All status writes, actors
 **Publication boundary:** Closed, Approved, or Completed does not automatically imply Member visibility. Annual reviews and committee reviews require explicit publication where specified; member evaluations require approval/release and safe projection. KPI/impact reports include only Verified current measurements.
 
 **Derived overdue:** For follow-ups and recommendations only, overdue is a trusted derived presentation when due time has passed and the persisted state is nonterminal. It is not a writable status and must not be used to bypass transition checks.
+
+
+## 19. Immutable EPM history/version access controls — approved 2026-12-08
+- The four supporting tables are `EPM_RECORD_HISTORY`, `EPM_RECORD_VERSIONS`, `EPM_CORRECTION_LINKS`, and `EPM_EVALUATION_VERSION_DETAILS`. They are not general-purpose audit browsing tables.
+- History and version rows use exactly one typed FK to their EPM business subject. Do not use unconstrained `entity_type/entity_id` polymorphic references. Correction links reference version IDs and the trusted workflow verifies same version chain and same typed record family.
+- Direct client INSERT/UPDATE/DELETE is denied on all four tables. Trusted workflow functions/triggers are the only writers. UPDATE/DELETE of immutable rows is denied; corrections use appended versions/events.
+- SELECT is inherited from the exact underlying record's permission, committee scope, field sensitivity, workflow state, and linked evidence/document scope. A user cannot discover a restricted record by enumerating history/version IDs or correction links.
+- Super Admin may perform authorized oversight; System Admin needs exact active Super Admin delegation; Deputy Admin needs exact EPM permission within committee scope. Member evaluation history/details remain at least as restricted as the parent evaluation; Members see only their own approved/released safe projection and never evaluator comments or restricted evidence.
+- History event actor and timestamps are server-derived. Snapshots redact secrets and store only allowlisted business fields. Correction lineage never grants access.
+- Atomic correction workflow locks prior and replacement records, validates state and permission, writes replacement snapshot/event/link, and supersedes the prior record only after replacement verification/approval in one transaction. If the replacement is rejected, the prior approved/verified record remains current.
+- A failed step rolls back all writes. Concurrent replacements must serialize; only one current approved/verified version may remain per applicable lineage.
