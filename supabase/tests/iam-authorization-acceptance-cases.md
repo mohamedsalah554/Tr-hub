@@ -118,3 +118,17 @@
 | IAM-065 | Member attempts to change member code/ID, official membership reference, join date, organizational position, membership/account status, technical role, or permission | Deny; no field mutation |
 | IAM-066 | Member attempts to change official full name through ordinary self-service edit | Deny; route through authorized administrator process |
 | IAM-067 | Member submits extra protected fields alongside an allowed phone update | Reject protected fields; do not silently accept unauthorized field changes |
+
+
+## K. System Admin delegated technical administration (approved design)
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-068 | System Admin performs a member-profile operation explicitly delegated by Super Admin | Allow within the exact delegated operation and data scope; audit event recorded |
+| IAM-069 | System Admin creates/disables an account without the corresponding explicit permission | Deny |
+| IAM-070 | System Admin resets a password without explicit reset-password delegation | Deny |
+| IAM-071 | System Admin attempts to create, assign, modify, or elevate a Super Admin account/role | Deny |
+| IAM-072 | System Admin attempts to grant permissions above its delegation ceiling | Deny |
+| IAM-073 | System Admin requests audit log or committee data export | Deny |
+| IAM-074 | System Admin attempts session revocation or security-sensitive global settings | Deny |
+| IAM-075 | System Admin changes an explicitly delegated non-security setting | Allow only for that setting; audit event recorded |
+| IAM-076 | Super Admin revokes a System Admin delegation and System Admin retries | Deny on next protected request under the defined authorization-freshness strategy |
