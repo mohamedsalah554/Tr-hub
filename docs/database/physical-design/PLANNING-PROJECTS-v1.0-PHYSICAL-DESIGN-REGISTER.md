@@ -78,3 +78,31 @@ The original detailed Planning & Projects logical design must be restored and re
 - It does not invent or approve field names, status values, indexes, or DDL.
 - No migration was created or applied.
 - No Supabase live schema, policy, grant, helper, Auth setting, user, or data was changed.
+
+
+## Recovered approved logical decisions — 2026-12-08
+The following decisions were recovered from the user's prior approval conversation and are binding for subsequent physical design. They supplement the 16-entity inventory above; they do not authorize guessing missing field dictionaries.
+
+### Planning hierarchy and project/task behavior
+- Plans are hierarchical: Annual -> Quarterly -> Monthly.
+- Exactly one annual plan per year; an annual plan may have at most four quarterly plans; each quarter has three monthly plans.
+- A child plan requires its parent, and period compatibility must be enforced.
+- Objectives are hierarchical.
+- Projects may link to multiple plans and multiple objectives without duplicating project records.
+- A task is one central record. Member assignments are separate rows with independent assignment status, dates, and execution history; one member completing their assignment does not close the task for other assignees.
+- Analytics are derived from assignment data rather than stored as duplicated aggregate state.
+- Historical records are retained; use archive/cancel/correction workflows rather than hard deletion. Audit significant operations and status transitions.
+
+### Approved access boundaries
+- Committee members may read published plans/objectives only; drafts, internal KPI measurements, and editing remain restricted.
+- Project team membership grants visibility to the project's non-sensitive working context, not administrative authority and not access to restricted EPM records.
+- An assignee may view/update their own assignment and submit execution updates, deliverables, delay reasons, and extension requests.
+- An assignee may not reassign work, modify another member's assignment, change task deadlines, delete records, or finally close the task unless a separate permission authorizes that action.
+- Membership, assignment, and relationship rows are not authorization grants by themselves; server authorization and RLS must independently enforce exact scope.
+
+### Acceptance and readiness status
+- Planning & Projects acceptance criteria PP-001–PP-045 are documented; PP-001–PP-018 had been accepted before work continued from PP-018, and PP-019–PP-045 expanded the role/action, sensitive-field, relationship-leakage, audit, and lifecycle coverage.
+- These criteria are design/test specifications, not evidence of executed database tests.
+- The restored conversation context confirms the business rules above, but does not supply the complete exact field-level dictionary, nullability/defaults, every FK action, lifecycle enumeration, or index/uniqueness specification for all entities.
+- Therefore this recovery improves logical traceability but does not close the physical DDL blocker. No migration is authorized or generated from inferred fields.
+
