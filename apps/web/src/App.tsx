@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-type MemberStatus = "active" | "pending" | "suspended" | "archived";
+type MemberStatus = "active" | "inactive" | "suspended" | "archived";
 type Member = { id: string; name: string; position: string; phone: string; status: MemberStatus; joinedAt: string };
 
 const modules = [
@@ -18,11 +18,11 @@ const modules = [
 const initialMembers: Member[] = [
   { id: "TR-001", name: "أحمد محمد علي", position: "منسق المحافظة", phone: "01000000001", status: "active", joinedAt: "2026-03-12" },
   { id: "TR-002", name: "سارة محمود حسن", position: "نائب منسق المحافظة", phone: "01000000002", status: "active", joinedAt: "2026-04-02" },
-  { id: "TR-003", name: "محمود إبراهيم", position: "عضو لجنة", phone: "01000000003", status: "pending", joinedAt: "2026-05-18" },
-  { id: "TR-004", name: "نورهان خالد", position: "عضو لجنة", phone: "01000000004", status: "suspended", joinedAt: "2026-06-01" }
+  { id: "TR-003", name: "محمود إبراهيم", position: "عضو اللجنة", phone: "01000000003", status: "inactive", joinedAt: "2026-05-18" },
+  { id: "TR-004", name: "نورهان خالد", position: "عضو اللجنة", phone: "01000000004", status: "suspended", joinedAt: "2026-06-01" }
 ];
 
-const statusLabels: Record<MemberStatus, string> = { active: "نشط", pending: "قيد المراجعة", suspended: "موقوف", archived: "مؤرشف" };
+const statusLabels: Record<MemberStatus, string> = { active: "نشط", inactive: "غير نشط", suspended: "موقوف", archived: "مؤرشف" };
 
 export default function App() {
   const [active, setActive] = useState("overview");
@@ -33,7 +33,7 @@ export default function App() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [form, setForm] = useState({ name: "", position: "عضو لجنة", phone: "", status: "pending" as MemberStatus });
+  const [form, setForm] = useState({ name: "", position: "عضو اللجنة", phone: "", status: "inactive" as MemberStatus });
 
   const filtered = modules.filter((m) => m.title.includes(query) || m.desc.includes(query));
   const visibleMembers = useMemo(() => members.filter(m =>
@@ -43,7 +43,7 @@ export default function App() {
 
   function openNewMember() {
     setEditingId(null);
-    setForm({ name: "", position: "عضو لجنة", phone: "", status: "pending" });
+    setForm({ name: "", position: "عضو اللجنة", phone: "", status: "inactive" });
     setFormOpen(true);
     setNotice("");
   }
@@ -92,17 +92,17 @@ export default function App() {
           <div className="stats-row">
             <div className="stat-card"><small>إجمالي الأعضاء</small><strong>{members.length}</strong></div>
             <div className="stat-card"><small>أعضاء نشطون</small><strong>{members.filter(m => m.status === "active").length}</strong></div>
-            <div className="stat-card"><small>قيد المراجعة</small><strong>{members.filter(m => m.status === "pending").length}</strong></div>
+            <div className="stat-card"><small>غير نشط</small><strong>{members.filter(m => m.status === "inactive").length}</strong></div>
             <div className="stat-card"><small>موقوفون / مؤرشفون</small><strong>{members.filter(m => m.status === "suspended" || m.status === "archived").length}</strong></div>
           </div>
           {notice && <div className="inline-notice">{notice}</div>}
-          <div className="member-toolbar"><div className="search member-search"><span>⌕</span><input value={memberQuery} onChange={e => setMemberQuery(e.target.value)} placeholder="ابحث بالاسم أو كود العضو أو الصفة..." /></div><select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="all">كل الحالات</option><option value="active">نشط</option><option value="pending">قيد المراجعة</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></div>
+          <div className="member-toolbar"><div className="search member-search"><span>⌕</span><input value={memberQuery} onChange={e => setMemberQuery(e.target.value)} placeholder="ابحث بالاسم أو كود العضو أو الصفة..." /></div><select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="all">كل الحالات</option><option value="active">نشط</option><option value="inactive">غير نشط</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></div>
           <div className="members-table-wrap"><table className="members-table"><thead><tr><th>العضو</th><th>الصفة التنظيمية</th><th>رقم الهاتف</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
-            {visibleMembers.map(member => <tr key={member.id}><td><b>{member.name}</b><small>{member.id} · تاريخ الانضمام {member.joinedAt}</small></td><td>{member.position}</td><td dir="ltr">{member.phone}</td><td><span className={`status-pill ${member.status}`}>{statusLabels[member.status]}</span></td><td><div className="row-actions"><button onClick={() => openEditMember(member)}>تعديل</button><select aria-label={`تغيير حالة ${member.name}`} value={member.status} onChange={e => changeStatus(member, e.target.value as MemberStatus)}><option value="active">تنشيط</option><option value="pending">قيد المراجعة</option><option value="suspended">إيقاف</option><option value="archived">أرشفة</option></select></div></td></tr>)}
+            {visibleMembers.map(member => <tr key={member.id}><td><b>{member.name}</b><small>{member.id} · تاريخ الانضمام {member.joinedAt}</small></td><td>{member.position}</td><td dir="ltr">{member.phone}</td><td><span className={`status-pill ${member.status}`}>{statusLabels[member.status]}</span></td><td><div className="row-actions"><button onClick={() => openEditMember(member)}>تعديل</button><select aria-label={`تغيير حالة ${member.name}`} value={member.status} onChange={e => changeStatus(member, e.target.value as MemberStatus)}><option value="active">تنشيط</option><option value="inactive">غير نشط</option><option value="suspended">إيقاف</option><option value="archived">أرشفة</option></select></div></td></tr>)}
             {visibleMembers.length === 0 && <tr><td colSpan={5} className="empty-state">لا توجد نتائج مطابقة لبحثك.</td></tr>}
           </tbody></table></div>
           <div className="account-note"><b>حسابات المستخدمين:</b> ربط العضو بحساب دخول وإنشاء اسم مستخدم وكلمة مرور مؤقتة سيُنفذ في مرحلة IAM الخلفية بعد استكمال ضوابط الأمان والصلاحيات.</div>
-          {formOpen && <div className="modal-backdrop" onClick={() => setFormOpen(false)}><form className="member-form" onSubmit={saveMember} onClick={e => e.stopPropagation()}><div className="form-title"><div><h3>{editingId ? "تعديل بيانات العضو" : "إضافة عضو جديد"}</h3><p>نموذج تجريبي — لا يحفظ في قاعدة البيانات</p></div><button type="button" className="close-btn" onClick={() => setFormOpen(false)}>×</button></div><label>اسم العضو<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="اكتب الاسم بالكامل" /></label><label>الصفة التنظيمية<select value={form.position} onChange={e => setForm({...form, position:e.target.value})}><option>عضو لجنة</option><option>رئيس اللجنة</option><option>نائب رئيس اللجنة</option><option>منسق المحافظة</option><option>نائب منسق المحافظة</option></select></label><label>رقم الهاتف<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} placeholder="01xxxxxxxxx" dir="ltr" /></label><label>حالة العضوية<select value={form.status} onChange={e => setForm({...form, status:e.target.value as MemberStatus})}><option value="pending">قيد المراجعة</option><option value="active">نشط</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></label><div className="form-actions"><button type="button" className="secondary-btn" onClick={() => setFormOpen(false)}>إلغاء</button><button className="primary-btn" type="submit">حفظ في المعاينة</button></div></form></div>}
+          {formOpen && <div className="modal-backdrop" onClick={() => setFormOpen(false)}><form className="member-form" onSubmit={saveMember} onClick={e => e.stopPropagation()}><div className="form-title"><div><h3>{editingId ? "تعديل بيانات العضو" : "إضافة عضو جديد"}</h3><p>نموذج تجريبي — لا يحفظ في قاعدة البيانات</p></div><button type="button" className="close-btn" onClick={() => setFormOpen(false)}>×</button></div><label>اسم العضو<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="اكتب الاسم بالكامل" /></label><label>الصفة التنظيمية<select value={form.position} onChange={e => setForm({...form, position:e.target.value})}><option>عضو اللجنة</option><option>رئيس لجنة التدريب والتطوير</option><option>نائب رئيس لجنة التدريب والتطوير</option><option>منسق المحافظة</option><option>نائب منسق المحافظة</option></select></label><label>رقم الهاتف<input value={form.phone} onChange={e => setForm({...form, phone:e.target.value})} placeholder="01xxxxxxxxx" dir="ltr" /></label><label>حالة العضوية<select value={form.status} onChange={e => setForm({...form, status:e.target.value as MemberStatus})}><option value="inactive">غير نشط</option><option value="active">نشط</option><option value="suspended">موقوف</option><option value="archived">مؤرشف</option></select></label><div className="form-actions"><button type="button" className="secondary-btn" onClick={() => setFormOpen(false)}>إلغاء</button><button className="primary-btn" type="submit">حفظ في المعاينة</button></div></form></div>}
         </> : <section className="placeholder"><div className="placeholder-icon">{modules.find(m => m.key === active)?.icon}</div><h2>{modules.find(m => m.key === active)?.title}</h2><p>{modules.find(m => m.key === active)?.desc}</p><span>الوحدة ضمن خطة التنفيذ — لم يتم تفعيل العمليات أو ربط البيانات بعد.</span><button onClick={() => setActive("overview")}>العودة إلى النظرة العامة</button></section>}
         <footer>TR Hub <span>نسخة تأسيسية 0.2 · واجهة تجريبية دون بيانات حقيقية</span></footer>
       </main>
