@@ -210,3 +210,10 @@
 - Updated the physical-design register and EPM RLS matrix to use the canonical monthly period FK. This is a documentation/design decision only.
 - Remaining physical-design blockers: exact lifecycle labels/transitions for other workflows; KPI/impact numeric units and precision plus score rounding; typed source targets for PERFORMANCE_RECOMMENDATIONS; impact-plan/follow-up owner semantics; final cross-module FK target names; transactional minimum-one-link enforcement; immutable correction/version history.
 - No migration or live Supabase changes were made.
+
+
+## EPM physical-design decision — numeric precision approved (2026-12-08)
+- User approved KPI/impact targets, snapshots, and actual measurements as `NUMERIC(18,6)`; unit fields define interpretation. Preserve source precision on insert; round only for display/reporting.
+- User approved weighted/final member scores as `NUMERIC(5,2)` with two decimal places. Retain criterion scores and applied-weight snapshots; round once at final calculation/storage boundary using PostgreSQL NUMERIC rounding.
+- Updated the EPM physical-design register and RLS matrix. This is documentation only; no migration or live Supabase change was made.
+- Remaining blockers: lifecycle labels/transitions for non-member-evaluation workflows; unit vocabulary and typed baseline/follow-up schedule; typed source targets for PERFORMANCE_RECOMMENDATIONS; owner semantics; cross-module FK target names; transactional minimum-one-link enforcement; immutable correction/version history.
