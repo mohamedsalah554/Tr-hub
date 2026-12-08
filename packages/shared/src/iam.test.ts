@@ -4,6 +4,8 @@ import {
   isAccountAllowedToAuthenticate,
   isValidUsername,
   normalizeUsername,
+  fromDatabaseMemberStatus,
+  toDatabaseMemberStatus,
 } from "./iam";
 
 describe("username rules", () => {
@@ -91,5 +93,22 @@ describe("member profile validation", () => {
   it("does not normalize invalid input silently", async () => {
     const { normalizeCreateMemberInput } = await import("./iam");
     expect(() => normalizeCreateMemberInput({ fullName: "" })).toThrow("Invalid member input");
+  });
+});
+
+
+describe("member status database mapping", () => {
+  it("maps every application status to the exact database value", () => {
+    expect(toDatabaseMemberStatus("active")).toBe("Active");
+    expect(toDatabaseMemberStatus("inactive")).toBe("Inactive");
+    expect(toDatabaseMemberStatus("suspended")).toBe("Suspended");
+    expect(toDatabaseMemberStatus("archived")).toBe("Archived");
+  });
+
+  it("maps every database status to the application value", () => {
+    expect(fromDatabaseMemberStatus("Active")).toBe("active");
+    expect(fromDatabaseMemberStatus("Inactive")).toBe("inactive");
+    expect(fromDatabaseMemberStatus("Suspended")).toBe("suspended");
+    expect(fromDatabaseMemberStatus("Archived")).toBe("archived");
   });
 });
