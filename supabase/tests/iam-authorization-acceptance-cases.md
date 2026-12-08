@@ -466,3 +466,63 @@
 | EPM-116 | Access measurement/evidence solely through indicator or document linkage without independent scope | Deny |
 | EPM-117 | User attempts hard DELETE of measurement or review history | Deny; retain history |
 | EPM-118 | System Admin attempts measurement review without exact active Super Admin delegation | Deny |
+
+
+### EPM — consolidated remaining lifecycle acceptance cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-119 | Create a member evaluation period directly as Open/Closed/Archived from an untrusted client | Reject; trusted workflow initializes Scheduled |
+| EPM-120 | Open a Scheduled period with valid dates/deadline and exact permission | Allow Scheduled -> Open; append actor/time history |
+| EPM-121 | Close an Open period with exact permission and close checks | Allow Open -> Closed; preserve period/evaluation history |
+| EPM-122 | Cancel a Scheduled period or archive a Closed/Cancelled period | Allow only the defined transition with exact permission; no hard delete |
+| EPM-123 | Attempt to reopen a Closed/Cancelled period | Reject; late correction uses member-evaluation reopen workflow |
+| EPM-124 | Transition a member evaluation Open -> In_Progress -> Closed with authorized Administration/Chair | Allow; append immutable actor/time history |
+| EPM-125 | Reopen a Closed member evaluation without dedicated permission/reason | Reject |
+| EPM-126 | Reopen a Closed member evaluation with exact permission, reason, and prior-version snapshot | Allow Closed -> Reopened; preserve old/new versions |
+| EPM-127 | Member attempts self-evaluation, evaluator-comment mutation, or access to another member's evaluation | Deny |
+| EPM-128 | Change MEMBER_EVALUATION_CRITERIA definition/weight | Apply prospectively only; historical snapshots remain unchanged |
+| EPM-129 | Member or unauthorized operator activates/deactivates evaluation criteria | Deny; no separate criteria status column |
+| EPM-130 | Close an evaluation with applied weights not totaling exactly 100% | Reject |
+| EPM-131 | Mutate scores/weights after parent evaluation is Closed without authorized reopen | Reject |
+| EPM-132 | Create a committee KPI indicator directly as Active from an untrusted client | Reject; initialize Draft |
+| EPM-133 | Activate a complete committee KPI indicator with exact permission | Allow Draft -> Active |
+| EPM-134 | Deactivate an Active committee KPI indicator | Allow Active -> Inactive; historical measurements remain readable to authorized roles |
+| EPM-135 | Reactivate an Inactive KPI indicator or archive it | Allow only the defined transition; Archived is terminal |
+| EPM-136 | Change KPI definition/unit/target after measurements exist without a new version | Reject; prevent historical reinterpretation |
+| EPM-137 | Submit a Draft committee KPI measurement | Allow Draft -> Submitted; append actor/time |
+| EPM-138 | Recorder/submitter attempts to verify their own KPI measurement | Deny |
+| EPM-139 | Verify an eligible KPI measurement with an independent authorized reviewer | Allow Submitted -> Verified |
+| EPM-140 | Include non-Verified or Superseded KPI measurement in confirmed KPI reporting | Exclude; only current Verified measurement counts |
+| EPM-141 | Correct a Verified KPI measurement in place or supersede it before replacement verification | Reject; require linked replacement and atomic verified swap |
+| EPM-142 | Submit a Draft committee performance review | Allow Draft -> Submitted with preparer attribution |
+| EPM-143 | Preparer attempts self-approval of committee performance review | Deny by default |
+| EPM-144 | Return a Submitted committee review without reason/instructions | Reject |
+| EPM-145 | Approve a Submitted committee review with exact independent approval authority | Allow Submitted -> Approved |
+| EPM-146 | Expose an Approved but unpublished committee review to Members | Deny; publication is a separate permission |
+| EPM-147 | Project team member/task assignee attempts to read or approve PROJECT_EVALUATIONS without evaluation permission | Deny |
+| EPM-148 | Submit a Draft project evaluation with authorized evaluator | Allow Draft -> Submitted |
+| EPM-149 | Evaluator attempts self-approval of project evaluation | Deny by default |
+| EPM-150 | Correct an Approved project evaluation by overwriting it or supersede before replacement approval | Reject; require linked replacement and approval first |
+| EPM-151 | Reject a Submitted project evaluation with reason, then attempt to reopen it | Allow rejection; deny reopening; require a new record |
+| EPM-152 | Trainee, trainer, attendee, or survey participant attempts to access PROGRAM_EVALUATIONS based only on that relationship | Deny |
+| EPM-153 | Submit a Draft program evaluation with authorized evaluator | Allow Draft -> Submitted |
+| EPM-154 | Evaluator attempts self-approval of program evaluation | Deny by default |
+| EPM-155 | Correct an Approved program evaluation in place | Reject; require linked replacement and preserve old version |
+| EPM-156 | Include a Rejected/Superseded program evaluation as current confirmed result | Exclude |
+| EPM-157 | Activate an Impact Indicator while its parent plan is Draft/Under_Review/Cancelled/Archived | Reject |
+| EPM-158 | Activate an eligible complete Impact Indicator under an Approved/Active plan | Allow Draft -> Active with exact permission |
+| EPM-159 | Deactivate an Active Impact Indicator | Allow Active -> Inactive; preserve baselines and measurements |
+| EPM-160 | Change an indicator unit/meaning after baseline or measurements exist without versioned workflow | Reject; no silent reinterpretation |
+| EPM-161 | Reactivate or archive an Inactive Impact Indicator | Allow only the defined transition; Archived is terminal |
+| EPM-162 | Create an Annual Performance Review without an assigned preparer or valid year scope | Reject |
+| EPM-163 | Move an Annual Review Draft -> In_Progress -> Submitted with authorized preparation | Allow; retain preparer and timestamp |
+| EPM-164 | Return a Submitted Annual Review for correction without reviewer reason | Reject |
+| EPM-165 | Preparer attempts to approve their own Annual Review | Deny by default |
+| EPM-166 | Publish an Annual Review without separate publication authority | Deny |
+| EPM-167 | Member requests unpublished Annual Review or underlying private monthly evaluations | Deny; published safe summary only |
+| EPM-168 | Publish an approved Annual Review through the separate authorized workflow | Allow Approved -> Published; expose only safe summary projection |
+| EPM-169 | Create/open a recommendation and assign a Member without exact operational permission | Deny |
+| EPM-170 | Assigned Member changes recommendation source, assignee, due date, or closes/cancels it | Deny; allow only permitted own-progress submission |
+| EPM-171 | Recommendation due date passes while persisted state is nonterminal | Display derived Overdue; do not persist or accept client-supplied Overdue |
+| EPM-172 | Recommendation status is changed because linked task status changed, or vice versa | Reject implicit synchronization; each workflow transitions independently |
