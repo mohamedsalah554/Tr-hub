@@ -179,3 +179,11 @@ The server and database must enforce these states on every protected request, no
 - Project, team, task, assignment, update, milestone, deliverable, and other operational records retain their own record-scope rules; visibility of a published plan/objective does not grant access to linked project/task records.
 - Deputy Admin retains committee-wide operational access subject to sensitive-field and workflow restrictions. System Admin requires explicit delegation for each action. Super Admin remains the sole global administrator.
 - Enforce publication state and member read scope server-side; do not rely on frontend filtering.
+
+## Planning & Projects — project team member visibility (approved)
+- An active member of a project's team may read the full non-sensitive project workspace for the duration of their active membership: project profile/description/status/dates, linked objectives, milestones, project progress updates, and deliverables metadata/content where the linked document's own confidentiality and access rules permit.
+- Team membership does not grant project administration or mutation rights by itself. Member changes are limited to separately assigned responsibilities and explicit task-assignment permissions.
+- A team member does not automatically gain access to other members' task assignments, private task updates, sensitive evaluation information, restricted documents, or other confidential records.
+- Project team membership is time-bounded. Access is denied before the membership start and after its end/revocation, except for any separately approved historical/self records.
+- A published plan's visibility and project membership are independent grants: reading a published plan does not grant project access; project membership grants the project workspace visibility described above, not unrestricted access to the linked plan's drafts or internal KPI measurements.
+- Enforce membership status and dates server-side on each request; document confidentiality remains an independent gate.
