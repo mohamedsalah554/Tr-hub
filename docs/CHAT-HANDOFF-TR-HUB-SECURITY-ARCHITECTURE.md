@@ -153,3 +153,10 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Physical mapping: preserve logical field `owner`; implement as `owner_member_id UUID NOT NULL` referencing `trhub.members(id)` with `ON DELETE RESTRICT` in both EPM tables. Ownership does not independently grant access or permissions.
 - Physical-design register, RLS matrix, and implementation status updated; documentation only. No migration or live Supabase change.
 - Continue resolving remaining EPM blockers one at a time. Do not execute migrations until design/tests are complete and explicit approval is given.
+
+
+## EPM measurement-unit decision — 2026-12-08
+- Approved initial unit vocabulary: COUNT, PERCENTAGE, HOURS, DAYS, EGP, SCORE, OTHER (OTHER requires a custom unit label).
+- Future units may be added via system settings in a supporting `MEASUREMENT_UNITS` catalog. Super Admin alone manages entries; System Admin and Deputy Admin can read. Referenced units are deactivated rather than deleted.
+- KPI/impact indicator units reference the catalog. Never silently convert or reinterpret existing measurements when a unit changes; use an audited change/version workflow or block the change after measurements exist. Numeric storage remains NUMERIC(18,6).
+- Updated physical-design register, RLS matrix, implementation status, and handoff. Documentation only; no live database changes.
