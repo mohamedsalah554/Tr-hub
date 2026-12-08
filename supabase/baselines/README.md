@@ -36,7 +36,15 @@ Required project extension dependencies are declared for `pgcrypto`, `citext`, a
 4. Run behavioral tests for the member-position date exclusion, single-holder trigger, audit immutability, updated-at triggers, and fail-closed RLS/grants.
 5. Record the actual test commands, environment versions, outputs, and any differences before marking the baseline verified.
 
-The current baseline has **not** yet been applied to a disposable database, syntax-checked by PostgreSQL, or compared using a normalized catalog fingerprint. Do not mark it verified until those tests pass.
+The baseline was applied successfully to a disposable PostgreSQL 17.12 database in GitHub Actions. The catalog assertions and behavioral assertions passed on 2026-12-08. Run: [baseline clean-room verification](https://github.com/mohamedsalah554/Tr-hub/actions/runs/48058987386).
+
+Verified in that run:
+- all 13 tables, 69 constraints, 35 non-constraint indexes, 3 functions, and 6 triggers were created;
+- RLS was enabled on all 13 tables, with zero policies;
+- API roles had no schema USAGE or table SELECT grants;
+- the single-holder trigger, overlapping-date exclusion constraint, updated-at trigger, and audit append-only trigger all behaved as expected.
+
+Scope limitation: this is a clean PostgreSQL 17.12 database with the project-required extensions and Supabase API role names, not a full Supabase local stack. It does not verify Supabase Auth, platform-managed schemas, edge functions, or migration-ledger reconciliation. The baseline is verified for this clean-room schema scope only; do not apply it to the live project.
 
 ## Existing-project migration history
 
