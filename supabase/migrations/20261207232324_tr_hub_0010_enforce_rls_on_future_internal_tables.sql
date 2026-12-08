@@ -1,0 +1,41 @@
+CREATE OR REPLACE FUNCTION public.rls_auto_enable()
+RETURNS event_trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS $function$
+DECLARE
+  cmd record;
+  tbl name;
+BEGIN
+  FOR cmd IN
+    SELECT *
+    FROM pg_catalog.pg_event_trigger_ddl_commands()
+    WHERE command_tag IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')
+      AND object_type IN ('table', 'partitioned table')
+  LOOP
+    IF cmd.schema_name IN ('public', 'trhub') THEN
+      BEGIN
+        SELECT c.relname
+          INTO tbl
+          FROM pg_catalog.pg_class AS c
+         WHERE c.oid = cmd.objid;
+
+        EXECUTE pg_catalog.format(
+          'ALTER TABLE IF EXISTS %I.%I ENABLE ROW LEVEL SECURITY',
+          cmd.schema_name,
+          tbl
+        );
+
+        RAISE LOG 'rls_auto_enable: enabled RLS on %', cmd.object_identity;
+      EXCEPTION
+        WHEN OTHERS THEN
+          RAISE LOG 'rls_auto_enable: failed to enable RLS on %', cmd.object_identity;
+      END;
+    ELSE
+      RAISE LOG 'rls_auto_enable: skipped schema % for %',
+        cmd.schema_name, cmd.object_identity;
+    END IF;
+  END LOOP;
+END;
+$function$;
