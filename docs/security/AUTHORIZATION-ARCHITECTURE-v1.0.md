@@ -142,8 +142,15 @@ The approved account-status behavior is:
 
 The server and database must enforce these states on every protected request, not only in the frontend. Password-change-only access for `pending` must be a dedicated narrowly scoped server flow that cannot be used to call ordinary APIs. State transitions must be audited. Account status is server-managed; users cannot change their own status.
 
+## Super Admin cardinality policy (approved)
+- Exactly one Super Admin account is permitted for the system.
+- No administrator, including System Admin or Deputy Admin, may create, promote, or assign a second Super Admin.
+- The Super Admin role cannot be granted through ordinary role assignment, direct permission grants, or self-service flows.
+- Recovery of the sole Super Admin account must use a separately designed, documented break-glass recovery procedure with strong identity verification, dual control where feasible, complete audit evidence, and post-recovery review. The procedure must restore access to the existing Super Admin identity; it must not silently create a second standing Super Admin.
+- Until that recovery procedure is implemented and tested, no in-app Super Admin replacement or elevation flow is permitted.
+
 ## Decisions still required before implementation
-1. Confirm whether Super Admin is a single reserved account or a role that may have more than one holder under an explicit recovery procedure.
+1. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
 2. Confirm whether Super Admin is a single reserved account or a role that may have more than one holder under an explicit recovery procedure.
 3. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
 4. Finalize the session-to-JWT binding and revocation freshness target.
