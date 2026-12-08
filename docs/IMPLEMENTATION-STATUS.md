@@ -170,3 +170,15 @@
 - This is documentation/test-specification work only. No SQL policy, helper, grant, module schema, Auth setting, account, user, session, seed, or live Supabase object was changed.
 - Existing latest CI before this increment: run #81 completed successfully. New CI must be checked after the documentation commits.
 - Remaining: review modules 3–9 in the approved order, extend tests module by module, then consolidate and cross-check the complete RLS matrix before any Physical Database Design or live execution approval.
+
+
+## Training Management RLS design increment — table-by-table mapping started
+- Retrieved the current `main` tree, latest commit, current RLS matrix, acceptance tests, handoff, permission catalog, and authorization architecture before editing.
+- Verified GitHub Actions runs #82–#85 all completed successfully before this increment.
+- Recovered the approved Training Management logical entity inventory: 18 tables — `TRAINING_PROGRAMS`, `TRAINERS`, `TRAINER_SPECIALTIES`, `TRAINER_QUALIFICATIONS`, `TRAINER_EXPERIENCES`, `TRAINER_CERTIFICATIONS`, `PROGRAM_TRAINERS`, `TRAINING_SESSIONS`, `SESSION_TRAINERS`, `TRAINEES`, `ENROLLMENTS`, `TRAINEE_IMPORT_BATCHES`, `TRAINEE_IMPORT_ROWS`, `ATTENDANCE`, `ATTENDANCE_CORRECTION_LOG`, `PERFORMANCE_EVALUATION_CRITERIA`, `TRAINEE_PERFORMANCE_EVALUATIONS`, and `TRAINEE_PERFORMANCE_SCORES`.
+- Added Training Management RLS sections for all 18 tables, including role actions, own/assigned/participating scope, safe fields, document/survey isolation, import PII protection, enrollment constraints, attendance and correction boundaries, and evaluation privacy.
+- Preserved: three approved program types; three delivery modes; target audience scoping; six enrollment states and no waitlist; manual registration (individual/bulk); no trainee self-registration/login; attendance values Present/Absent/Late/Excused; Present+Late count and Excused excluded; only Super Admin may correct saved attendance with mandatory reason and immutable before/after log; separate identity-linked session and final evaluations; one optional session survey and separate final survey; certificate tables remain out of scope.
+- Added acceptance cases TM-001–TM-045.
+- The logical dictionary does not enumerate the literal labels for the six enrollment states or three program types, and does not specify the exact FK target type of the `evaluator` field. These are explicitly carried as Physical Design constraints; no labels or columns were invented.
+- This is documentation/test-specification work only. No SQL policy, helper, grant, module schema, Auth setting, account, user, session, seed, or live Supabase object was changed.
+- Next module in approved order: Evaluation & Performance Management.
