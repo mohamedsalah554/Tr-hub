@@ -391,3 +391,15 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Re-fetched the committed SQL and README from GitHub and checked object counts and guardrails. GitHub file persistence verified.
 - NOT YET TESTED: SQL parser/application against a clean local Supabase database, normalized catalog fingerprint comparison, behavioral tests, and existing-ledger reconciliation. The baseline is not approved for live deployment.
 - Supabase inspection remained read-only; no live DDL, policies, grants, functions, triggers, Auth settings, accounts, migration ledger, or data were changed.
+
+
+## Clean-room baseline verification — 2026-12-08
+- Added GitHub Actions workflow `.github/workflows/baseline-verification.yml`, running on main updates and pull requests touching baseline/test assets.
+- Added catalog assertions and behavioral SQL tests under `supabase/tests/baseline/`.
+- The first clean-room run exposed FK ordering (foreign keys were attempted before referenced primary keys); the baseline was corrected to create all non-FK constraints before FKs.
+- The next run exposed missing statement terminators on catalog-extracted function definitions; all three function statements were corrected.
+- Behavioral tests then exposed an incorrect expected SQLSTATE in the test harness. The test was corrected to expect the trigger's actual exclusion SQLSTATE and isolate the range-exclusion test from the single-holder trigger.
+- Final run **PASSED** on disposable PostgreSQL 17.12: [GitHub Actions run #48058987386](https://github.com/mohamedsalah554/Tr-hub/actions/runs/48058987386).
+- Passed checks: baseline application; 13 tables; 69 constraints; 35 non-constraint indexes; 3 functions; 6 triggers; RLS on 13/13; zero policies; API-role schema/table access denied; single-holder trigger; date exclusion; updated_at trigger; audit UPDATE/DELETE rejection.
+- This is a PostgreSQL clean-room test with Supabase API role names and required extensions, not a full Supabase local stack. Auth/platform behavior and migration-ledger reconciliation remain untested.
+- The live Supabase project remained untouched.
