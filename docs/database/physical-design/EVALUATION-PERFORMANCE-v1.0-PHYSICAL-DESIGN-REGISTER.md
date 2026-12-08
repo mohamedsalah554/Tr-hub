@@ -140,3 +140,26 @@ The connected project is PostgreSQL 17.12. Current Supabase changelog notes that
 - Only Super Admin may create, edit, activate, or deactivate measurement units through system settings. System Admin and Deputy Admin may read the catalog for operational use but cannot change global settings. Do not hard-delete a unit referenced by an indicator or historical measurement; deactivation preserves history.
 - Keep numeric storage at the already approved `NUMERIC(18,6)`; a unit defines interpretation, not a conversion or rounding rule. Do not silently convert values when a unit is changed. Unit changes on an existing indicator must be blocked after measurements exist, or handled through an explicit audited version/change workflow.
 - This is a physical-design/documentation decision only. No migration or live Supabase change was made.
+
+
+## 12. Approved baseline and follow-up physical representation — 2026-12-08
+- User approved a typed baseline measurement per impact indicator and independent follow-up records rather than storing a schedule as JSON.
+
+### Supporting table: IMPACT_BASELINE_MEASUREMENTS
+This is a supporting EPM table, not an additional core logical entity.
+- `id UUID PK`
+- `plan_id UUID NOT NULL` -> `IMPACT_MEASUREMENT_PLANS(id)`
+- `indicator_id UUID NOT NULL` -> an `IMPACT_INDICATORS` row belonging to the same plan; enforce with a composite FK (recommended unique key `IMPACT_INDICATORS(id, plan_id)`) or an equivalent trusted transactional constraint.
+- `baseline_value NUMERIC(18,6) NOT NULL`
+- `measured_at TIMESTAMPTZ NOT NULL`
+- `source TEXT NOT NULL`
+- `sample_size INTEGER NULL CHECK (sample_size IS NULL OR sample_size >= 0)`
+- `evidence_document_id UUID NULL` -> Documents Management document table once its final physical name is approved.
+- `UNIQUE(plan_id, indicator_id)`: one current baseline record per impact indicator within its plan. Corrections/version history remains subject to the separate immutable-history design gate; do not silently overwrite a baseline.
+- Apply the approved EPM audit fields and RLS. Baseline values use the already approved NUMERIC(18,6) precision and the indicator's measurement unit; no implicit conversion.
+
+### Follow-up schedule representation
+- Do not store `followup_schedule` as JSON/JSONB. Treat the logical schedule as the collection of independent rows in the already-approved core `IMPACT_FOLLOW_UPS` table.
+- Each row represents one follow-up occurrence and uses `planned_at`, `owner_member_id`, `findings`, `status`, and `completed_at` plus standard audit fields. One plan may have multiple follow-ups; no single-row-per-plan constraint.
+- Each follow-up is independently authorized. Being the named owner does not by itself grant access or bypass role/permission, committee, record, field, or workflow checks.
+- This decision adds one supporting table only; it does not change the approved count of 16 core EPM logical entities. Documentation/design only; no migration or live Supabase change was made.
