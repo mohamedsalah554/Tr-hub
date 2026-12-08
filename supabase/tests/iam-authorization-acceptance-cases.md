@@ -421,3 +421,24 @@
 | EPM-083 | Client attempts to forge status actor, timestamp, or status-history rows | Reject/overwrite from trusted server; history is append-only |
 | EPM-084 | User attempts hard DELETE of a plan or its lifecycle history | Deny; archival only |
 | EPM-085 | Query infers an unpublished plan through status history, baseline, follow-up, or typed project/program link rows | Deny restricted child/link/history data and side-channel leakage |
+
+
+### EPM — Impact Follow-up lifecycle acceptance cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-086 | Create a follow-up occurrence in a client-supplied lifecycle state | Reject client-controlled initial state; trusted workflow initializes Scheduled |
+| EPM-087 | Start a Scheduled follow-up with exact action permission and scope | Allow transition to In_Progress; append server actor/time history |
+| EPM-088 | Cancel a Scheduled or In_Progress follow-up without a reason | Reject |
+| EPM-089 | Complete an In_Progress follow-up without required findings/completion data | Reject |
+| EPM-090 | Attempt an invalid transition from Scheduled or In_Progress | Reject |
+| EPM-091 | Follow-up planned_at is in the past and persisted state is Scheduled or In_Progress | Display derived Overdue; do not write Overdue into the persisted status |
+| EPM-092 | Client attempts to set or clear Overdue directly | Reject |
+| EPM-093 | Complete or cancel an overdue follow-up through the authorized workflow | Allow valid transition to Completed or Cancelled; append actor/time history |
+| EPM-094 | Directly reopen a Completed or Cancelled follow-up | Reject; terminal states remain terminal |
+| EPM-095 | Named follow-up owner reads or mutates the record without independent authorized scope | Deny; owner designation alone grants no access |
+| EPM-096 | Assigned owner submits permitted progress for their own active follow-up | Allow only the approved fields/action; server derives actor/time |
+| EPM-097 | System Admin attempts follow-up lifecycle action without exact active Super Admin delegation | Deny |
+| EPM-098 | Client forges follow-up actor, timestamp, or lifecycle history | Reject/overwrite from trusted server; history is append-only |
+| EPM-099 | User attempts hard DELETE of follow-up or its history | Deny; retain history |
+| EPM-100 | User accesses follow-up only through parent plan/project/program visibility | Deny unless follow-up-specific relationship/permission independently passes |
