@@ -133,3 +133,9 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - MEMBER_PERFORMANCE_EVALUATIONS lifecycle labels confirmed from prior approved discussion: Open, In_Progress, Closed, Reopened. Do not apply these labels to other workflows.
 - Remaining DDL gates: status labels/transitions for other workflows, KPI/review period representation, numeric precision for KPI/impact values, typed source targets for PERFORMANCE_RECOMMENDATIONS, and final owner/actor FK mapping.
 - No migration or live schema/security change has been applied. Next: finish physical data dictionary and executable local/branch tests, then obtain explicit approval before any shared/live migration.
+
+
+## EPM physical-design continuation — 2026-12-08
+- Approved: `COMMITTEE_KPI_MEASUREMENTS.period_id` and `COMMITTEE_PERFORMANCE_REVIEWS.period_id` both reference `MEMBER_EVALUATION_PERIODS(id)` as the canonical monthly period.
+- Updated physical-design register and RLS matrix; documentation only, no live schema changes.
+- Continue resolving remaining blockers one at a time. Next decision: numeric KPI/impact value representation, units, precision/scale, and score rounding. Do not generate or apply live migrations until all design/test gates are complete and explicit execution approval is given.
