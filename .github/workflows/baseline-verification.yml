@@ -1,0 +1,54 @@
+name: TR Hub baseline clean-room verification
+
+on:
+  pull_request:
+    paths:
+      - "supabase/baselines/**"
+      - "supabase/tests/baseline/**"
+      - ".github/workflows/baseline-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-baseline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trhub_baseline_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trhub_baseline_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: postgres
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: trhub_baseline_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Prepare Supabase API roles
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN;
+          SQL
+      - name: Apply baseline to disposable PostgreSQL 17 database
+        run: psql -v ON_ERROR_STOP=1 -f supabase/baselines/trhub_schema_baseline_v1.sql
+      - name: Verify catalog shape and fail-closed security
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/baseline/catalog_assertions.sql
+      - name: Verify constraints and trigger behavior
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/baseline/behavior_assertions.sql
