@@ -255,3 +255,11 @@
 - Allowed persisted transitions: Scheduled -> In_Progress/Cancelled; In_Progress -> Completed/Cancelled. Completed and Cancelled are terminal; exceptional correction needs a separately designed audited workflow. Cancellation requires a reason; completion requires required findings/data; actor/time are server-derived. No hard delete.
 - Owner designation alone grants no access; assigned owner may submit only explicitly permitted progress on own follow-up.
 - This lifecycle is specific to IMPACT_FOLLOW_UPS and is distinct from the Impact Measurement Plan lifecycle. Documentation only; no live Supabase changes.
+
+
+## EPM physical-design decision — Impact Measurement lifecycle approved (2026-12-08)
+- Approved `IMPACT_MEASUREMENTS` labels: Draft, Submitted, Needs_Correction, Verified, Rejected, Superseded.
+- Transitions: Draft -> Submitted; Submitted -> Needs_Correction/Verified/Rejected; Needs_Correction -> Submitted; Verified -> Superseded only after a linked replacement is verified. Rejected and Superseded are terminal; a rejected attempt requires a new record.
+- Separation of duties: recorder/submitter cannot verify the same measurement. Only Verified values count in confirmed impact reporting.
+- Corrections to Verified measurements create a linked new record; the prior value remains current until replacement verification, then becomes Superseded. Preserve actor/time/reason history; rejection and correction requests require reasons; no hard delete.
+- Documentation only. No Supabase schema, migration, RLS, grants, Auth, users, sessions, or data were changed.
