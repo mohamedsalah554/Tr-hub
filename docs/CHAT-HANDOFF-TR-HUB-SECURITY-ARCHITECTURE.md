@@ -238,3 +238,11 @@ The user approved the three-layer immutable history architecture and proceeded t
 - FK existence is not authorization. RLS independently checks committee scope and source/document/task permission. Project team, training participation, document links, or task assignment do not confer EPM access.
 - Added acceptance cases EPM-226–EPM-236. Logical target-name gap is closed; physical parent DDL/migration order and local tests remain prerequisites.
 - Remaining EPM gates: actor FK mapping, transactional minimum-one Impact Plan link, physical parent-table verification, snapshot hash helper/redaction, current-version uniqueness, and local RLS/concurrency tests. Live Supabase remains untouched.
+
+
+## EPM decision checkpoint — Impact Plan minimum-one link enforcement approved (2026-12-08)
+- Approved deferred PostgreSQL constraint triggers (`DEFERRABLE INITIALLY DEFERRED`) across impact plans and both typed link tables.
+- At transaction commit every plan must have at least one project and/or program link. Project-only, program-only, and both are valid; zero-link plans and final-link removal are rejected.
+- Validate old/new plan IDs on link reassignment, enforce same-committee scope, and serialize validation per plan to prevent concurrent transactions jointly removing the final link.
+- Internal trigger helper is server-owned, safe-search_path pinned, and not client-callable. RLS/workflow authorization remains independent.
+- Acceptance cases EPM-237–EPM-250 added. Design blocker #7 is closed; trigger DDL, migration, security review, and local tests remain. Live Supabase unchanged.
