@@ -42,3 +42,10 @@
 ## Physical Implementation Plan v1.0
 - See [PHYSICAL-IMPLEMENTATION-PLAN-v1.0.md](PHYSICAL-IMPLEMENTATION-PLAN-v1.0.md) for gates G0–G8, implementation sequence, EPM checklist, and deployment safety boundary.
 - Immediate blocker: recover and verify the exact applied migration sources 0002–0010 before creating any new migration.
+
+
+## Physical data dictionaries and registers
+- [IAM-v1.0-PHYSICAL-DATA-DICTIONARY.md](physical-design/IAM-v1.0-PHYSICAL-DATA-DICTIONARY.md) — read-only transcription of the 13 live IAM tables, columns, keys, indexes, and known gaps.
+- [PLANNING-PROJECTS-v1.0-PHYSICAL-DESIGN-REGISTER.md](physical-design/PLANNING-PROJECTS-v1.0-PHYSICAL-DESIGN-REGISTER.md) — approved 16-entity inventory and physical-design blockers; field dictionary intentionally pending original source recovery.
+- [EVALUATION-PERFORMANCE-v1.0-PHYSICAL-DESIGN-REGISTER.md](physical-design/EVALUATION-PERFORMANCE-v1.0-PHYSICAL-DESIGN-REGISTER.md) — detailed EPM physical design and approved lifecycle decisions; implementation remains pending.
+- [LOGICAL-SOURCE-CATALOG-v1.0.md](LOGICAL-SOURCE-CATALOG-v1.0.md) — nine-module source reconciliation register.
