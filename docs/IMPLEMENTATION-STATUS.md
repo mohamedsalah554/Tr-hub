@@ -50,3 +50,9 @@
 3. Define member record relationships and sensitive-field visibility.
 4. Convert acceptance cases into executable authorization tests.
 5. Design secure authorization helpers and RLS policies; only then plan permission seed migration.
+
+
+## IAM decision recorded — audit log access
+- Decision confirmed: audit-log access is exclusive to Super Admin. System Admin, Deputy Admin, and Member are denied.
+- Updated proposed permission matrix and added explicit acceptance tests IAM-051–IAM-054.
+- Live seed currently still contains `audit.view` grants for System Admin and Deputy Admin; these remain unchanged until a tested migration and authorization policies are ready.
