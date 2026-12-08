@@ -188,3 +188,16 @@
 | IAM-111 | An administrator delegates an operational permission within their own approved delegation ceiling | Allow only when the delegation workflow, scope, and audit requirements pass |
 | IAM-112 | An administrator attempts to delegate a permission they do not hold or exceed their delegation ceiling | Deny |
 | IAM-113 | A delegation attempts to confer Super Admin authority or bypass role boundaries | Deny |
+
+
+## P. Session revocation freshness (approved: maximum 60 seconds)
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-114 | An active session performs a protected request while account and permissions remain valid | Allow according to permissions and scope |
+| IAM-115 | An account is disabled or locked while a session is active; the session makes a protected request | Deny within 60 seconds of the authoritative status change |
+| IAM-116 | A user's role or delegation is revoked while a session is active | Revoked authority is no longer usable within 60 seconds |
+| IAM-117 | A cached authorization decision is older than 60 seconds | Revalidate authoritative server-side state before allowing the request |
+| IAM-118 | A sensitive operation is attempted using only a cached authorization decision | Require a fresh server-side authorization check |
+| IAM-119 | A request presents a valid JWT whose provider session is revoked or absent from the active server-side session mapping | Deny |
+| IAM-120 | A protected operation is attempted directly through the client Data API, bypassing the trusted gateway | Deny while the gateway-only architecture is in force |
+| IAM-121 | A revocation event occurs and cache invalidation is available | Invalidate affected cached authorization/session decisions immediately; never exceed the 60-second ceiling |
