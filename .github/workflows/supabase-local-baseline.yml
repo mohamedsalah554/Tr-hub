@@ -65,6 +65,29 @@ jobs:
             -v ON_ERROR_STOP=1 \
             -f supabase/tests/baseline/catalog_assertions.sql
 
+      - name: Verify read-only adoption preflight
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \\
+            -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/baseline/adoption_preflight.sql
+
+      - name: Verify adoption preflight rejects schema drift
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \\
+            -v ON_ERROR_STOP=1 \\
+            -c "CREATE TABLE trhub.__preflight_drift_probe(id integer);"
+          if psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \\
+              -v ON_ERROR_STOP=1 \\
+              -f supabase/tests/baseline/adoption_preflight.sql; then
+            echo "ERROR: adoption preflight accepted unexpected schema drift"
+            exit 1
+          else
+            echo "Expected result: adoption preflight rejected schema drift"
+          fi
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \\
+            -v ON_ERROR_STOP=1 \\
+            -c "DROP TABLE trhub.__preflight_drift_probe;"
+
       - name: Verify baseline constraints and trigger behavior
         run: |
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
