@@ -330,11 +330,11 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 - Table/column details that are not present in the approved logical dictionary must be resolved during Physical Database Design; do not invent columns to make a policy fit.
 
 
-## 4. Training Management — table-by-table RLS record-scope matrix
+## 8. Training Management — table-by-table RLS record-scope matrix
 
 **Approved module baseline:** Training Management v1.0; 18 entities. This section translates the approved logical entities and previously approved workflows into row/field access boundaries. It does not add entities or change the workflow.
 
-### 4.1 Module-wide role and workflow rules
+### 8.1 Module-wide role and workflow rules
 
 | Actor | Training Management scope |
 |---|---|
@@ -357,7 +357,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 - Session evaluation and final program evaluation remain separate and identity-linked. One optional survey may be linked to a session and a separate final survey to the program; survey response access is independently enforced by Surveys Management.
 - Certificates are not added as a new Training table in this matrix; certificate/document access remains governed by the approved separate scope and central Documents Management.
 
-### 4.2 TRAINING_PROGRAMS
+### 8.2 TRAINING_PROGRAMS
 
 **Relationship:** root training program; owns sessions, enrollments, and program-trainer links.
 
@@ -370,7 +370,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Field controls:** Members receive only published program details and safe registration/schedule information relevant to their audience or own enrollment. Hide draft content, internal planning notes, restricted partner details, import data, and administrative fields. Program visibility does not create an enrollment. Enforce registration windows and capacity in the trusted workflow; do not treat RLS as a substitute for transactional capacity checks.
 
-### 4.3 TRAINERS
+### 8.3 TRAINERS
 
 **Relationship:** trainer profile; `member_id` is nullable. Internal trainers may link to a committee Member; external trainers do not require a user account.
 
@@ -383,7 +383,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Field controls:** Expose only name, category, relevant professional profile, and approved contact channel to users with a valid program/session relationship. Personal contact details and internal notes remain restricted to authorized training operators. A `member_id` link does not grant IAM access or expose the Member's account/profile. An external trainer record never creates a login.
 
-### 4.4 TRAINER_SPECIALTIES
+### 8.4 TRAINER_SPECIALTIES
 
 **Relationship:** child records of `TRAINERS`; multiple specialties may belong to one trainer.
 
@@ -395,7 +395,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** Parent trainer visibility is required but not sufficient to reveal other private trainer fields. No independent access by guessing `trainer_id`.
 
-### 4.5 TRAINER_QUALIFICATIONS
+### 8.5 TRAINER_QUALIFICATIONS
 
 **Relationship:** child records of `TRAINERS`; optional `document_id` references central Documents Management.
 
@@ -408,7 +408,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** The row never bypasses `DOCUMENTS.confidentiality_level`, document access rules, version authorization, or storage authorization. Do not expose storage keys.
 
-### 4.6 TRAINER_EXPERIENCES
+### 8.6 TRAINER_EXPERIENCES
 
 **Relationship:** child records of `TRAINERS`; records role, organization, description, and period.
 
@@ -420,7 +420,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** A visible trainer card may expose a safe summary; private internal notes or personal data are not inherited through the parent relationship.
 
-### 4.7 TRAINER_CERTIFICATIONS
+### 8.7 TRAINER_CERTIFICATIONS
 
 **Relationship:** child records of `TRAINERS`; optional `document_id` references a central document.
 
@@ -433,7 +433,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** Certification metadata does not grant access to the underlying file. Central document confidentiality and version/storage checks remain mandatory.
 
-### 4.8 PROGRAM_TRAINERS
+### 8.8 PROGRAM_TRAINERS
 
 **Relationship:** typed many-to-many link between `TRAINING_PROGRAMS` and `TRAINERS`; includes trainer role.
 
@@ -445,7 +445,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** A link grants only the trainer's assigned program scope. It does not grant access to trainee contact data, attendance mutation, evaluations, other programs, or project/committee records. External trainers have no direct login by virtue of this link.
 
-### 4.9 TRAINING_SESSIONS
+### 8.9 TRAINING_SESSIONS
 
 **Relationship:** belongs to one `program_id`; session delivery mode is independent of program delivery mode.
 
@@ -458,7 +458,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Field controls:** Members receive safe schedule, delivery mode, venue/meeting URL, and session status only for a visible program in which they are enrolled or explicitly included. Hide draft sessions and internal operational notes. A program's visibility alone does not reveal unpublished sessions.
 
-### 4.10 SESSION_TRAINERS
+### 8.10 SESSION_TRAINERS
 
 **Relationship:** assigns trainers to a specific `session_id`; includes trainer role.
 
@@ -470,7 +470,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** Session assignment is narrower than program assignment. It does not expose other sessions, trainee lists, attendance edits, or evaluation records. External trainer records remain non-authenticated.
 
-### 4.11 TRAINEES
+### 8.11 TRAINEES
 
 **Relationship:** separate person record; nullable `member_id` links a committee Member when applicable. No trainee login is created.
 
@@ -483,7 +483,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Field controls:** Trainee contact data is sensitive. Members see only their own safe profile fields, never other trainees. An internal Member's linked trainee row does not expose their user account, credentials, or unrelated member data. External trainees are inaccessible to direct end users.
 
-### 4.12 ENROLLMENTS
+### 8.12 ENROLLMENTS
 
 **Relationship:** one enrollment per `(program_id, trainee_id)`; exactly six approved states, no waitlist.
 
@@ -497,7 +497,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** Members cannot self-enroll, change enrollment status, or alter registration timestamps. Capacity, registration window, duplicate enrollment, and six-state transition rules are enforced transactionally in the trusted service. Enrollment visibility does not expose other trainees in the same program.
 
-### 4.13 TRAINEE_IMPORT_BATCHES
+### 8.13 TRAINEE_IMPORT_BATCHES
 
 **Relationship:** controlled bulk-import batch; records uploader, source file, status, and import time.
 
@@ -510,7 +510,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** Batch file metadata and imported personal data are restricted. Source files are handled through approved storage/document controls; never expose raw storage keys. Import permission does not grant data export permission. Record uploader and processing actor server-side.
 
-### 4.14 TRAINEE_IMPORT_ROWS
+### 8.14 TRAINEE_IMPORT_ROWS
 
 **Relationship:** child of one `batch_id`; includes row number, raw data, validation status, matched trainee, and error message.
 
@@ -523,7 +523,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** `raw_data` and `error_message` may contain personal data and must never be returned to ordinary Member views. A matched trainee reference does not grant access to the trainee record. Do not allow client-side editing of trusted validation or match outcomes.
 
-### 4.15 ATTENDANCE
+### 8.15 ATTENDANCE
 
 **Relationship:** one attendance row per `(session_id, trainee_id)`; initial attendance is saved directly per session.
 
@@ -536,7 +536,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** enforce `UQ(session_id, trainee_id)` and verify the trainee has an enrollment in the same program as the session. Initial recorder and timestamp are server-derived and immutable. Values are only `Present`, `Absent`, `Late`, or `Excused`. Present + Late count; Excused is excluded from attendance metrics. Only Super Admin can correct a saved record, and only through the correction workflow below. Assigned trainers are read-only.
 
-### 4.16 ATTENDANCE_CORRECTION_LOG
+### 8.16 ATTENDANCE_CORRECTION_LOG
 
 **Relationship:** append-only before/after log for a corrected `attendance_id`; correction reason is mandatory.
 
@@ -548,7 +548,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** only Super Admin may initiate attendance correction. Require a non-empty reason and preserve old status, new status, corrected_by, and corrected_at. Actor/time are server-derived. This is a protected audit record; Deputy Admin and System Admin do not receive audit access by implication.
 
-### 4.17 PERFORMANCE_EVALUATION_CRITERIA
+### 8.17 PERFORMANCE_EVALUATION_CRITERIA
 
 **Relationship:** shared criterion definitions used by trainee performance evaluations; active flag controls availability.
 
@@ -560,7 +560,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** changing a criterion does not rewrite historical evaluation meaning. Preserve the criterion snapshot/relationship required by the approved evaluation record; any missing snapshot mechanics are resolved in Physical Design, not invented in RLS. No Member may alter criteria.
 
-### 4.18 TRAINEE_PERFORMANCE_EVALUATIONS
+### 8.18 TRAINEE_PERFORMANCE_EVALUATIONS
 
 **Relationship:** identity-linked evaluation for one trainee and program; optional `session_id` distinguishes session evaluation from final program evaluation; evaluator attribution is retained.
 
@@ -573,7 +573,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** keep session evaluation separate from final program evaluation. An assigned trainer/evaluator may access only the evaluation work explicitly assigned to them. Members may not view another trainee's evaluation or private evaluator notes. External trainees have no direct account access. Survey responses linked to a session/program are not exposed through this table; Surveys Management independently enforces respondent identity/anonymity and response permissions.
 
-### 4.19 TRAINEE_PERFORMANCE_SCORES
+### 8.19 TRAINEE_PERFORMANCE_SCORES
 
 **Relationship:** child score rows linking one evaluation to one criterion; includes score and notes.
 
@@ -586,7 +586,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 
 **Controls:** validate that the criterion belongs to the evaluation's allowed criteria set. Do not expose notes merely because the Member can view their final score. Preserve identity, evaluator, and timestamps; history/correction mechanics must be explicit in the trusted workflow.
 
-## 5. Training cross-table and field-security invariants
+## 9. Training cross-table and field-security invariants
 
 1. A visible program does not automatically expose all trainees, enrollments, attendance, import batches, evaluations, or trainer private details.
 2. An enrollment grants only the trainee's own program/session participation scope. It does not grant access to other participants or the complete program administration workspace.
@@ -601,7 +601,7 @@ Deputy Admin's approved broad operational role remains subject to exact action k
 11. No Training table grants data export. Report/export remains Super Admin only under the approved global boundary.
 12. Hard DELETE is denied. Use archive, cancellation, withdrawal, revocation, or audited invalidation according to each workflow.
 
-## 6. Training permission-key mapping
+## 10. Training permission-key mapping
 
 Use the existing catalog vocabulary and the exact permission keys defined there. These action families are not blanket grants:
 
@@ -617,7 +617,7 @@ Use the existing catalog vocabulary and the exact permission keys defined there.
 
 Deputy Admin's approved broad operational role applies within committee scope and workflow. System Admin requires exact active Super Admin delegation. Member scope remains own/assigned/participating/shared. Direct grants cannot exceed the grantor's delegation ceiling.
 
-## 7. Training implementation and unresolved physical-design details
+## 11. Training implementation and unresolved physical-design details
 
 - Preserve the approved six enrollment states and no-waitlist rule; the logical dictionary records the count but does not enumerate the literal labels. The existing approved workflow's exact labels/transitions must be carried verbatim into CHECK constraints/tests during Physical Design; do not invent alternatives.
 - Preserve the approved three program types. The logical dictionary names `program_type` but does not enumerate its literal values; carry the approved values from the Training workflow decision record into the physical constraint without broadening the set.
