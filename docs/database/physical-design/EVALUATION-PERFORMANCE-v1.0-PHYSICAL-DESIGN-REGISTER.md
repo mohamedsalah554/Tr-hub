@@ -76,14 +76,17 @@ Use the approved database-wide conventions:
 
 ## 5. Actor and ownership FK mapping
 
-Proposed physical mapping consistent with the existing IAM model; confirm in the final data dictionary before DDL:
-- `evaluator`, `prepared_by`, `approved_by`, `recorded_by`, and audit actor columns -> `trhub.user_accounts(id)`.
-- `member_id` and `assigned_member_id` -> `trhub.members(id)`.
-- `owner` on impact plans/follow-ups -> likely `trhub.members(id)`; confirm the logical owner semantics before naming the physical FK column.
-- `project_id` -> Planning & Projects projects table.
-- `program_id` -> Training Management programs table.
-- `evidence_document_id` -> Documents Management documents table.
-- `linked_task_id` -> Planning & Projects tasks table.
+**Actor/Member identity mapping is approved** in section 21 (2026-12-08):
+- Human actors and audit actors -> `trhub.user_accounts(id)`.
+- Evaluated Member, owner, assignee, and recipient -> `trhub.members(id)`.
+- Account-to-Member association remains the explicit `user_accounts.member_id` relationship; the two IDs are never interchangeable.
+- Append-only history uses the approved constrained `actor_kind` model (`User`, `System`, `Service`) with the required account/nullability checks.
+
+Cross-module business references:
+- `project_id` -> `trhub.projects(id)`.
+- `program_id` -> `trhub.training_programs(id)`.
+- `evidence_document_id` -> `trhub.documents(id)`.
+- `linked_task_id` -> `trhub.tasks(id)`.
 
 All parent module tables must exist before the EPM migration that references them. Use `ON DELETE RESTRICT` for historical relationships; no cascading deletion of evaluation history. The exact logical target names and PK convention are recorded in section 19; final physical parent definitions and migration order must still be verified before DDL.
 
