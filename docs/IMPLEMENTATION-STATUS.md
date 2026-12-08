@@ -110,3 +110,11 @@
 - Account state must be checked server-side on every protected request; pending flow must not authorize ordinary APIs; users cannot self-change account status; transitions are audited.
 - Added acceptance tests IAM-095–IAM-103.
 - No live account status values, schema, Auth settings, grants, policies, or users were changed in this documentation increment.
+
+
+## IAM decision recorded — Super Admin singleton
+- Exactly one Super Admin account is permitted.
+- No ordinary admin, role assignment, direct grant, or self-service flow can create or promote a second Super Admin.
+- Recovery must restore access to the existing sole Super Admin identity through a separately designed, strongly verified, audited break-glass process; no replacement/elevation flow is allowed until implemented and tested.
+- Added acceptance tests IAM-104–IAM-108.
+- Documentation only: no live account, role, schema, policy, grant, or Auth configuration changed.
