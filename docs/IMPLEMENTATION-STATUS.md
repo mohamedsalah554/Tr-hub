@@ -203,3 +203,10 @@
 - Confirmed member evaluation lifecycle labels available in prior approved discussion: Open, In_Progress, Closed, Reopened. Keep this exact vocabulary for MEMBER_PERFORMANCE_EVALUATIONS; do not extrapolate it to other tables.
 - The live project runs PostgreSQL 17.12 and uses the `trhub` schema. New EPM tables must enable RLS and must not receive Data API grants until the reviewed policies and safe projections are ready.
 - No migration was applied. No live RLS policies, grants, helper functions, users, Auth settings, or seed records were changed.
+
+
+## EPM physical-design decision — canonical monthly period approved (2026-12-08)
+- User approved `period_id` as the shared relationship for `COMMITTEE_KPI_MEASUREMENTS` and `COMMITTEE_PERFORMANCE_REVIEWS`, both referencing `MEMBER_EVALUATION_PERIODS(id)`.
+- Updated the physical-design register and EPM RLS matrix to use the canonical monthly period FK. This is a documentation/design decision only.
+- Remaining physical-design blockers: exact lifecycle labels/transitions for other workflows; KPI/impact numeric units and precision plus score rounding; typed source targets for PERFORMANCE_RECOMMENDATIONS; impact-plan/follow-up owner semantics; final cross-module FK target names; transactional minimum-one-link enforcement; immutable correction/version history.
+- No migration or live Supabase changes were made.
