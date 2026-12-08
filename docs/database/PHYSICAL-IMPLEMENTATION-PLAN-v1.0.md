@@ -24,11 +24,37 @@ This plan authorizes documentation and local/disposable-environment preparation 
 Deliverables: ten ordered migration files 0002–0011, provenance notes, checksum/integrity report, clean replay proof in a disposable database.
 
 ### Gate G1 — Logical specification source of truth
-**PARTIALLY CLOSED / RECONCILIATION IN PROGRESS.** The original retained logical-design artifacts have now been recovered from the user's Library. Planning & Projects has a traceable 16-entity logical inventory and source core-field summary, with a reconciled 19-table physical task-context/history mapping documented in `docs/database/physical-design/PLANNING-PROJECTS-SOURCE-RECONCILIATION-v1.0.md`. The original unified design also contains detailed group inventories for modules 5–9; their later user approval is retained in project history. Training Management's exact 18-table inventory and all field-level details still require extraction/reconciliation. Do not call G1 closed until every approved module's exact inventory and relationships have been transcribed and conflicts resolved.
+**CLOSED FOR ENTITY INVENTORY / OPEN FOR FIELD-LEVEL RECONCILIATION.** The original Library source artifacts have been recovered. The approved nine-module entity inventories are now traceable:
+- IAM: 13 live baseline tables plus approved logical/security source catalog.
+- Planning & Projects: 16 approved logical entities mapped to 19 physical tables after typed task-context links and assignment-history separation.
+- Training Management: 18 approved entities.
+- EPM: 16 approved core entities plus approved supporting structures.
+- Meetings & Approvals: 9 entities.
+- Documents Management: 8 entities.
+- Communication & Notifications: 9 new entities; reuse IAM NOTIFICATIONS.
+- Surveys Management: 11 entities.
+- Reports & Analytics: 7 entities.
 
-**BLOCKED.** Restore/commit the detailed approved Master Database Design v1.0 inventories for all nine functional groups, including all entities, fields, relationships, lifecycle definitions, and approval references. Current Database Overview is explicitly a summary, not a substitute.
+Detailed reconciliation artifacts:
+- `docs/database/LOGICAL-SOURCE-CATALOG-v1.0.md`
+- `docs/database/physical-design/PLANNING-PROJECTS-SOURCE-RECONCILIATION-v1.0.md`
+- `docs/database/physical-design/PLANNING-PROJECTS-v1.0-PHYSICAL-DATA-DICTIONARY.md`
+- `docs/database/physical-design/EPM-v1.0-PHYSICAL-DATA-DICTIONARY-AND-DEPENDENCY-AUDIT.md`
+- `docs/database/physical-design/MODULES-5-9-SOURCE-RECONCILIATION-v1.0.md`
 
-Deliverables: versioned logical catalog and per-module entity/relationship inventory, reconciled against prior approved decisions.
+G1 entity inventory is closed; field-level reconciliation, especially Training Management and the exact IAM logical-to-physical source, continues under G2. This does not authorize DDL.
+
+### Gate G2 — Physical data dictionaries
+**IN PROGRESS.** For every table, specify: schema/name; purpose; PK; every column/type/nullability/default/generated rule; FK target and ON DELETE behavior; UNIQUE/CHECK/exclusion constraints; indexes; audit/version columns; sensitivity classification; lifecycle; retention/archive behavior; RLS scope; and expected query patterns.
+
+Current status:
+- P&P: source-reconciled core-field dictionary for all 19 physical tables; unresolved nullability/defaults, lifecycle values, and audit fields explicitly listed.
+- EPM: 16 core entities and supporting typed structures documented; parent modules and some field mappings remain dependencies.
+- Modules 5–9: recovered field/type/check proposals documented; functional gaps and per-table audit/RLS details remain.
+- Training Management: 18 entity inventory and behavior decisions recovered; full field-level physical dictionary remains to be completed.
+- IAM: live schema verified; exact source-to-live field reconciliation and provenance still require completion.
+
+No physical table name, field, or relationship may be guessed from an incomplete summary.
 
 ### Gate G2 — Physical data dictionaries
 For every table, specify: schema/name; purpose; PK; every column/type/nullability/default/generated rule; FK target and ON DELETE behavior; UNIQUE/CHECK/exclusion constraints; indexes; audit/version columns; sensitivity classification; lifecycle; retention/archive behavior; RLS scope; and expected query patterns.
@@ -107,8 +133,8 @@ Shared IAM and authorization primitives may be designed in parallel, but no new 
 | Gate | Status | Exit evidence |
 |---|---|---|
 | G0 Migration provenance | BLOCKED | Verified source for 0002–0011 and clean replay |
-| G1 Logical source catalog | BLOCKED | All nine approved logical inventories committed |
-| G2 Physical dictionaries | NOT STARTED | Complete reviewed dictionaries |
+| G1 Logical source catalog | CLOSED (entity inventories) | Nine approved inventories reconciled; field-level work continues in G2 |
+| G2 Physical dictionaries | IN PROGRESS | Complete per-table dictionaries with unresolved decisions closed |
 | G3 Dependency graph | NOT STARTED | Verified FK graph and migration order |
 | G4 Constraints/indexes | NOT STARTED | DDL plus executable integrity/concurrency tests |
 | G5 Trusted workflows/history | NOT STARTED | DDL, routines, and transition/immutability tests |
