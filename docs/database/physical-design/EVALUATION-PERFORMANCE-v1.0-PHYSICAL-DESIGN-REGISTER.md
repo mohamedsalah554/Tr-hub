@@ -95,18 +95,18 @@ Confirmed from prior approved discussion for `MEMBER_PERFORMANCE_EVALUATIONS.sta
 - `Closed`
 - `Reopened`
 
-Do not copy these labels to the period, KPI, review, project/program evaluation, impact-plan/follow-up, annual-review, or recommendation tables. Their exact lifecycle labels and transition rules remain to be confirmed from their approved workflow definitions.
+Do not copy these labels to the period, KPI, review, project/program evaluation, impact-plan/follow-up, annual-review, or recommendation tables. All remaining lifecycle labels and transition rules were approved in the consolidated decision dated 2026-12-08; see section 16. These labels are table-specific and must not be generalized across EPM workflows.
 
 ## 7. Physical design blockers before executable DDL
 
-1. Exact status labels and valid transitions for all workflows except the confirmed member-evaluation status values above.
-2. Confirm the shared-period semantics at workflow level (KPI measurement and committee review cadence must align to the canonical monthly `MEMBER_EVALUATION_PERIODS` record); the physical FK choice itself is approved.
-3. Confirm allowed unit vocabulary and whether each KPI/impact indicator represents a count, percentage, duration, or another measure. Numeric storage is approved as `NUMERIC(18,6)`; weighted/final scores are `NUMERIC(5,2)`.
-4. Typed source targets and allowed source kinds for `PERFORMANCE_RECOMMENDATIONS`; the logical `source_type/source_id` pair must not become an unconstrained polymorphic FK.
-5. Confirm owner semantics for impact plans and follow-ups.
-6. Confirm exact FK names/target table names for Planning & Projects, Training Management, and Documents Management against their final physical schemas.
-7. Define and test the transactional invariant that every impact plan has at least one typed project/program link.
-8. Define immutable history/correction storage for KPI and impact measurements and member evaluation reopen/version events.
+1. CLOSED (2026-12-08): exact lifecycle labels and valid transitions for all EPM workflows are approved in section 16; member-evaluation labels remain the previously confirmed four values.
+2. CLOSED: KPI measurements and committee reviews use the canonical monthly `MEMBER_EVALUATION_PERIODS` record through `period_id`.
+3. CLOSED: measurement-unit catalog vocabulary and numeric precision are approved; see sections 4 and 11.
+4. OPEN: typed source targets and allowed source kinds for `PERFORMANCE_RECOMMENDATIONS`; the logical `source_type/source_id` pair must not become an unconstrained polymorphic FK.
+5. CLOSED: impact plan and follow-up owner is a Member mapped to `owner_member_id`; see section 10.
+6. OPEN: confirm exact FK names/target table names for Planning & Projects, Training Management, and Documents Management against their final physical schemas.
+7. OPEN: implement and test the transactional invariant that every impact plan has at least one typed project/program link.
+8. OPEN: define immutable history/correction storage for KPI and impact measurements, project/program evaluation replacements, and member evaluation reopen/version events.
 
 ## 8. Build order and security gates
 
