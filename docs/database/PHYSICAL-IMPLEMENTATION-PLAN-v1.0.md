@@ -51,7 +51,7 @@ Current status:
 - P&P: source-reconciled core-field dictionary for all 19 physical tables; unresolved nullability/defaults, lifecycle values, and audit fields explicitly listed.
 - EPM: 16 core entities and supporting typed structures documented; parent modules and some field mappings remain dependencies.
 - Modules 5–9: recovered field/type/check proposals documented; functional gaps and per-table audit/RLS details remain.
-- Training Management: 18 entity inventory and behavior decisions recovered; full field-level physical dictionary remains to be completed.
+- Training Management: 18 entity inventory and source core fields transcribed into `docs/database/physical-design/TRAINING-MANAGEMENT-v1.0-PHYSICAL-DATA-DICTIONARY.md`; exact enrollment states and physical details remain open.
 - IAM: live schema verified; exact source-to-live field reconciliation and provenance still require completion.
 
 No physical table name, field, or relationship may be guessed from an incomplete summary.
@@ -62,9 +62,9 @@ For every table, specify: schema/name; purpose; PK; every column/type/nullabilit
 No physical table name, field, or relationship may be guessed from an incomplete summary.
 
 ### Gate G3 — Dependency graph and migration order
-Produce a machine-reviewable FK dependency graph and topological migration order. Confirm parent physical DDL before dependent modules. At minimum, EPM depends on IAM `members`/`user_accounts`, Planning & Projects `projects`/`tasks`, Training Management `training_programs`, and Documents Management `documents`.
+**IN PROGRESS (SOURCE-DERIVED GRAPH DOCUMENTED).** A cross-module FK dependency register now exists at `docs/database/physical-design/CROSS-MODULE-DEPENDENCY-GRAPH-v1.0.md`. It captures known parent dependencies, cross-module cycles, and provisional migration batches. It is not yet a final machine-generated topological graph because Training/IAM physical nullability and some typed FK details remain open.
 
-The eventual order must be derived from all nine module inventories, not assumed from this illustrative dependency list.
+Generate the final machine-reviewable graph from the closed physical dictionaries. Confirm parent physical DDL before dependent modules. The graph must handle intentional cycles (for example documents/current versions, meeting minutes/document links, and task-meeting links/meeting decisions) by staged FK addition or deferred validation, never by dropping referential integrity.
 
 ### Gate G4 — Integrity and query design
 Specify and test all PK/FK/UNIQUE/CHECK/exclusion constraints, partial indexes, query indexes, deferred invariants, and concurrency locks. Required EPM rules include:
