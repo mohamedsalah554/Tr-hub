@@ -98,3 +98,11 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Never claim GitHub/Supabase changes succeeded without successful tool results and verification.
 - Do not expose service-role credentials or place them in the browser.
 - No live auth/login testing now.
+
+
+## Latest continuation checkpoint — 2026-12-08
+- Planning & Projects table-by-table matrix has been expanded for 19 entities in `docs/security/RLS-RECORD-SCOPE-MATRIX-v1.0.md`.
+- Planning acceptance cases now continue from PP-019 through PP-045.
+- Typed task context entities are `TASK_PROJECT_LINKS`, `TASK_MEETING_LINKS`, and `TASK_PROGRAM_LINKS`; do not revive polymorphic `TASK_CONTEXT_LINK`.
+- Next sequence remains modules 3–9 in order: Training Management, Evaluation & Performance Management, Meetings & Approvals, Documents Management, Communication & Notifications, Surveys Management, Reports & Analytics.
+- Preserve all approved roles, boundaries, and Planning exceptions. Continue docs/tests only; live Supabase remains untouched until the full design and test suite are complete and the user explicitly approves execution.
