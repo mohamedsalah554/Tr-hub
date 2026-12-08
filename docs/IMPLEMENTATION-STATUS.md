@@ -381,3 +381,13 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - The live database was inspected read-only. Current observed state: PostgreSQL 17.12; 13 project-owned IAM tables; RLS enabled on all 13; no policies found; project-owned IAM routines/triggers documented in the plan. The wider platform schemas are explicitly excluded from the project baseline.
 - The baseline is NOT yet executable or approved for deployment. Exact catalog extraction, baseline SQL authoring, clean local rebuild, schema fingerprint comparison, and disposable-clone ledger reconciliation remain NOT RUN / BLOCKED.
 - No live Supabase DDL, policies, grants, routines, triggers, Auth settings, accounts, migration ledger, or data were changed.
+
+
+## Catalog-derived baseline snapshot — 2026-12-08
+- Extracted the current `trhub` schema from PostgreSQL catalogs using separate per-object catalog queries to avoid join fan-out/duplicate DDL.
+- Added `supabase/baselines/trhub_schema_baseline_v1.sql` and `supabase/baselines/README.md`. The snapshot is intentionally outside `supabase/migrations/` and is explicitly not a recovered historical migration sequence.
+- Captured and statically verified: 13 tables; 69 constraints (13 PK, 9 UNIQUE, 16 CHECK, 30 FK, 1 EXCLUDE); 35 non-constraint indexes (58 total including constraint-backed indexes); 3 trigger functions; 6 user-defined triggers; RLS enabled on all 13 tables; zero policies; zero API-role table grants at inspection time.
+- The baseline includes only project-owned `trhub` objects and the required `pgcrypto`, `citext`, and `btree_gist` extension dependencies. It excludes Supabase-managed schemas, production records, Auth users, secrets, and session data.
+- Re-fetched the committed SQL and README from GitHub and checked object counts and guardrails. GitHub file persistence verified.
+- NOT YET TESTED: SQL parser/application against a clean local Supabase database, normalized catalog fingerprint comparison, behavioral tests, and existing-ledger reconciliation. The baseline is not approved for live deployment.
+- Supabase inspection remained read-only; no live DDL, policies, grants, functions, triggers, Auth settings, accounts, migration ledger, or data were changed.
