@@ -38,3 +38,58 @@ describe("account lifecycle gates", () => {
     expect(canEnterApplication({ status: "locked", mustChangePassword: false })).toBe(false);
   });
 });
+
+
+describe("member profile validation", () => {
+  it("accepts a valid profile with optional fields omitted", async () => {
+    const { validateCreateMemberInput } = await import("./iam");
+    expect(validateCreateMemberInput({ fullName: "محمد صلاح" })).toEqual({});
+  });
+
+  it("rejects blank or too-short names", async () => {
+    const { validateCreateMemberInput } = await import("./iam");
+    expect(validateCreateMemberInput({ fullName: " " }).fullName).toBeTruthy();
+    expect(validateCreateMemberInput({ fullName: "م" }).fullName).toBeTruthy();
+  });
+
+  it("enforces documented maximum lengths for optional fields", async () => {
+    const { validateCreateMemberInput } = await import("./iam");
+    const errors = validateCreateMemberInput({
+      fullName: "اسم تجريبي",
+      memberCode: "x".repeat(33),
+      primaryPhone: "1".repeat(31),
+      membershipReference: "r".repeat(101),
+    });
+    expect(errors.memberCode).toBeTruthy();
+    expect(errors.primaryPhone).toBeTruthy();
+    expect(errors.membershipReference).toBeTruthy();
+  });
+
+  it("accepts valid ISO calendar dates and rejects impossible dates", async () => {
+    const { validateCreateMemberInput } = await import("./iam");
+    expect(validateCreateMemberInput({ fullName: "اسم تجريبي", joinedAt: "2026-12-08" }).joinedAt).toBeUndefined();
+    expect(validateCreateMemberInput({ fullName: "اسم تجريبي", joinedAt: "2026-02-30" }).joinedAt).toBeTruthy();
+    expect(validateCreateMemberInput({ fullName: "اسم تجريبي", joinedAt: "08/12/2026" }).joinedAt).toBeTruthy();
+  });
+
+  it("trims profile fields and converts empty optional values to null", async () => {
+    const { normalizeCreateMemberInput } = await import("./iam");
+    expect(normalizeCreateMemberInput({
+      fullName: "  محمد صلاح  ",
+      memberCode: "  TR-010  ",
+      primaryPhone: "  ",
+    })).toEqual({
+      fullName: "محمد صلاح",
+      memberCode: "TR-010",
+      primaryPhone: null,
+      secondaryPhone: null,
+      membershipReference: null,
+      joinedAt: null,
+    });
+  });
+
+  it("does not normalize invalid input silently", async () => {
+    const { normalizeCreateMemberInput } = await import("./iam");
+    expect(() => normalizeCreateMemberInput({ fullName: "" })).toThrow("Invalid member input");
+  });
+});
