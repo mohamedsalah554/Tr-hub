@@ -56,3 +56,10 @@
 - Decision confirmed: audit-log access is exclusive to Super Admin. System Admin, Deputy Admin, and Member are denied.
 - Updated proposed permission matrix and added explicit acceptance tests IAM-051–IAM-054.
 - Live seed currently still contains `audit.view` grants for System Admin and Deputy Admin; these remain unchanged until a tested migration and authorization policies are ready.
+
+
+## IAM decision recorded — Deputy Admin operational authority
+- Approved design: Deputy Admin has full operational authority across modules 2–9, including create, view, update, publish, approve, and archive within committee operational scope.
+- Exclusions remain: IAM/account lifecycle, credentials, role/permission administration, session revocation, global settings, audit-log access, and data export.
+- Sensitive data remains separately restricted: private evaluation responses, survey respondent identity, restricted documents, and sensitive member fields are not automatically exposed by Deputy Admin operational authority.
+- Added acceptance tests IAM-055–IAM-061. Live role-permission seeds and RLS remain unchanged pending executable tests and secure policy implementation.
