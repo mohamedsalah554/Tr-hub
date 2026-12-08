@@ -139,3 +139,10 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Approved: `COMMITTEE_KPI_MEASUREMENTS.period_id` and `COMMITTEE_PERFORMANCE_REVIEWS.period_id` both reference `MEMBER_EVALUATION_PERIODS(id)` as the canonical monthly period.
 - Updated physical-design register and RLS matrix; documentation only, no live schema changes.
 - Continue resolving remaining blockers one at a time. Next decision: numeric KPI/impact value representation, units, precision/scale, and score rounding. Do not generate or apply live migrations until all design/test gates are complete and explicit execution approval is given.
+
+
+## EPM numeric precision decision — 2026-12-08
+- Approved KPI/impact numeric values and targets as `NUMERIC(18,6)`; preserve source precision and round only for display/reporting. Indicator unit defines interpretation.
+- Approved weighted/final member scores as `NUMERIC(5,2)`; round once at final calculation/storage boundary and preserve criterion scores plus applied-weight snapshots.
+- Updated physical-design register and RLS matrix; documentation only, no live Supabase changes.
+- Continue resolving remaining blockers: workflow status/transition vocabulary, unit vocabulary and baseline/follow-up schedule structure, typed recommendation sources, owner semantics, exact cross-module FK targets, transactional impact-plan link invariant, immutable history/correction model.
