@@ -7,6 +7,9 @@
 - The existing leadership-position single-holder trigger from migration 0006 remains in place.
 - Applied to the live Supabase project as migration version `20261208070805` (`tr_hub_0011_allow_multiple_distinct_positions_per_member`).
 - Verified migration history and confirmed the new exclusion constraint is present on `trhub.member_positions`.
+- Ran transactional live-database smoke tests: concurrent distinct positions accepted; multiple committee members accepted; duplicate overlapping same-position assignment rejected; second concurrent leadership holder rejected; a new term after a completed term accepted.
+- Test fixtures were rolled back; verified zero test members and assignments remain.
+- Added reusable SQL test script at `supabase/tests/organizational-position-overlap.test.sql`.
 - Checked existing rows before applying: no duplicate overlapping assignments for the same member and position were found.
 - Repository migration filename is aligned with the applied Supabase version.
 - Added shared contracts for organizational positions and database/application member-status mapping.
