@@ -10,7 +10,7 @@ Technical roles are separate from organizational positions. Holding Chair, Vice 
 |---|---|---|
 | Super Admin | Full system ownership, security administration, IAM, global settings, audit, restricted export | None within approved system boundary; all actions audited |
 | System Admin | Day-to-day system administration within explicitly granted permissions | No audit-log access, implicit Super Admin authority, unrestricted security/session controls, or export |
-| Deputy Admin | Broad operational authority across modules 2–9 | No IAM/account lifecycle, credentials, role/permission administration, session revocation, global settings, audit, or export |
+| Deputy Admin | Full operational authority across modules 2–9, including create, view, update, publish, approve, and archive for operational records within committee scope | No IAM/account lifecycle, credentials, role/permission administration, session revocation, global settings, audit, or export; sensitive fields remain restricted |
 | Member | Own, assigned, participating, or explicitly shared records | No committee-wide read; no administrative or export access |
 
 ## Proposed capability matrix
@@ -25,18 +25,18 @@ Legend: **Full** = permitted subject to audit; **Scoped** = only within assigned
 | Reset passwords / issue temporary credentials | Full | Explicit delegation only | No | No |
 | Assign/revoke technical roles and permissions | Full | No by default | No | No |
 | Revoke another user's sessions | Full | No by default | No | No |
-| Operate Planning & Projects (module 2) | Full | Scoped | Broad operational scope | Own/assigned/participating/shared |
-| Operate Training Management (module 3) | Full | Scoped | Broad operational scope | Own/assigned/participating/shared |
-| Operate Evaluation & Performance (module 4) | Full | Scoped | Broad operational scope, sensitive-field limits | Own results / assigned tasks only |
-| Operate Meetings & Approvals (module 5) | Full | Scoped | Broad operational scope; approvals only when assigned | Invited/assigned items only |
-| Operate Documents (module 6) | Full | Scoped | Broad operational scope; restricted/private documents excluded unless shared | Explicitly shared documents only |
-| Operate Communication (module 7) | Full | Scoped | Broad operational scope | Relevant channels/notifications only |
-| Operate Surveys (module 8) | Full | Scoped | Broad operational scope | Published public survey submission; internal survey only if invited |
+| Operate Planning & Projects (module 2) | Full | Scoped | Full operational CRUD/publish/approve/archive | Own/assigned/participating/shared |
+| Operate Training Management (module 3) | Full | Scoped | Full operational CRUD/publish/approve/archive | Own/assigned/participating/shared |
+| Operate Evaluation & Performance (module 4) | Full | Scoped | Full operational CRUD/publish/approve/archive; sensitive-field limits | Own results / assigned tasks only |
+| Operate Meetings & Approvals (module 5) | Full | Scoped | Full operational CRUD/publish/approve/archive | Invited/assigned items only |
+| Operate Documents (module 6) | Full | Scoped | Full operational CRUD/publish/approve/archive; restricted/private documents remain excluded unless explicitly authorized | Explicitly shared documents only |
+| Operate Communication (module 7) | Full | Scoped | Full operational management and publishing within committee scope | Relevant channels/notifications only |
+| Operate Surveys (module 8) | Full | Scoped | Full operational CRUD/publish/approve/archive; respondent identity remains restricted | Published public survey submission; internal survey only if invited |
 | View reports/dashboard | Full | Scoped | Operational dashboards within modules 2–9 | Personal/assigned summaries only |
 | Export committee data | Full, audited | No by default | No | No |
 | View audit log | Full | No | No | No |
 
-Deputy Admin operational scope does not automatically imply access to every record, sensitive field, private survey identity, or private evaluation response. Record and field scopes remain mandatory.
+Deputy Admin receives full operational authority across modules 2–9, including create, view, update, publish, approve, and archive within the committee's operational scope. This does not grant IAM/security authority, data export, or unrestricted access to sensitive fields, private survey identities, private evaluation responses, or restricted documents. Record and field protections remain mandatory.
 
 ## Permission granularity required
 Do not implement coarse permissions such as iam.accounts.manage as a single switch. Define separate keys at minimum:
