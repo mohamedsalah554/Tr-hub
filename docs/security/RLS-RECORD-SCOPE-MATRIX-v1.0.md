@@ -625,3 +625,155 @@ Deputy Admin's approved broad operational role applies within committee scope an
 - No extra certificate table or trainer/trainee login model is introduced by this matrix.
 - Any safe column projection, evaluator-note separation, import-file storage authorization, and append-only correction enforcement must be implemented in trusted server endpoints/views plus RLS; RLS alone is not column-level security.
 - Do not deploy policies, grants, helpers, migrations, schema changes, seed data, Auth settings, accounts, or sessions as part of this documentation increment.
+
+## 12. Evaluation & Performance Management — table-by-table RLS and record-scope matrix
+
+**Approved logical scope:** 16 entities in Evaluation & Performance Management v1.0. This module covers member evaluations, committee KPIs/reviews, project/program evaluations, impact measurement, annual reviews, and actionable recommendations. It is distinct from Training Management trainee/session scoring.
+
+### 12.1 MEMBER_EVALUATION_CRITERIA
+Shared criterion definitions: criterion_name, description, display_order, weight_percentage, is_active.
+- SELECT: Super Admin all; System Admin exact delegated scope; Deputy Admin operational criteria view; Member safe criteria projection only when needed to explain own released result.
+- INSERT/UPDATE/activate/deactivate: Super Admin; System Admin exact delegation; Deputy Admin only with explicit criteria-management permission; Member deny.
+- DELETE: deny for all; deactivate instead.
+- Preserve historical criterion definition and applied weight snapshots; edits apply prospectively.
+
+### 12.2 MEMBER_EVALUATION_PERIODS
+Monthly period with period_year, period_month, start_date, end_date, submission_deadline, status; unique year/month.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational period view; Member safe period dates/status only where relevant to own evaluation.
+- INSERT/UPDATE/open/close: Super Admin; System Admin exact delegated period-management action; Deputy Admin explicit period-management permission; Member deny.
+- DELETE: deny; close/archive. Period visibility does not grant access to other Members' evaluations.
+
+### 12.3 MEMBER_PERFORMANCE_EVALUATIONS
+One monthly evaluation per member_id and period_id; fields include evaluator, status, comments, final_score, approved_at.
+- SELECT: Super Admin all; System Admin exact active delegation; Deputy Admin deny by default, except explicit assigned workflow and safe fields; Member own approved/released result only.
+- INSERT/assign evaluator/update/score/submit/approve: Super Admin; System Admin exact delegated action; Deputy Admin deny unless separately and explicitly delegated for this sensitive workflow; Member deny.
+- Reopen/invalidate: controlled workflow, explicit permission, mandatory reason, prior/new versions. DELETE denied; audited void only.
+- Monthly evaluation is mandatory. Only authorized Administration and Committee Chair evaluate/approve; System Admin requires exact delegation. Members cannot self-evaluate, create, edit, submit, approve, reopen, or add evaluator comments. Own result projection excludes drafts, private comments, and other Members' data.
+
+### 12.4 MEMBER_EVALUATION_SCORES
+Child rows: evaluation_id, criterion_id, score (1..10), weighted_score, applied_weight, notes.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin deny by default except explicit assigned evaluation/safe fields; Member own released score projection only.
+- INSERT/UPDATE: trusted evaluation workflow and exact delegation; Deputy Admin only if explicitly assigned/delegated; Member deny.
+- DELETE denied; correction/reopen workflow only. Validate criterion belongs to evaluation; preserve applied weight and weighted result; hide private notes from Member.
+
+### 12.5 MEMBER_EVALUATION_WEIGHTS
+Per-evaluation criterion weights and weight_snapshot.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin deny by default; Member no direct table access.
+- INSERT/UPDATE: trusted evaluation workflow; System Admin exact delegated action; Deputy Admin only explicit assignment/delegation; Member deny.
+- DELETE denied. Completed evaluation weights must total exactly 100%; snapshots are immutable after completion.
+
+### 12.6 COMMITTEE_PERFORMANCE_INDICATORS
+Committee KPI definitions: indicator_name, definition, unit, source, calculation_method, frequency, target nullable, status.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational definitions; Member published/approved definitions only.
+- INSERT/UPDATE/deactivate: Super Admin; System Admin exact delegation; Deputy Admin explicit KPI-management permission; Member deny.
+- DELETE denied; deactivate/version. Definition changes never reinterpret prior measurements.
+
+### 12.7 COMMITTEE_KPI_MEASUREMENTS
+Historical measurements: indicator_id, period, actual_value, target_snapshot, source_ref, recorded_by, measured_at.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational measurement scope; Member published/approved aggregate projection only.
+- INSERT: authorized Super Admin/System Admin delegation/Deputy KPI-entry permission.
+- UPDATE: audited correction workflow only; DELETE denied.
+- Actor/time server-derived; preserve source and target snapshots; corrections append history, not overwrite. No raw restricted evidence for Members.
+
+### 12.8 COMMITTEE_PERFORMANCE_REVIEWS
+Monthly committee review: period, summary, challenges, recommendations, prepared_by, status, approved_by.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational review scope; Member approved/published review only.
+- INSERT/prepare: Super Admin, delegated System Admin, or explicitly permitted Deputy Admin.
+- UPDATE/submit/approve: exact workflow authority; preparer and approver separately attributed; no self-approval without separate approval authority.
+- DELETE denied; archive/void with audit. Drafts/internal deliberations restricted.
+
+### 12.9 PROJECT_EVALUATIONS
+Project evaluation: project_id, evaluator, quality, goal_achievement, schedule_performance, outcomes, recommendations, status.
+- SELECT/INSERT/UPDATE/submit/approve: Super Admin; System Admin exact delegation; Deputy Admin deny by default unless specifically delegated and assigned; Member deny.
+- Restricted to authorized Administration and Committee Chair. Project-team membership/task assignment does not grant evaluation access. DELETE denied; audited void only.
+
+### 12.10 PROGRAM_EVALUATIONS
+Program evaluation: program_id, evaluator, trainer_quality, content_quality, delivery_quality, outcomes, recommendations, status.
+- SELECT/INSERT/UPDATE/submit/approve: Super Admin; System Admin exact delegation; Deputy Admin deny by default unless specifically delegated and assigned; Member deny.
+- Training enrollment, trainer assignment, attendance, or survey participation grants no evaluation access. Survey responses remain under Surveys Management. DELETE denied; audited void only.
+
+### 12.11 IMPACT_MEASUREMENT_PLANS
+Impact plan references a project or program; fields methodology, baseline, followup_schedule, status, owner.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational plans in committee scope; Member published summary, or own assigned operational plan.
+- INSERT/UPDATE/status: Super Admin, exact delegated System Admin, or Deputy Admin with impact-plan permission.
+- DELETE denied; archive. Physical Design must enforce exactly one valid project/program parent. Related project/program visibility alone does not expose the plan.
+
+### 12.12 IMPACT_INDICATORS
+Child of plan_id; name, definition, unit, target nullable.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational scope; Member published indicators for visible plans.
+- INSERT/UPDATE: Super Admin, exact delegated System Admin, or Deputy Admin with indicator-management permission.
+- DELETE denied; deactivate/archive. Parent scope checked independently; preserve historical definition/target snapshots.
+
+### 12.13 IMPACT_MEASUREMENTS
+Child of indicator_id; actual_value, measured_at, source, sample_size, evidence_document_id nullable.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational scope; Member published/approved aggregate only.
+- INSERT: authorized measurement-entry workflow; UPDATE audited correction only; DELETE denied.
+- Documents independently pass Documents Management authorization. Preserve source/history; recorder and timestamp are server-derived.
+
+### 12.14 IMPACT_FOLLOW_UPS
+Child of plan_id; planned_at, owner, findings, status, completed_at.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational scope; assigned Member sees own follow-up, others published summary only.
+- INSERT/UPDATE/complete: authorized operators; assigned Member may submit progress/findings only for own assigned follow-up through its workflow.
+- DELETE denied; cancel/archive with audit. Owner assignment does not grant plan/indicator administration or access to other follow-ups.
+
+### 12.15 ANNUAL_PERFORMANCE_REVIEWS
+Annual analytical review: year, summary, achievements, challenges, plan_achievement, recommendations, status.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin deny by default except explicit preparation assignment; Member approved/published summary only.
+- INSERT/prepare/UPDATE: authorized Super Admin/System Admin delegation or explicitly assigned preparer.
+- Approve/publish: separate explicit approval authority. DELETE denied; audited void/archive only.
+- This is not merely an average score. Publishing summary does not disclose underlying private monthly evaluations.
+
+### 12.16 PERFORMANCE_RECOMMENDATIONS
+Actionable recommendation: source_type/source_id, recommendation, assigned_member_id nullable, status, due_date, linked_task_id nullable.
+- SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational scope; assigned Member own recommendation and safe linked-task context only.
+- INSERT/assign/reassign/close/cancel: authorized Super Admin/System Admin delegation/Deputy operational permission.
+- Assigned Member may submit progress on own recommendation only; cannot reassign, change source/owner/due date, or close.
+- DELETE denied; cancel/archive. Source links and task links do not grant access to source entity or task; each target module independently authorizes access.
+
+## 13. Evaluation & Performance cross-table and field-security invariants
+
+1. Member monthly evaluations are mandatory; enforce one evaluation per Member and period. Only authorized Administration and Committee Chair evaluate/approve; System Admin requires exact active Super Admin delegation.
+2. Members cannot self-evaluate, create, edit, submit, approve, reopen, or add evaluator comments. Member sees own released/approved result through a safe projection only; no other Member's records, drafts, private comments, or restricted evaluator data.
+3. Reopening requires dedicated permission, mandatory reason, immutable prior/new versions, actor/time attribution, and central AUDIT_LOG event. No hard deletion.
+4. Scores are 1–10. Applied weights and snapshots are preserved; completed evaluation weights total exactly 100%.
+5. Criteria changes apply prospectively. Historical criterion definitions, weights, weighted scores, and final results remain reproducible.
+6. Project/program evaluations are restricted to authorized Administration and Committee Chair. Project-team membership, task assignment, training enrollment, trainer assignment, attendance, and survey participation confer no access.
+7. KPI measurements preserve target_snapshot, source, recorder, and measurement time; corrections append history.
+8. Committee performance reviews are monthly; preparer and approver separately attributed. Draft deliberations remain restricted; Members see published output only.
+9. Impact plan/indicator/measurement/follow-up children independently validate parent scope. An impact plan references exactly one project or program; linked evidence documents independently pass Documents Management authorization.
+10. Annual performance review is analytical, not merely an average. Publishing summary does not disclose underlying private monthly evaluations.
+11. Recommendations do not grant access to their source or linked task. Assigned Members update only own permitted progress; reassignment, source/owner/due-date changes, and closure require separate authority.
+12. evaluator, prepared_by, approved_by, recorded_by, actor IDs, timestamps, ownership, and status transitions are validated/derived by trusted server workflows, never trusted from client input.
+13. Every child independently checks parent and actor scope. Guessed UUIDs, joins, filters, counts, aggregates, and relationship traversal must not leak restricted records.
+14. No hard DELETE for evaluation history, scores, KPI measurements, reviews, project/program evaluations, impact measurements, annual reviews, or recommendation history. Use archive, cancellation, void, or append-only correction.
+15. System Admin is exact-delegation only. Deputy Admin broad operational scope does not imply sensitive member/project/program evaluations or private evaluator comments.
+16. Sensitive evaluation, approval, correction, reopen, publication, and assignment events are recorded in immutable AUDIT_LOG; Member projections never expose audit internals.
+
+## 14. Evaluation & Performance permission-key mapping
+
+Use exact keys already present in the permission catalog. The following are action families, not permission-key literals. If a granular key is absent, record it for catalog reconciliation/Physical Design; do not invent or silently reuse a broader key.
+
+| Table family | Required action families |
+|---|---|
+| Member criteria / periods | View, criteria management, period management/open/close |
+| Member evaluations / scores / weights | Safe own-result view, evaluate, assign evaluator, score, submit, approve, reopen, audited correction |
+| Committee indicators / KPI measurements | View definitions, manage indicators, record measurements, correct measurements |
+| Committee performance reviews | Prepare, update, submit, approve, publish |
+| Project / program evaluations | View, evaluate, submit, approve, audited void |
+| Impact plans / indicators / measurements / follow-ups | View, manage plans, manage indicators, record/correct measurements, manage follow-ups |
+| Annual performance reviews | Prepare, update, approve, publish |
+| Performance recommendations | Create, assign, update progress, reassign, close/cancel |
+
+**Role boundary:** Super Admin has full module authority. System Admin has only exact active Super Admin delegation. Deputy Admin has broad operational authority within committee scope but no implied access to sensitive member/project/program evaluations or private evaluator comments. Member access is own released result, published committee outputs, explicitly assigned impact follow-up/recommendation progress, and independently authorized linked task context.
+
+## 15. Evaluation & Performance Physical Design constraints (not SQL implementation)
+
+- Preserve the exact 16 approved entity names and logical relationships; this RLS increment adds no table or enum labels.
+- Evaluator/preparer/approver fields do not have uniformly specified FK targets. Resolve actor FKs against approved IAM in Physical Design; never trust client-supplied actor references.
+- IMPACT_MEASUREMENT_PLANS references either a project or program. Enforce exactly one valid parent using explicit nullable FKs plus CHECK or another approved typed-reference design; no unconstrained polymorphic FK.
+- PERFORMANCE_RECOMMENDATIONS.source_type/source_id is a logical polymorphic reference. Resolve to typed FK links or explicit constrained nullable FKs before SQL.
+- Define exact lifecycle labels/transitions for periods, evaluations, KPI measurements/reviews, project/program evaluations, impact plans/follow-ups, annual reviews, and recommendations from approved workflow records. Do not invent status values here.
+- Preserve score range 1–10 and completed weight total 100%; define weighted/final score precision and rounding without changing logical scoring.
+- Snapshot historical criteria, weights, KPI targets/definitions, and source context so later edits cannot rewrite prior results.
+- RLS is not column-level security. Member-safe results and published aggregates require safe views/RPCs/trusted projections excluding comments, drafts, private notes, raw evidence, and audit metadata.
+- Documentation only; do not deploy policies, grants, helpers, migrations, schema, seed data, Auth settings, accounts, or sessions in this increment.
