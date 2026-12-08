@@ -239,3 +239,11 @@
 - Owner designation alone grants no access. EPM baseline/follow-up records remain restricted by the approved role, committee, record, field, and workflow rules.
 - Updated physical register, RLS matrix, acceptance tests, and handoff. Documentation only; no live Supabase changes.
 - Remaining blockers: non-member workflow status/transition vocabulary; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model.
+
+
+## EPM physical-design decision — Impact Measurement Plan lifecycle approved (2026-12-08)
+- Approved exact `IMPACT_MEASUREMENT_PLANS.status` labels: Draft, Under_Review, Approved, Active, On_Hold, Completed, Cancelled, Archived.
+- Approved transitions: Draft -> Under_Review; Under_Review -> Draft/Approved; Approved -> Active/Cancelled; Active -> On_Hold/Completed/Cancelled; On_Hold -> Active/Cancelled; Completed -> Archived; Cancelled -> Archived.
+- Completed and Cancelled cannot be reopened by direct status update. Every transition is trusted-workflow-only, actor/time attributed, and status-history preserving; reasons required for return, hold, cancellation, and exceptional administration. No hard delete.
+- These statuses apply only to IMPACT_MEASUREMENT_PLANS; other EPM lifecycle vocabularies remain unresolved.
+- Updated physical-design register, RLS matrix, acceptance cases, and handoff as documentation only. No Supabase schema, migration, policy, grant, Auth, user, session, or data change.
