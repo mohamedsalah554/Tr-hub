@@ -182,3 +182,14 @@
 - The logical dictionary does not enumerate the literal labels for the six enrollment states or three program types, and does not specify the exact FK target type of the `evaluator` field. These are explicitly carried as Physical Design constraints; no labels or columns were invented.
 - This is documentation/test-specification work only. No SQL policy, helper, grant, module schema, Auth setting, account, user, session, seed, or live Supabase object was changed.
 - Next module in approved order: Evaluation & Performance Management.
+
+
+## Evaluation & Performance Management RLS design increment — table-by-table mapping started
+- Recovered the approved Evaluation & Performance Management v1.0 logical design from the project Library and confirmed 16 entities: MEMBER_EVALUATION_CRITERIA, MEMBER_EVALUATION_PERIODS, MEMBER_PERFORMANCE_EVALUATIONS, MEMBER_EVALUATION_SCORES, MEMBER_EVALUATION_WEIGHTS, COMMITTEE_PERFORMANCE_INDICATORS, COMMITTEE_KPI_MEASUREMENTS, COMMITTEE_PERFORMANCE_REVIEWS, PROJECT_EVALUATIONS, PROGRAM_EVALUATIONS, IMPACT_MEASUREMENT_PLANS, IMPACT_INDICATORS, IMPACT_MEASUREMENTS, IMPACT_FOLLOW_UPS, ANNUAL_PERFORMANCE_REVIEWS, and PERFORMANCE_RECOMMENDATIONS.
+- Added table-by-table RLS record/field scope for all 16 entities in matrix sections 12–15.
+- Preserved monthly mandatory Member evaluations; one per Member/period; score 1–10; authorized Administration and Committee Chair evaluate/approve; Members cannot self-evaluate or add comments and see own released/approved result only; reopen requires permission, reason, and prior/new versions; no hard deletion.
+- Preserved criterion/weight snapshots and 100% completed weight total; committee KPI/review history; Administration/Chair-only project/program evaluations; impact plans/indicators/measurements/follow-ups; analytical annual review; actionable recommendations with independently authorized task links.
+- Added acceptance test specifications EPM-001–EPM-058. These are documented scenarios, not evidence of live database execution.
+- Physical Design details still to resolve: actor FK targets, exact lifecycle labels/transitions, typed project/program parent for impact plans, typed recommendation source references, and weighted/final score precision/rounding. No values or schema were invented.
+- Documentation/tests only. No live Supabase policies, helpers, grants, schema, Auth settings, users, accounts, sessions, seed, or data were changed.
+- Next approved module: Meetings & Approvals.
