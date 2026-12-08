@@ -145,3 +145,11 @@
 - Linked project/task records keep separate record-scope checks; published plan visibility does not imply access to linked operational records.
 - Added Planning & Projects acceptance tests PP-001–PP-006.
 - Documentation only; no live RLS policies, grants, schema, or data changed.
+
+
+## Planning & Projects decision — project team member visibility approved
+- Active project team members may view the full non-sensitive project workspace: project details, linked objectives, milestones, progress updates, and deliverables subject to document confidentiality/access rules.
+- Membership alone does not grant project administration or blanket edit rights.
+- Members do not gain access to other members' assignments/private updates, sensitive evaluations, restricted documents, or unrelated committee records.
+- Access is time-bounded by membership start/end/revocation.
+- Added acceptance tests PP-007–PP-012. Documentation only; no live RLS policies, grants, schema, or data changed.
