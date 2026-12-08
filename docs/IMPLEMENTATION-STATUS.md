@@ -118,3 +118,11 @@
 - Recovery must restore access to the existing sole Super Admin identity through a separately designed, strongly verified, audited break-glass process; no replacement/elevation flow is allowed until implemented and tested.
 - Added acceptance tests IAM-104–IAM-108.
 - Documentation only: no live account, role, schema, policy, grant, or Auth configuration changed.
+
+
+## IAM decision recorded — permission assignment model for v1
+- V1 uses role-based permissions and narrowly scoped administrative delegation only.
+- Direct user-to-permission grants are not supported; `user_permissions` must not contribute to effective permissions in v1.
+- Any future direct-grant capability requires a separately approved design for expiry, scope, grantor authority, revocation, audit, conflict resolution, and tests.
+- Added acceptance tests IAM-109–IAM-113.
+- Documentation only: no live permission assignments, schema, policies, grants, or users changed.
