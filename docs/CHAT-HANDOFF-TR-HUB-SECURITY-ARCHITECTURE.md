@@ -230,3 +230,11 @@ The user approved the three-layer immutable history architecture and proceeded t
 - Trusted creation validates actor permission, committee scope, source existence, and source-specific eligible state. Source-use permission is separate from recommendation-create permission. No private member-evaluation details may leak through recommendation metadata.
 - RLS evaluates recommendation, source, and linked task independently. Archiving a source does not retarget or erase recommendation lineage.
 - Acceptance cases EPM-208–EPM-225 added. Typed source mapping blocker closed as design; exact physical cross-module target names and local tests remain before DDL. Live Supabase unchanged.
+
+
+## EPM cross-module target mapping checkpoint — 2026-12-08
+- Exact logical targets identified: `PROJECTS(id)`, `TASKS(id)`, `TRAINING_PROGRAMS(id)`, `DOCUMENTS(id)`; all UUID PKs under `trhub`.
+- EPM FK usage: Project Evaluations and Impact Plan project links -> PROJECTS; Program Evaluations and Impact Plan program links -> TRAINING_PROGRAMS; Impact Measurement evidence -> DOCUMENTS; Recommendation linked task -> TASKS.
+- FK existence is not authorization. RLS independently checks committee scope and source/document/task permission. Project team, training participation, document links, or task assignment do not confer EPM access.
+- Added acceptance cases EPM-226–EPM-236. Logical target-name gap is closed; physical parent DDL/migration order and local tests remain prerequisites.
+- Remaining EPM gates: actor FK mapping, transactional minimum-one Impact Plan link, physical parent-table verification, snapshot hash helper/redaction, current-version uniqueness, and local RLS/concurrency tests. Live Supabase remains untouched.
