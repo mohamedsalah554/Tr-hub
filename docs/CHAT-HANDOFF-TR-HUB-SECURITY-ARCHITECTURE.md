@@ -121,7 +121,7 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Acceptance test specifications EPM-001–EPM-058 are in supabase/tests/iam-authorization-acceptance-cases.md.
 - Preserve monthly mandatory Member evaluation: one per Member/period; score 1–10; only authorized Administration and Committee Chair evaluate/approve; Member cannot self-evaluate or add comments and sees own released/approved result only; reopen requires permission, reason, and prior/new versions; no hard delete.
 - Preserve historical criterion/weight snapshots and 100% completed weight total; KPI/review history; Administration/Chair-only project/program evaluations; impact plans/indicators/measurements/follow-ups; analytical annual review; recommendations with independently authorized task links.
-- Physical Design must resolve actor FK targets, status labels/transitions, typed project/program parent for impact plans, typed recommendation source references, and weighted/final score precision/rounding. Do not invent these.
+- Physical Design must resolve actor FK targets, typed project/program parent FK names, typed recommendation source references, transactional impact-plan minimum-one-link enforcement, and immutable correction/version structures. EPM status/transition vocabulary and numeric precision/rounding are approved; see the consolidated lifecycle decision.
 - Documentation/tests only; live Supabase remains untouched.
 - Next approved module: Meetings & Approvals.
 
@@ -131,7 +131,7 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Correct architecture for impact plans: project-only, program-only, or both via typed IMPACT_PLAN_PROJECT_LINKS and IMPACT_PLAN_PROGRAM_LINKS. The earlier “exactly one parent” wording in EPM RLS docs was incorrect and has been corrected.
 - EPM RLS matrix now includes both typed relationship tables; acceptance tests EPM-059–EPM-063 cover link scope, parent integrity, and non-inheritance. EPM-040 updated accordingly.
 - MEMBER_PERFORMANCE_EVALUATIONS lifecycle labels confirmed from prior approved discussion: Open, In_Progress, Closed, Reopened. Do not apply these labels to other workflows.
-- Remaining DDL gates: status labels/transitions for other workflows, KPI/review period representation, numeric precision for KPI/impact values, typed source targets for PERFORMANCE_RECOMMENDATIONS, and final owner/actor FK mapping.
+- Superseded: EPM lifecycle labels/transitions, KPI/review period FK representation, numeric precision, unit vocabulary, and owner semantics are approved. Remaining DDL gates: typed source targets for PERFORMANCE_RECOMMENDATIONS, exact cross-module FK names, transactional impact-plan minimum-one-link enforcement, immutable correction/version structures, and final actor FK mapping.
 - No migration or live schema/security change has been applied. Next: finish physical data dictionary and executable local/branch tests, then obtain explicit approval before any shared/live migration.
 
 
@@ -145,7 +145,7 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Approved KPI/impact numeric values and targets as `NUMERIC(18,6)`; preserve source precision and round only for display/reporting. Indicator unit defines interpretation.
 - Approved weighted/final member scores as `NUMERIC(5,2)`; round once at final calculation/storage boundary and preserve criterion scores plus applied-weight snapshots.
 - Updated physical-design register and RLS matrix; documentation only, no live Supabase changes.
-- Continue resolving remaining blockers: workflow status/transition vocabulary, unit vocabulary and baseline/follow-up schedule structure, typed recommendation sources, owner semantics, exact cross-module FK targets, transactional impact-plan link invariant, immutable history/correction model.
+- Superseded by approved EPM lifecycle, unit, baseline/follow-up, and owner decisions. Continue with structural blockers: typed recommendation sources, exact cross-module FK targets, transactional impact-plan link invariant, and immutable history/correction model.
 
 
 ## EPM physical-design decision — impact ownership approved (2026-12-08)
@@ -166,7 +166,7 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Approved typed baseline measurements per impact indicator using supporting table `IMPACT_BASELINE_MEASUREMENTS` (plan_id, same-plan indicator_id, baseline_value NUMERIC(18,6), measured_at, source, optional non-negative sample_size, optional evidence document). One baseline per plan/indicator; no silent overwrite.
 - Approved multiple independent `IMPACT_FOLLOW_UPS` rows as the physical representation of logical `followup_schedule`; no JSON schedule. Each occurrence is independently authorized and includes its own planned time, Member owner, findings, status, and completion time.
 - Ownership alone does not grant access. Baseline and follow-up records remain restricted under EPM RLS rules.
-- Continue with remaining blockers: non-member workflow status/transition vocabulary; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model. No live DB changes.
+- EPM lifecycle vocabulary is now closed. Remaining blockers: typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model; final actor FK mapping. No live DB changes.
 
 
 ## EPM physical-design continuation — Impact Measurement Plan lifecycle approved (2026-12-08)
@@ -191,7 +191,7 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Allowed transitions: Draft -> Submitted; Submitted -> Needs_Correction/Verified/Rejected; Needs_Correction -> Submitted; Verified -> Superseded only after its linked replacement is verified. Rejected and Superseded are terminal; a rejected attempt requires a new record.
 - Recorder/submitter cannot verify the same measurement. Only Verified measurements feed confirmed impact reporting.
 - A correction to a Verified measurement creates a new linked record; old remains current until replacement is verified, then old becomes Superseded. Retain full actor/time/reason history; no silent overwrite or hard delete.
-- Continue with the next unresolved EPM lifecycle only after confirming its own semantics. This is documentation only; live Supabase remains untouched.
+- All EPM lifecycle vocabularies have been reviewed and approved together. Continue with the remaining structural physical-design blockers; live Supabase remains untouched.
 
 
 ## EPM handoff — consolidated lifecycle review approved (2026-12-08)
