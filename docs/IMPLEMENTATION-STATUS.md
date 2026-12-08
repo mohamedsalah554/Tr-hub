@@ -63,3 +63,11 @@
 - Exclusions remain: IAM/account lifecycle, credentials, role/permission administration, session revocation, global settings, audit-log access, and data export.
 - Sensitive data remains separately restricted: private evaluation responses, survey respondent identity, restricted documents, and sensitive member fields are not automatically exposed by Deputy Admin operational authority.
 - Added acceptance tests IAM-055–IAM-061. Live role-permission seeds and RLS remain unchanged pending executable tests and secure policy implementation.
+
+
+## IAM decision recorded — Member self-service profile editing
+- Approved: each Member can view their own profile and edit their own approved contact details without access to other members' profiles.
+- Self-service editing is limited to allowlisted contact/phone fields that exist in the profile model.
+- Member ID/code, official membership reference, join date, organizational positions, membership/account status, technical roles, permissions, and other members' data remain protected.
+- Official full-name changes go through an authorized administrator, not the ordinary member self-service form.
+- Added acceptance tests IAM-062–IAM-067. Enforcement must be server-side; live RLS/grants remain unchanged.
