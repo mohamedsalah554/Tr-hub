@@ -434,3 +434,55 @@ Concurrent corrections must serialize; two replacements cannot both become curre
 ### 17.9 DDL gates and explicit non-goals
 Before writing migrations, confirm exact physical names for all 17 EPM target tables and the actor FK target; verify `user_accounts` exists with the approved key; choose the final canonical JSON serialization/hash implementation; define versionable fields and redaction schemas per record family; map current-row uniqueness rules per workflow; and test RLS on linked versions and history.
 This design does not create migrations, run SQL, alter live Supabase, or decide retention durations. It is the approved physical design for subsequent local DDL/test preparation only.
+
+
+## 18. PERFORMANCE_RECOMMENDATIONS typed source mapping — proposal pending approval
+
+**Status:** Proposed design for user decision. Not approved for DDL. The approved logical entity currently has `source_type` and `source_id`; these must not be implemented as an unconstrained polymorphic reference.
+
+### 18.1 Proposed allowed source kinds
+A recommendation is an actionable follow-through item derived from a finalized evaluation/review. The proposed closed source set is:
+
+| Logical source kind | Typed source FK column on PERFORMANCE_RECOMMENDATIONS | Source eligibility before recommendation creation |
+|---|---|---|
+| Member performance evaluation | `source_member_evaluation_id UUID NULL` -> `MEMBER_PERFORMANCE_EVALUATIONS(id)` | Source evaluation must be `Closed`; creation remains restricted to authorized recommendation creators and does not publish member evaluation details |
+| Committee performance review | `source_committee_review_id UUID NULL` -> `COMMITTEE_PERFORMANCE_REVIEWS(id)` | Source review must be `Approved` |
+| Project evaluation | `source_project_evaluation_id UUID NULL` -> `PROJECT_EVALUATIONS(id)` | Source evaluation must be `Approved` |
+| Program evaluation | `source_program_evaluation_id UUID NULL` -> `PROGRAM_EVALUATIONS(id)` | Source evaluation must be `Approved` |
+| Annual performance review | `source_annual_review_id UUID NULL` -> `ANNUAL_PERFORMANCE_REVIEWS(id)` | Source review must be `Approved` or `Published` |
+
+The source set is deliberately limited to evaluation/review records that represent a formal assessment or committee decision. Raw KPI measurements, impact measurements, and follow-up occurrences are evidence/operational records rather than finalized assessment sources; they are not direct source kinds in this proposal. They may inform an eligible evaluation/review. Adding another source kind later requires an explicit change to this allowlist, FK, RLS, and acceptance tests.
+
+### 18.2 Proposed physical shape and integrity
+Replace the logical `source_type + source_id` pair with the five typed nullable FK columns in 18.1. Do not persist a second writable `source_type`; the source kind is derived from the one populated FK for API/UI display.
+
+Constraints:
+- Exactly one of the five source FK columns must be non-NULL for every recommendation. Enforce with a CHECK expression over `IS NOT NULL` terms.
+- Each source column is a real FK with `ON DELETE RESTRICT`; never cascade-delete a source or its recommendation.
+- Add a partial index for each non-NULL source FK to support source-to-recommendations lookup.
+- Do not add UNIQUE on a source FK: one evaluation/review may legitimately produce multiple independent recommendations.
+- Once a recommendation is created, its source FK is immutable. If the wrong source was selected, cancel the incorrect recommendation with a reason and create a new one linked to the correct source; do not silently retarget its history.
+- Keep `linked_task_id` as a separate typed FK to the Planning & Projects task table. A linked task is execution work, not the recommendation's origin/source.
+
+Exact physical FK target table names and UUID key names must be confirmed against the final physical schemas of EPM before DDL. The logical target names in this proposal do not authorize guessed physical table names.
+
+### 18.3 Trusted creation and source-state validation
+Recommendation creation must go through a trusted workflow that:
+1. Authenticates the actor from trusted session context.
+2. Checks exact permission to create recommendations and committee scope.
+3. Resolves exactly one populated source FK; rejects missing/multiple sources.
+4. Verifies the referenced source exists and belongs to the same committee scope.
+5. Verifies the source kind's own eligibility state from the table in 18.1; never apply a generic shared status rule.
+6. Checks the actor's independent permission to use that source. A recommendation-create permission does not itself grant access to a restricted member evaluation or its private fields.
+7. Writes the recommendation and immutable history event in one transaction.
+
+For member evaluations, the workflow may validate the `Closed` state without copying private evaluator comments/scores into the recommendation. Safe source metadata only may be displayed. For all source kinds, source linkage never grants access to the source record, and source visibility never automatically grants permission to create/update/assign/complete the recommendation.
+
+### 18.4 RLS, lifecycle, and lineage
+- RLS independently validates recommendation committee scope, actor role/permission, source-row scope, and any linked-task scope. A task assignment or project/program membership does not grant recommendation access.
+- Reading a recommendation must not reveal a hidden source record's private contents. Return only an authorized source label/reference or a non-disclosing unavailable marker where needed.
+- The recommendation source FK is immutable. Changing the linked task does not change the source. Recommendation lifecycle remains the separately approved graph in section 16.11; linked task lifecycle remains independent.
+- Source records are retained by `ON DELETE RESTRICT`. Archiving a source does not rewrite or erase the recommendation's origin; authorization still applies to each record independently.
+
+### 18.5 Decision requested
+Approve or revise the five proposed source kinds and their eligibility states in 18.1. Until this list is approved, keep blocker #4 OPEN and do not generate DDL for recommendation source references.
