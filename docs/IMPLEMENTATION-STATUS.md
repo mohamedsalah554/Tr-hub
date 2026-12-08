@@ -5,7 +5,10 @@
 - Found that the existing exclusion constraint blocks a member from holding any two distinct positions over overlapping dates.
 - Added migration `20261208000100_tr_hub_0011_allow_multiple_distinct_positions_per_member.sql` to scope overlap prevention to the same member and same position.
 - The existing leadership-position single-holder trigger from migration 0006 remains in place.
-- Migration file is committed to GitHub but has NOT been applied to Supabase.
+- Applied to the live Supabase project as migration version `20261208070805` (`tr_hub_0011_allow_multiple_distinct_positions_per_member`).
+- Verified migration history and confirmed the new exclusion constraint is present on `trhub.member_positions`.
+- Checked existing rows before applying: no duplicate overlapping assignments for the same member and position were found.
+- Repository migration filename is aligned with the applied Supabase version.
 - Added shared contracts for organizational positions and database/application member-status mapping.
 - CI run 29 passed: unit tests, typecheck, and production build.
 
