@@ -149,8 +149,14 @@ The server and database must enforce these states on every protected request, no
 - Recovery of the sole Super Admin account must use a separately designed, documented break-glass recovery procedure with strong identity verification, dual control where feasible, complete audit evidence, and post-recovery review. The procedure must restore access to the existing Super Admin identity; it must not silently create a second standing Super Admin.
 - Until that recovery procedure is implemented and tested, no in-app Super Admin replacement or elevation flow is permitted.
 
+## Direct permission grant policy (approved for v1)
+- V1 uses role-based permissions plus narrowly scoped administrative delegation only.
+- Direct user-to-permission grants are not supported in v1. The `user_permissions` table must not be used to grant effective permissions to an account in v1; retain it only if needed for a future migration path, clearly marked inactive/deprecated, or remove it in the later approved schema cleanup.
+- A user's effective permissions are derived from their active technical roles and the explicit delegation ceiling assigned to the delegating administrator. Delegation does not allow creating or assigning Super Admin authority, bypassing role boundaries, or exceeding the delegator's own authority.
+- Any future introduction of direct grants requires a separately approved design covering expiry, scope, grantor authority, revocation, audit, conflict resolution, and tests before implementation.
+
 ## Decisions still required before implementation
-1. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
+1. Finalize the session-to-JWT binding and revocation freshness target.
 2. Confirm whether Super Admin is a single reserved account or a role that may have more than one holder under an explicit recovery procedure.
 3. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
 4. Finalize the session-to-JWT binding and revocation freshness target.
