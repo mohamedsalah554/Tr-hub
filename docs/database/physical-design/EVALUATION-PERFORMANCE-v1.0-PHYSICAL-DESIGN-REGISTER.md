@@ -553,3 +553,38 @@ The user approved PostgreSQL deferred constraint triggers as the authoritative e
 
 ### 20.3 Decision status
 Blocker #7 is CLOSED AS DESIGN. The trigger implementation, migration, security review, and local integrity/concurrency tests remain execution prerequisites.
+
+
+## 21. Actor identity FK mapping — proposal pending approval (2026-12-08)
+
+Read-only inspection of the existing `trhub` IAM schema confirms:
+- `trhub.user_accounts.id` is the technical account identity PK.
+- `trhub.user_accounts.member_id` references `trhub.members(id)`.
+- Existing IAM audit/assignment actor references (including `members.created_by/updated_by/archived_by`, `user_accounts.created_by/updated_by/archived_by`, `member_positions.assigned_by`, and `audit_log.actor_user_id`) target `trhub.user_accounts(id)`.
+- Business-member references such as `user_accounts.member_id` and `member_positions.member_id` target `trhub.members(id)`.
+
+### 21.1 Proposed EPM mapping
+
+| EPM field purpose | Proposed physical column convention | FK target |
+|---|---|---|
+| Evaluator / reviewer / preparer / approver / recorder / submitter / verifier / publisher / completer / canceller / reassignment actor | `*_by_user_id` or the already approved semantic actor column | `trhub.user_accounts(id)` |
+| Record audit actor: created / updated / archived | `created_by`, `updated_by`, `archived_by` | `trhub.user_accounts(id)` |
+| Member being evaluated | `member_id` | `trhub.members(id)` |
+| Member owner / assignee / recommendation recipient / follow-up owner | `owner_member_id`, `assigned_member_id` | `trhub.members(id)` |
+| Account's associated member, where needed | `member_id` on `user_accounts` | `trhub.members(id)` |
+
+A person performing an action is always identified by their technical account (`user_accounts.id`), even when that account belongs to a committee Member. A person who is the subject, owner, or assignee of a business record is identified by the Member record (`members.id`). Do not overload one UUID column to mean both.
+
+### 21.2 System-generated events
+For append-only EPM history, a human action must carry `actor_user_id UUID NOT NULL` -> `user_accounts(id)`. If approved workflows need autonomous system/service events, represent that explicitly with a constrained `actor_kind` (for example `User`, `System`, `Service`) and a nullable `actor_user_id`; enforce that `User` requires an account FK and `System/Service` requires a null account FK. Do not invent fake user accounts or use a polymorphic actor ID. This actor_kind extension is part of this proposal and needs approval.
+ 
+### 21.3 Referential integrity and nullability
+- All actor/account FKs use UUID -> `trhub.user_accounts(id)`; all Member subject/owner/assignee FKs use UUID -> `trhub.members(id)`.
+- Use `ON DELETE RESTRICT` for historical actor and Member references. Accounts and Members are disabled/archived, not hard-deleted.
+- Actor fields required by a workflow are NOT NULL; nullable audit actor fields are allowed only where bootstrap/system-originated writes are explicitly supported and documented. Do not make every actor column nullable by default.
+- Audit actor values and timestamps are server-derived, not client-supplied. Client payloads cannot set or rewrite actor IDs.
+- An account being linked to a Member does not make `user_accounts.id` and `members.id` interchangeable; RLS evaluates account permissions and Member record scope separately.
+- No FK from an actor column to both tables, no unconstrained `actor_type + actor_id` polymorphic pair, and no implicit fallback from account ID to member ID.
+
+### 21.4 Decision requested
+Approve this actor mapping, including the explicit `actor_kind` distinction for autonomous System/Service history events, or request a change. Until approval, blocker #9 (actor FK mapping) remains OPEN and no EPM actor DDL is authorized.
