@@ -298,3 +298,11 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - RLS independently validates source and recommendation scope; source-use permission is required in addition to recommendation-create permission. Restricted member evaluation details must never leak through recommendation metadata.
 - Added acceptance cases EPM-208 through EPM-225.
 - Blocker #4 (typed recommendation sources) is CLOSED AS DESIGN. Exact cross-module physical names and local DDL/RLS/workflow tests remain prerequisites. No live Supabase changes.
+
+
+## EPM cross-module FK target mapping — 2026-12-08
+- Mapped exact logical FK targets using the approved entity inventories and database-wide PK convention: `PROJECTS(id)`, `TASKS(id)`, `TRAINING_PROGRAMS(id)`, and `DOCUMENTS(id)`, all UUID primary keys in schema `trhub`.
+- Applied target mapping to Project Evaluations, Program Evaluations, Impact Plan project/program link tables, Impact Measurement evidence, and Recommendation linked tasks.
+- Clarified independent RLS: FK existence and project/team/training/document/task visibility never imply EPM record access.
+- Added acceptance cases EPM-226 through EPM-236.
+- This closes the logical target-name discovery gap only. Parent physical DDL/migration order, actor FK mapping, transactional minimum-one-link enforcement, and local RLS/integrity tests remain outstanding. No live Supabase changes.
