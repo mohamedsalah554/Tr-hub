@@ -362,7 +362,7 @@
 | EPM-037 | Member reads approved/published committee review | Allow published fields only |
 | EPM-038 | Preparer approves own review without separate authority | Deny |
 | EPM-039 | Hard delete committee review | Deny; archive/void with audit |
-| EPM-040 | Impact plan has both project and program parent, or neither | Reject; exactly one valid parent |
+| EPM-040 | Impact plan links to a project only, a program only, or both through typed link tables | Allow all three valid combinations; reject a plan with no project/program link |
 | EPM-041 | Member accesses impact plan not published or assigned | Deny; no scope inherited from related project/program |
 | EPM-042 | Child impact record uses unrelated/forged parent relationship | Deny; validate actual parent |
 | EPM-043 | Member fetches confidential evidence document linked to impact measurement | Deny unless Documents Management independently authorizes |
@@ -381,3 +381,9 @@
 | EPM-056 | Query joins visible recommendation/impact plan to restricted evaluations/evidence/comments | Deny restricted child/source data and side channels |
 | EPM-057 | Member hard-deletes any Evaluation & Performance record/history | Deny; archive/cancel/void/append-only correction |
 | EPM-058 | Evaluator assignment/delegation revoked while cached authorization exists | Deny next protected request under freshness contract; invalidate sooner where possible |
+
+| EPM-059 | Impact plan is linked to both a project and a program using typed junction rows | Allow both links; verify real FKs and independent parent authorization |
+| EPM-060 | Impact plan has no project or program link after transaction completion | Reject; each plan must have at least one typed parent link |
+| EPM-061 | Member guesses an IMPACT_PLAN_PROJECT_LINKS or IMPACT_PLAN_PROGRAM_LINKS row for an unpublished/unassigned plan | Deny; no link-row existence leakage |
+| EPM-062 | Deputy creates an impact-plan link without impact-plan management permission or outside committee scope | Deny |
+| EPM-063 | User follows a valid impact-plan link to read project/program internals or evaluation rows | Deny unless target module independently authorizes the requested record |
