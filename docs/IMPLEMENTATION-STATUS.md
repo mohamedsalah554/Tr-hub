@@ -431,3 +431,14 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Backup gate remains BLOCKED: the connected Supabase tools do not expose backup inventory/restore verification. No backup point or restore test was claimed. User must verify via Dashboard → Database → Backups or Management API, then test restore to an isolated project before live adoption.
 - No live DDL, grants, policies, functions, triggers, Auth changes, data changes, or migration-ledger edits were made.
 - Current status: **LIVE INVENTORY MATCHES BASELINE COUNTS; EXACT FINGERPRINT AND RECOVERY PROOF PENDING; PRODUCTION ADOPTION NOT READY**.
+
+
+## Existing-project continuation decision — 2026-12-08
+- User chose to continue using the existing Supabase project rdukbgwaxfrjqnhvnhvi; no new project or development branch will be created.
+- User explicitly stated that loss of the existing project data would not prevent rebuilding if needed. Backup verification is therefore no longer an administrative blocker for continuing the work. This does not justify avoidable destructive operations; implementation remains forward-only/additive where possible.
+- Full disposable Supabase local-stack workflow #48062855220 (https://github.com/mohamedsalah554/Tr-hub/actions/runs/48062855220) completed successfully. Baseline application, catalog/security assertions, adoption preflight, drift rejection, behavior tests, and stack shutdown all passed.
+- Executed the read-only adoption preflight against the existing live project; result: ADOPTION_PREFLIGHT_PASS.
+- Rechecked the live migration ledger: versions 0002–0011 remain present. No historical ledger rows were fabricated or changed.
+- These checks made no live schema, policy, grant, Auth, or data changes.
+- Continue implementation on the existing project. Do not replay the baseline against existing IAM objects. Preserve IAM seed data and fail-closed RLS. Operational-module migrations remain gated by complete approved physical dictionaries, cross-module dependencies, trusted workflows, RLS/projections, migration provenance handling, and executable tests.
+- Current status: **EXISTING PROJECT RETAINED; LIVE BASELINE PREFLIGHT PASSED; FULL LOCAL SUPABASE BASELINE TEST PASSED; OPERATIONAL DDL NOT YET READY**.
