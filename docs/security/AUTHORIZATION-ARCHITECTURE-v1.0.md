@@ -187,3 +187,11 @@ The server and database must enforce these states on every protected request, no
 - Project team membership is time-bounded. Access is denied before the membership start and after its end/revocation, except for any separately approved historical/self records.
 - A published plan's visibility and project membership are independent grants: reading a published plan does not grant project access; project membership grants the project workspace visibility described above, not unrestricted access to the linked plan's drafts or internal KPI measurements.
 - Enforce membership status and dates server-side on each request; document confidentiality remains an independent gate.
+
+## Planning & Projects — task assignee permissions (approved)
+- A Member assigned to a task may read the task details and its linked project context, subject to the project's own access rules.
+- The assignee may update only their own task-assignment status, add execution updates/progress, submit task deliverables, and record a delay reason or extension request.
+- The assignee cannot reassign the task, edit another member's assignment, change the authoritative due date, delete the task, or finally close/approve the task unless a separate explicit permission/workflow grants that action.
+- Assignment-level updates and status history must be attributed to the authenticated actor and retained as audit/history records; no client-supplied actor identity is trusted.
+- Project team membership alone does not expose other members' assignments or private updates. Task assignment grants only the assignee's own assignment scope plus permitted task/project context.
+- Enforce task state transitions and assignment ownership server-side; frontend controls are not authorization boundaries.
