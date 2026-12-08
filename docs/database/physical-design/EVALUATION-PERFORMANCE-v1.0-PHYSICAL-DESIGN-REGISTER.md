@@ -132,3 +132,11 @@ The connected project is PostgreSQL 17.12. Current Supabase changelog notes that
 - Preserve the approved logical field name `owner`; map it physically to `owner_member_id UUID NOT NULL` referencing `trhub.members(id)` with `ON DELETE RESTRICT` in both `IMPACT_MEASUREMENT_PLANS` and `IMPACT_FOLLOW_UPS`. Document this logical-to-physical naming map in the final data dictionary.
 - The owning Member relationship identifies operational responsibility only; it grants no additional read/write permissions by itself. RLS must independently enforce role, committee scope, record scope, workflow, and any delegated permission.
 - This is a documentation/physical-design decision only. No migration or live Supabase change was made.
+
+
+## 11. Approved measurement-unit catalog decision — 2026-12-08
+- User approved the initial unit vocabulary for KPI and impact indicators: `COUNT` (عدد), `PERCENTAGE` (نسبة مئوية), `HOURS` (ساعات), `DAYS` (أيام), `EGP` (جنيه مصري), `SCORE` (درجة), and `OTHER` (أخرى, with a required custom unit label).
+- Future units may be added through system settings. Physical design: create a supporting lookup/catalog table `MEASUREMENT_UNITS` (not an additional core EPM entity) with stable unique code, Arabic/English display names, optional symbol, active state, and standard audit fields. Seed the approved initial vocabulary. Indicator rows reference the catalog by FK; for `OTHER`, require a non-empty custom unit label. New catalog entries are added rather than altering the meaning of existing codes.
+- Only Super Admin may create, edit, activate, or deactivate measurement units through system settings. System Admin and Deputy Admin may read the catalog for operational use but cannot change global settings. Do not hard-delete a unit referenced by an indicator or historical measurement; deactivation preserves history.
+- Keep numeric storage at the already approved `NUMERIC(18,6)`; a unit defines interpretation, not a conversion or rounding rule. Do not silently convert values when a unit is changed. Unit changes on an existing indicator must be blocked after measurements exist, or handled through an explicit audited version/change workflow.
+- This is a physical-design/documentation decision only. No migration or live Supabase change was made.
