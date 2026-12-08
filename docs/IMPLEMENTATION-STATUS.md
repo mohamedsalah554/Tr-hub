@@ -193,3 +193,13 @@
 - Physical Design details still to resolve: actor FK targets, exact lifecycle labels/transitions, typed project/program parent for impact plans, typed recommendation source references, and weighted/final score precision/rounding. No values or schema were invented.
 - Documentation/tests only. No live Supabase policies, helpers, grants, schema, Auth settings, users, accounts, sessions, seed, or data were changed.
 - Next approved module: Meetings & Approvals.
+
+
+## Physical database design checkpoint — Evaluation & Performance Management
+- Inspected the connected Supabase project read-only: the existing `trhub` schema currently has 13 IAM tables; the 16 EPM core tables are not present. No database objects or data were changed.
+- The approved Master Database Design v1.0 specifies that an impact plan may cover a project, a program, or both, using typed `IMPACT_PLAN_PROJECT_LINKS` and `IMPACT_PLAN_PROGRAM_LINKS` relationship tables. Corrected the earlier EPM RLS matrix wording that incorrectly required exactly one parent.
+- Added RLS scope for both typed relationship tables and acceptance tests EPM-059–EPM-063. EPM-040 now accepts project-only, program-only, and both; a plan with no linked target is rejected.
+- Physical DDL is not yet ready to execute. Remaining items: lifecycle labels/transitions for non-member-evaluation workflows; exact period representation for KPI measurements/reviews; numeric precision for KPI/impact values; approved typed source targets for PERFORMANCE_RECOMMENDATIONS; and final confirmation of owner semantics and actor FK mappings.
+- Confirmed member evaluation lifecycle labels available in prior approved discussion: Open, In_Progress, Closed, Reopened. Keep this exact vocabulary for MEMBER_PERFORMANCE_EVALUATIONS; do not extrapolate it to other tables.
+- The live project runs PostgreSQL 17.12 and uses the `trhub` schema. New EPM tables must enable RLS and must not receive Data API grants until the reviewed policies and safe projections are ready.
+- No migration was applied. No live RLS policies, grants, helper functions, users, Auth settings, or seed records were changed.
