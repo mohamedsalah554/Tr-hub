@@ -223,3 +223,14 @@
 | PP-010 | A project team Member attempts to read another member's task assignment or private task updates | Deny unless separately assigned and explicitly authorized |
 | PP-011 | A project team Member attempts to read a restricted document or sensitive evaluation | Deny unless a separate approved sensitive-access rule permits it |
 | PP-012 | A Member attempts project access before membership start or after membership end/revocation | Deny |
+
+
+## Planning & Projects — task assignee permissions
+| ID | Scenario | Expected |
+|---|---|---|
+| PP-013 | A Member assigned to a task reads task details and permitted linked project context | Allow within task/project scope |
+| PP-014 | An assignee updates their own assignment status through an allowed workflow transition | Allow; record actor and status history |
+| PP-015 | An assignee adds an execution update/progress note to their own assignment | Allow; attribute to authenticated actor |
+| PP-016 | An assignee submits a deliverable or records a delay reason/extension request | Allow; preserve submission/request history |
+| PP-017 | An assignee attempts to reassign the task, edit another member's assignment, change the authoritative due date, delete the task, or finally close/approve it without explicit authority | Deny |
+| PP-018 | A project team member who is not the assignee attempts to read the assignee's private assignment updates | Deny unless separately authorized |
