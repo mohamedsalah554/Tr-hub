@@ -10,8 +10,8 @@ This plan authorizes documentation and local/disposable-environment preparation 
 
 ## 2. Current verified baseline
 - Live migration history: versions 20261207175721 (0002) through 20261208070805 (0011), ten applied versions.
-- Repository currently contains only the SQL source for 0011: `20261208070805_tr_hub_0011_allow_multiple_distinct_positions_per_member.sql`.
-- Source files for applied migrations 0002–0010 are absent from the current repository tree.
+- Original SQL statements for 0002–0010 have now been recovered read-only from `supabase_migrations.schema_migrations.statements` and restored under `supabase/migrations/`; 0011 was already present.
+- All ten files 0002–0011 were fetched back from GitHub and verified present. Clean bootstrap/replay and local-vs-remote CLI comparison remain to be run.
 - Current `trhub` schema contains 13 IAM tables, all with RLS enabled; no EPM or operational parent-module tables are present.
 - Current live schema has 30 FKs, 86 CHECK constraints, 58 indexes, 8 triggers, 3 routines; FK leading-index audit found no missing coverage.
 - Current RLS policy count is zero and anon/authenticated direct table grants are zero. Preserve this deny-by-default posture.
@@ -19,9 +19,7 @@ This plan authorizes documentation and local/disposable-environment preparation 
 
 ## 3. Non-negotiable gates
 ### Gate G0 — Migration provenance
-**BLOCKED.** Recover exact source SQL for versions 0002–0010 from an authoritative deployment artifact, trusted backup, or verified source-control history. Compare definitions and checksums against the deployed schema where possible. Do not reconstruct from migration names or current catalog state. Do not add migration 0012 until the source chain is complete and verified.
-
-Deliverables: ten ordered migration files 0002–0011, provenance notes, checksum/integrity report, clean replay proof in a disposable database.
+**SOURCE RECOVERY CLOSED; REPLAY VERIFICATION IN PROGRESS.** Exact SQL statements for versions 0002–0010 were recovered from the live migration ledger's `statements` arrays without modifying the database, then restored with their original timestamps/names. All ten files 0002–0011 were fetched back from GitHub and verified present. See `docs/database/MIGRATION-PROVENANCE-AND-BASELINE-ADOPTION-PLAN-v1.0.md` for evidence. Remaining G0 work: compare CLI local/remote history, validate the 0001/bootstrap prerequisite, and prove clean ordered replay on disposable Supabase. Do not add migration 0012 until these checks pass.
 
 ### Gate G1 — Logical specification source of truth
 **CLOSED FOR ENTITY INVENTORY / OPEN FOR FIELD-LEVEL RECONCILIATION.** The original Library source artifacts have been recovered. The approved nine-module entity inventories are now traceable:
@@ -132,7 +130,7 @@ Shared IAM and authorization primitives may be designed in parallel, but no new 
 ## 6. Work tracking
 | Gate | Status | Exit evidence |
 |---|---|---|
-| G0 Migration provenance | BLOCKED | Verified source for 0002–0011 and clean replay |
+| G0 Migration provenance | SOURCE RECOVERED / REPLAY PENDING | Exact 0002–0010 SQL restored; verify CLI history alignment and clean bootstrap replay |
 | G1 Logical source catalog | CLOSED (entity inventories) | Nine approved inventories reconciled; field-level work continues in G2 |
 | G2 Physical dictionaries | IN PROGRESS | Complete per-table dictionaries with unresolved decisions closed |
 | G3 Dependency graph | NOT STARTED | Verified FK graph and migration order |
@@ -143,4 +141,4 @@ Shared IAM and authorization primitives may be designed in parallel, but no new 
 | G8 Deployment approval | NOT AUTHORIZED | Separate explicit approval |
 
 ## 7. Immediate next action
-Resolve G0 first. The ten migration versions are present in the live migration ledger, but only the 0011 source file is in the repository. Search the original development machine, Supabase CLI working directory, deployment artifact storage, or trusted backup for the exact files 0002–0010. Once recovered, verify the files against the live schema and restore them to `supabase/migrations/` in version order. Until then, do not create migration 0012 or modify the live schema.
+Complete G0 by running `supabase migration list --remote=rdukbgwaxfrjqnhvnhvi` from a linked checkout, then prove clean bootstrap + 0002–0011 replay on a disposable Supabase stack. The 0002–0010 SQL source has already been restored from the ledger. Do not run `migration repair` or production `db push` merely to silence a mismatch.
