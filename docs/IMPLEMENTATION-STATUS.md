@@ -403,3 +403,12 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Passed checks: baseline application; 13 tables; 69 constraints; 35 non-constraint indexes; 3 functions; 6 triggers; RLS on 13/13; zero policies; API-role schema/table access denied; single-holder trigger; date exclusion; updated_at trigger; audit UPDATE/DELETE rejection.
 - This is a PostgreSQL clean-room test with Supabase API role names and required extensions, not a full Supabase local stack. Auth/platform behavior and migration-ledger reconciliation remain untested.
 - The live Supabase project remained untouched.
+
+
+
+## Full Supabase local-stack baseline verification — 2026-12-08
+- Added `.github/workflows/supabase-local-baseline.yml` to test the catalog-derived IAM baseline inside a disposable full Supabase local stack.
+- GitHub Actions run [#48060692030](https://github.com/mohamedsalah554/Tr-hub/actions/runs/48060692030) completed with conclusion **success**. All steps passed, including Supabase CLI installation, isolated workspace creation, full stack startup, service/schema/role availability checks, baseline application, catalog/fail-closed security assertions, behavioral constraint/trigger tests, and stack shutdown.
+- This confirms the baseline can be applied and its assertions pass with the local Supabase platform services, managed schemas, and standard API roles present.
+- It does not execute or reconcile historical migrations 0002–0010, verify the migration ledger, test Auth sign-in/session flows or Edge Functions, or establish production deployment readiness.
+- No live Supabase schema, policies, grants, helpers, Auth settings, users, sessions, production data, or migration ledger were changed.
