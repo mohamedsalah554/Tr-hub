@@ -155,8 +155,17 @@ The server and database must enforce these states on every protected request, no
 - A user's effective permissions are derived from their active technical roles and the explicit delegation ceiling assigned to the delegating administrator. Delegation does not allow creating or assigning Super Admin authority, bypassing role boundaries, or exceeding the delegator's own authority.
 - Any future introduction of direct grants requires a separately approved design covering expiry, scope, grantor authority, revocation, audit, conflict resolution, and tests before implementation.
 
+## Session revocation freshness policy (approved)
+- A session/account/permission revocation must take effect for protected operations within 60 seconds at the latest.
+- Every protected request must validate the authenticated identity, current account lifecycle state, and effective authorization against server-side authoritative state. Do not rely solely on JWT role/permission claims or client-side state.
+- The application must use a trusted server-side request gateway (for example, Edge Functions) for protected operations. Direct client access to protected tables through the Supabase Data API remains disabled unless an independently verified design can enforce the same freshness guarantee.
+- If authorization/session validation is cached, the maximum cache lifetime is 60 seconds; revocation events should invalidate caches sooner. Sensitive operations must use a fresh server-side check and must not rely on a stale authorization cache.
+- The JWT-to-session binding must be verified using the provider-issued session identifier (not user metadata) and mapped to the active `trhub.user_sessions` record. The exact claim and provider mapping must be confirmed against current Supabase Auth behavior before implementation; do not assume `provider_session_ref` is already correctly populated.
+- Revocation must update the server-side session state and be checked on every protected request. Token expiry or client sign-out alone is not sufficient evidence of immediate revocation.
+- Acceptance criterion: after revocation, no protected request may succeed later than 60 seconds after the authoritative revocation timestamp. If a request is in flight at the revocation instant, it must not begin a new protected operation after its authorization check expires.
+
 ## Decisions still required before implementation
-1. Finalize the session-to-JWT binding and revocation freshness target.
+1. Map the future module tables and relationship keys from the approved detailed database design before writing record-scope helpers and RLS policies.
 2. Confirm whether Super Admin is a single reserved account or a role that may have more than one holder under an explicit recovery procedure.
 3. Confirm whether direct user grants are needed in v1 or whether all permissions should be role-based plus narrowly delegated admin operations.
 4. Finalize the session-to-JWT binding and revocation freshness target.
