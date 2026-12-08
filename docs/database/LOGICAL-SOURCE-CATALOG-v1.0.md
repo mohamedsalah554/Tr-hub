@@ -64,6 +64,9 @@ All 13 currently have RLS enabled. The live audit found zero RLS policies and ze
 
 ## 4. Module 2 — Planning & Projects
 
+### 4.0 Source recovery checkpoint — 2026-12-08
+The original Library files `TR_Hub_Unified_ERD_Data_Dictionary_v0.9.docx` and `TR_Hub_Master_Database_Design_v1.0_Review_Draft.docx` were recovered. The v0.9 source provides core field summaries for the 16 logical entities; the v1.0 conflict-resolution decisions specify typed task-context links and distinct task/assignment status histories. The reconciled physical mapping is 19 tables while the approved logical inventory remains 16. Full reconciliation and gaps are recorded in `docs/database/physical-design/PLANNING-PROJECTS-SOURCE-RECONCILIATION-v1.0.md`.
+
 ### 4.1 Approved entity inventory (16)
 The latest corrected approved inventory is:
 1. `PLANS`
