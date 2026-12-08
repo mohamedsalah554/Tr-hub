@@ -669,14 +669,14 @@ Committee KPI definitions: indicator_name, definition, unit, source, calculation
 - DELETE denied; deactivate/version. Definition changes never reinterpret prior measurements.
 
 ### 12.7 COMMITTEE_KPI_MEASUREMENTS
-Historical measurements: indicator_id, period, actual_value, target_snapshot, source_ref, recorded_by, measured_at.
+Historical measurements: indicator_id, period_id (UUID FK to MEMBER_EVALUATION_PERIODS), actual_value, target_snapshot, source_ref, recorded_by, measured_at. Each KPI measurement uses the canonical monthly committee period.
 - SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational measurement scope; Member published/approved aggregate projection only.
 - INSERT: authorized Super Admin/System Admin delegation/Deputy KPI-entry permission.
 - UPDATE: audited correction workflow only; DELETE denied.
 - Actor/time server-derived; preserve source and target snapshots; corrections append history, not overwrite. No raw restricted evidence for Members.
 
 ### 12.8 COMMITTEE_PERFORMANCE_REVIEWS
-Monthly committee review: period, summary, challenges, recommendations, prepared_by, status, approved_by.
+Monthly committee review: period_id (UUID FK to MEMBER_EVALUATION_PERIODS), summary, challenges, recommendations, prepared_by, status, approved_by. Each review uses the same canonical monthly period record.
 - SELECT: Super Admin all; System Admin exact delegation; Deputy Admin operational review scope; Member approved/published review only.
 - INSERT/prepare: Super Admin, delegated System Admin, or explicitly permitted Deputy Admin.
 - UPDATE/submit/approve: exact workflow authority; preparer and approver separately attributed; no self-approval without separate approval authority.
@@ -787,6 +787,7 @@ Use exact keys already present in the permission catalog. The following are acti
 - IMPACT_MEASUREMENT_PLANS may cover a project, a program, or both. Implement the approved typed junction tables IMPACT_PLAN_PROJECT_LINKS and IMPACT_PLAN_PROGRAM_LINKS with real FKs and unique pairs. Enforce at least one link per plan transactionally; never use an unconstrained polymorphic FK.
 - PERFORMANCE_RECOMMENDATIONS.source_type/source_id is a logical polymorphic reference. Resolve to typed FK links or explicit constrained nullable FKs before SQL.
 - Define exact lifecycle labels/transitions for periods, evaluations, KPI measurements/reviews, project/program evaluations, impact plans/follow-ups, annual reviews, and recommendations from approved workflow records. Do not invent status values here.
+- COMMITTEE_KPI_MEASUREMENTS and COMMITTEE_PERFORMANCE_REVIEWS both reference MEMBER_EVALUATION_PERIODS through period_id; this is the approved canonical monthly-period relationship.
 - Preserve score range 1–10 and completed weight total 100%; define weighted/final score precision and rounding without changing logical scoring.
 - Snapshot historical criteria, weights, KPI targets/definitions, and source context so later edits cannot rewrite prior results.
 - RLS is not column-level security. Member-safe results and published aggregates require safe views/RPCs/trusted projections excluding comments, drafts, private notes, raw evidence, and audit metadata.
