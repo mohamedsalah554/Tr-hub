@@ -132,3 +132,24 @@ This standing instruction does not waive the stop conditions above. In particula
 **Status: BASELINE VERIFIED LOCALLY; PRODUCTION ADOPTION NOT READY.**
 
 The safest path is not to reconstruct old migration files. It is to preserve the live schema, establish a deterministic bootstrap for new environments, and add a tested validate-only forward migration for already-provisioned environments. The two paths must converge on the same catalog fingerprint while keeping the production ledger and data intact.
+
+
+## Live catalog fingerprint checkpoint — 2026-12-08
+A fresh read-only catalog inventory of the live `trhub` schema was compared against the catalog-derived baseline inventory. The following object counts match:
+- 13 tables and 122 columns;
+- 69 constraints;
+- 35 non-constraint indexes;
+- 3 project-owned functions;
+- 6 user-defined triggers;
+- RLS enabled on all 13 tables;
+- zero policies and zero table grants to `anon`, `authenticated`, or `service_role`;
+- required extensions `pgcrypto`, `citext`, and `btree_gist` are installed in `extensions`.
+
+The exact 13-table name inventory, constraint/index totals, routine names, and trigger names were checked. This is an object-inventory/count fingerprint, not a byte-for-byte comparison of every expression, function body, ACL, or column default. A read-only SQL preflight was added at `supabase/tests/baseline/adoption_preflight.sql`; it validates expected object counts/names and fail-closed API access without changing the database. CI also adds a disposable drift probe to ensure an unexpected extra table is rejected.
+
+The current role/permission seed contains 4 system roles, 6 permission rows, and 12 role-permission rows. `members`, `user_accounts`, and `user_roles` currently have zero rows. These are observed counts, not a declaration that the entire database or platform is empty.
+
+## Backup verification status
+The available Supabase integration exposes project, schema, migration, SQL, issue, and branch operations, but does not expose a backup-list/backup-restore verification action. Therefore no provider-managed backup timestamp, retention window, or restore point has been independently verified in this workflow. Supabase's current backup guidance says daily backups are automatic for Pro/Team/Enterprise projects and directs users to Dashboard → Database → Backups; Free projects should maintain external exports. See [Supabase Database Backups](https://supabase.com/docs/guides/platform/backups).
+
+**Production adoption remains blocked** until an actual recovery point is verified through the Supabase Dashboard/Management API and a full exact catalog-definition comparison plus restore test is completed. No live database write or migration-ledger edit was performed.
