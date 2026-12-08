@@ -221,3 +221,12 @@ The user approved the three-layer immutable history architecture and proceeded t
 - RLS for history/version/link/detail follows exact source record scope; lineage never grants access.
 - Acceptance cases EPM-173–EPM-207 added.
 - Continue DDL preparation only after exact physical table mapping, actor FK, snapshot canonicalization/hash prerequisite, redaction schemas, current-version uniqueness, and local RLS/concurrency test design. Live Supabase remains untouched.
+
+
+## EPM handoff — PERFORMANCE_RECOMMENDATIONS typed sources approved (2026-12-08)
+- Approved five typed sources and eligibility: member evaluation Closed; committee review Approved; project evaluation Approved; program evaluation Approved; annual review Approved or Published.
+- Use five nullable typed FK columns and an exactly-one-source CHECK. Do not implement logical source_type/source_id as an unconstrained polymorphic FK.
+- Source FKs use ON DELETE RESTRICT; source link is immutable; multiple recommendations may share one source; linked_task_id remains independent.
+- Trusted creation validates actor permission, committee scope, source existence, and source-specific eligible state. Source-use permission is separate from recommendation-create permission. No private member-evaluation details may leak through recommendation metadata.
+- RLS evaluates recommendation, source, and linked task independently. Archiving a source does not retarget or erase recommendation lineage.
+- Acceptance cases EPM-208–EPM-225 added. Typed source mapping blocker closed as design; exact physical cross-module target names and local tests remain before DDL. Live Supabase unchanged.
