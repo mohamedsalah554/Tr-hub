@@ -185,24 +185,27 @@ The independently approved lifecycle definitions for all EPM entities, including
 `docs/database/physical-design/EVALUATION-PERFORMANCE-v1.0-PHYSICAL-DESIGN-REGISTER.md`
 The lifecycle decisions are approved; executable DDL and tests remain pending.
 
-## 7. Modules 5–9 — inventory recovery register
+## 7. Modules 5–9 — recovered approved inventories
 
-The following groups are approved, but their exact entity inventories are not present in the current repository tree or in the recoverable project handoff detail. Keep their approved scope intact and recover their original logical source documents before generating physical dictionaries:
+The user's subsequent project approval confirms groups 5–9 as approved. The recovered `TR_Hub_Master_Database_Design_v1.0_Review_Draft.docx` supplies detailed field/type proposals, while later approval history supplies the approval status. The complete source reconciliation, including unresolved physical decisions and dependencies, is recorded in `docs/database/physical-design/MODULES-5-9-SOURCE-RECONCILIATION-v1.0.md`.
 
-### 7.1 Meetings & Approvals
-Expected domain includes meeting records, agenda/minutes, attendance/decisions, approval routing, and linked tasks/documents as covered by the original approved design. This is a domain summary only, not an approved table list.
+### 7.1 Meetings & Approvals — 9 entities
+`MEETINGS`, `MEETING_PARTICIPANTS`, `MEETING_AGENDAS`, `MEETING_MINUTES`, `MEETING_DECISIONS`, `APPROVAL_POLICIES`, `APPROVAL_REQUESTS`, `APPROVAL_STEPS`, `APPROVAL_DECISIONS`.
 
-### 7.2 Documents Management
-Expected domain includes managed documents, metadata, access/sensitivity, versions, and linkage to operational records. Exact approved entity names and retention/version fields must come from the source design.
+### 7.2 Documents Management — 8 entities
+`DOCUMENT_CATEGORIES`, `DOCUMENTS`, `DOCUMENT_VERSIONS`, `DOCUMENT_LINKS`, `DOCUMENT_ACCESS_RULES`, `DOCUMENT_TAGS`, `DOCUMENT_TAG_LINKS`, `DOCUMENT_ACCESS_LOG`.
 
-### 7.3 Communication & Notifications
-Expected domain includes internal communications and notification delivery/preferences/status. Exact channels, event mapping, delivery attempts, and entity names must come from the source design.
+### 7.3 Communication & Notifications — 9 new entities
+`ANNOUNCEMENTS`, `ANNOUNCEMENT_TARGETS`, `COMMUNICATION_CHANNELS`, `CHANNEL_MEMBERS`, `MESSAGES`, `MESSAGE_ATTACHMENTS`, `MESSAGE_READ_STATUS`, `NOTIFICATION_PREFERENCES`, `NOTIFICATION_DELIVERY_LOG`. The existing IAM `NOTIFICATIONS` table remains the only canonical notification record and is not duplicated.
 
-### 7.4 Surveys Management
-Public access is limited to published public surveys and safe public fields. Respondent identity and private responses remain separately protected. Exact survey entities, question/answer structures, anonymous/identified modes, and response lifecycle must come from the approved source design.
+### 7.4 Surveys Management — 11 entities
+`SURVEYS`, `SURVEY_SECTIONS`, `SURVEY_QUESTIONS`, `SURVEY_QUESTION_OPTIONS`, `SURVEY_DISTRIBUTIONS`, `SURVEY_RECIPIENTS`, `SURVEY_RESPONSES`, `SURVEY_ANSWERS`, `SURVEY_ANSWER_OPTIONS`, `SURVEY_INVITATION_TOKENS`, `SURVEY_RESPONSE_LOG`.
 
-### 7.5 Reports & Analytics
-Reports and dashboards consume only approved safe projections and authorized aggregates. Exact report definitions, snapshot/caching structures, and export controls must come from the approved source design. Export remains Super Admin only unless a later approved Change Request says otherwise.
+### 7.5 Reports & Analytics — 7 entities
+`REPORT_DEFINITIONS`, `REPORT_FILTERS`, `REPORT_SCHEDULES`, `REPORT_EXPORT_LOG`, `DASHBOARD_DEFINITIONS`, `DASHBOARD_WIDGETS`, `DASHBOARD_USER_PREFERENCES`.
+
+### 7.6 Approval and implementation status
+These are approved logical inventories. The recovered v1.0 artifact provides core field/type proposals, not a complete per-column physical approval. Exact nullability/defaults, actor/audit coverage, lifecycle edges, RLS and tests remain in the physical-design reconciliation. The explicit open decisions and safety rules are not silently treated as resolved. No module 5–9 DDL is authorized by this catalog.
 
 ## 8. Cross-module relationship contracts already approved
 - EPM project references -> `trhub.projects(id)`.
