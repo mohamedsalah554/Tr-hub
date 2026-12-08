@@ -160,3 +160,10 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Future units may be added via system settings in a supporting `MEASUREMENT_UNITS` catalog. Super Admin alone manages entries; System Admin and Deputy Admin can read. Referenced units are deactivated rather than deleted.
 - KPI/impact indicator units reference the catalog. Never silently convert or reinterpret existing measurements when a unit changes; use an audited change/version workflow or block the change after measurements exist. Numeric storage remains NUMERIC(18,6).
 - Updated physical-design register, RLS matrix, implementation status, and handoff. Documentation only; no live database changes.
+
+
+## EPM baseline and follow-up decision — 2026-12-08
+- Approved typed baseline measurements per impact indicator using supporting table `IMPACT_BASELINE_MEASUREMENTS` (plan_id, same-plan indicator_id, baseline_value NUMERIC(18,6), measured_at, source, optional non-negative sample_size, optional evidence document). One baseline per plan/indicator; no silent overwrite.
+- Approved multiple independent `IMPACT_FOLLOW_UPS` rows as the physical representation of logical `followup_schedule`; no JSON schedule. Each occurrence is independently authorized and includes its own planned time, Member owner, findings, status, and completion time.
+- Ownership alone does not grant access. Baseline and follow-up records remain restricted under EPM RLS rules.
+- Continue with remaining blockers: non-member workflow status/transition vocabulary; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model. No live DB changes.
