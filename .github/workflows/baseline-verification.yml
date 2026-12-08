@@ -1,6 +1,12 @@
 name: TR Hub baseline clean-room verification
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/baselines/**"
+      - "supabase/tests/baseline/**"
+      - ".github/workflows/baseline-verification.yml"
   pull_request:
     paths:
       - "supabase/baselines/**"
