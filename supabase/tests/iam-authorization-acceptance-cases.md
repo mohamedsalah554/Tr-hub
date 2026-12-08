@@ -399,3 +399,25 @@
 | EPM-067 | Member attempts to read an impact baseline row without an explicitly approved safe projection/permission | Deny; no baseline/evidence leakage |
 | EPM-068 | Create multiple follow-up occurrences for one impact plan | Allow as independent IMPACT_FOLLOW_UPS rows; no JSON schedule storage or one-row-per-plan restriction |
 | EPM-069 | A Member is named as follow-up owner but lacks the required EPM permission/record scope | Deny; owner designation alone grants no access |
+
+
+### EPM — Impact Measurement Plan lifecycle acceptance cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-070 | Create an impact plan directly in any state other than Draft through an untrusted client write | Reject; initial state is server-controlled |
+| EPM-071 | Submit a Draft impact plan for review | Allow only with exact plan-submit permission and valid committee scope; append actor/time history |
+| EPM-072 | Transition Under_Review back to Draft without a return reason | Reject |
+| EPM-073 | Approve an Under_Review plan without exact approval authority | Deny |
+| EPM-074 | Attempt a transition not in the approved transition graph | Reject |
+| EPM-075 | Move an Active plan to On_Hold without a reason | Reject |
+| EPM-076 | Resume an On_Hold plan to Active with required authority | Allow; append actor/time history |
+| EPM-077 | Cancel an Approved, Active, or On_Hold plan without a reason | Reject |
+| EPM-078 | Complete an Active plan with required authority and valid completion checks | Allow; preserve related history |
+| EPM-079 | Directly reopen a Completed or Cancelled plan | Reject; only transition to Archived is permitted |
+| EPM-080 | Archive a Completed or Cancelled plan | Allow only with archive authority; preserve all related rows/history |
+| EPM-081 | Member or named plan owner attempts to change plan status based only on ownership | Deny; ownership alone grants no access |
+| EPM-082 | System Admin attempts a plan lifecycle action without exact active Super Admin delegation | Deny |
+| EPM-083 | Client attempts to forge status actor, timestamp, or status-history rows | Reject/overwrite from trusted server; history is append-only |
+| EPM-084 | User attempts hard DELETE of a plan or its lifecycle history | Deny; archival only |
+| EPM-085 | Query infers an unpublished plan through status history, baseline, follow-up, or typed project/program link rows | Deny restricted child/link/history data and side-channel leakage |
