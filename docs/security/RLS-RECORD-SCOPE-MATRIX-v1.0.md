@@ -846,3 +846,28 @@ All transitions execute through trusted server workflow validation, append statu
 - Unverified corrections use an authorized workflow with retained history and reason. Correcting a Verified value requires a new linked measurement record. The old Verified record remains current until the replacement is Verified; only then may the old record become Superseded. No silent overwrite.
 - Rejection requires a reason; Needs_Correction requires reviewer instructions/reason; supersession must reference its verified replacement. No hard DELETE. Measurement/evidence access requires independent indicator, plan, committee, record, and document scope checks; a linked indicator or document alone does not grant access.
 - Super Admin or Deputy Admin with exact EPM measurement review permission may review within committee scope; System Admin requires exact active Super Admin delegation. Recorders may submit within their explicitly authorized scope but cannot verify their own submission. Members have no general access merely because they are the measurement subject or indicator owner.
+
+
+## 18. Consolidated remaining EPM lifecycle authorization matrix — approved 2026-12-08
+The following workflow definitions are table-specific. All status writes, actors, timestamps, and history are trusted-server controlled; client-supplied state/actor/time is never authorization evidence.
+
+| Workflow | Persisted lifecycle / derived state | Critical authorization and history rules |
+|---|---|---|
+| MEMBER_EVALUATION_PERIODS | Scheduled, Open, Closed, Cancelled, Archived | Super Admin; exact System Admin delegation; Deputy explicit period permission. Members read safe dates/status only. No reopen; late corrections use evaluation reopen workflow. |
+| MEMBER_PERFORMANCE_EVALUATIONS | Existing labels Open, In_Progress, Closed, Reopened | Sensitive Administration/Chair workflow; Deputy no default access. Reopen only with dedicated permission, reason, and immutable versions. Member sees own approved/released safe projection only. |
+| MEMBER_EVALUATION_CRITERIA | Existing is_active boolean; no status column | Catalog activation/deactivation restricted; edits prospective; preserve criterion snapshots. |
+| MEMBER_EVALUATION_SCORES / WEIGHTS | Inherit parent evaluation workflow; no independent status | Trusted workflow only; closed snapshots immutable; completed weights total 100%. |
+| COMMITTEE_PERFORMANCE_INDICATORS | Draft, Active, Inactive, Archived | Super Admin; exact delegated System Admin; Deputy explicit KPI-management permission. Members see approved/published definitions only. Version changes; preserve history. |
+| COMMITTEE_KPI_MEASUREMENTS | Draft, Submitted, Needs_Correction, Verified, Rejected, Superseded | Recorder cannot verify own measurement; only Verified counts in confirmed reporting; corrections create linked replacement; preserve target snapshot/source. |
+| COMMITTEE_PERFORMANCE_REVIEWS | Draft, Submitted, Needs_Correction, Approved, Rejected, Archived | Preparer/approver separately attributed; self-approval denied by default; only Approved may be published through separate permission. |
+| PROJECT_EVALUATIONS | Draft, Submitted, Needs_Correction, Approved, Rejected, Superseded | Restricted Administration/Chair review; project/team membership grants no access; approved correction uses linked replacement. |
+| PROGRAM_EVALUATIONS | Draft, Submitted, Needs_Correction, Approved, Rejected, Superseded | Restricted Administration/Chair review; enrollment/trainer/attendance/survey participation grants no access; approved correction uses linked replacement. |
+| IMPACT_INDICATORS | Draft, Active, Inactive, Archived | Parent plan must be Approved/Active for activation; deactivation retains history; unit/meaning changes require versioning. |
+| ANNUAL_PERFORMANCE_REVIEWS | Draft, In_Progress, Submitted, Needs_Correction, Approved, Published, Archived | Assigned preparation; separate approval/publication authority; Members see safe summary only after Published. |
+| PERFORMANCE_RECOMMENDATIONS | Draft, Open, In_Progress, Blocked, Completed, Cancelled, Archived; Overdue derived | Assigned Member may submit own progress only; cannot reassign/change due date/source/close; linked task status/access is independent. |
+
+**Transition enforcement:** Apply the exact transition graphs in section 16 of the physical-design register. No client-side status writes, hard deletes, or generic status inheritance. For all rows, validate identity, exact action permission, committee scope, record relationship, field allowlist, workflow preconditions, and audit event. System Admin requires exact active Super Admin delegation. Deputy permissions remain granular. Members receive only the specific safe/own-record operations listed above.
+
+**Publication boundary:** Closed, Approved, or Completed does not automatically imply Member visibility. Annual reviews and committee reviews require explicit publication where specified; member evaluations require approval/release and safe projection. KPI/impact reports include only Verified current measurements.
+
+**Derived overdue:** For follow-ups and recommendations only, overdue is a trusted derived presentation when due time has passed and the persisted state is nonterminal. It is not a writable status and must not be used to bypass transition checks.
