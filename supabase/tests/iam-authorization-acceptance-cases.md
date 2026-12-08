@@ -387,3 +387,15 @@
 | EPM-061 | Member guesses an IMPACT_PLAN_PROJECT_LINKS or IMPACT_PLAN_PROGRAM_LINKS row for an unpublished/unassigned plan | Deny; no link-row existence leakage |
 | EPM-062 | Deputy creates an impact-plan link without impact-plan management permission or outside committee scope | Deny |
 | EPM-063 | User follows a valid impact-plan link to read project/program internals or evaluation rows | Deny unless target module independently authorizes the requested record |
+
+
+### EPM — baseline and follow-up physical-design acceptance cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-064 | Create a baseline measurement whose indicator belongs to a different impact plan | Reject; plan/indicator relationship must match |
+| EPM-065 | Insert a second current baseline for the same plan and indicator | Reject; unique (plan_id, indicator_id) |
+| EPM-066 | Insert a negative baseline sample_size | Reject; NULL or non-negative integer only |
+| EPM-067 | Member attempts to read an impact baseline row without an explicitly approved safe projection/permission | Deny; no baseline/evidence leakage |
+| EPM-068 | Create multiple follow-up occurrences for one impact plan | Allow as independent IMPACT_FOLLOW_UPS rows; no JSON schedule storage or one-row-per-plan restriction |
+| EPM-069 | A Member is named as follow-up owner but lacks the required EPM permission/record scope | Deny; owner designation alone grants no access |
