@@ -160,3 +160,13 @@
 - Members cannot reassign tasks, edit another member's assignment, change the authoritative due date, delete tasks, or finally close/approve tasks without separate explicit authority/workflow.
 - Assignment changes and updates must be actor-attributed and retained; server-side ownership and workflow checks are mandatory.
 - Added acceptance tests PP-013–PP-018. Documentation only; no live RLS policies, grants, schema, or data changed.
+
+
+## Planning & Projects RLS design increment — table-by-table mapping started
+- Retrieved the current repository tree and handoff before editing. Confirmed branch `main`, public repository `mohamedsalah554/Tr-hub`, and the previous main head.
+- Recovered the approved Master Database Design v1.0 source from the project Library and reconciled its task-context correction: typed `TASK_PROJECT_LINKS`, `TASK_MEETING_LINKS`, and `TASK_PROGRAM_LINKS`; the former polymorphic `TASK_CONTEXT_LINK(context_type, context_id)` is not used.
+- Expanded `docs/security/RLS-RECORD-SCOPE-MATRIX-v1.0.md` into a table-by-table design for 19 Planning & Projects entities, covering SELECT/INSERT/UPDATE/DELETE, role scope, safe fields, workflow, membership/assignment validity, audit/history, and cross-table inheritance.
+- Added acceptance cases PP-019–PP-045 for KPI isolation, project-team and task-assignee boundaries, typed-link traversal, task updates/history, deliverable/document confidentiality, actor forgery, hard-delete denial, relationship IDOR, and revocation freshness.
+- This is documentation/test-specification work only. No SQL policy, helper, grant, module schema, Auth setting, account, user, session, seed, or live Supabase object was changed.
+- Existing latest CI before this increment: run #81 completed successfully. New CI must be checked after the documentation commits.
+- Remaining: review modules 3–9 in the approved order, extend tests module by module, then consolidate and cross-check the complete RLS matrix before any Physical Database Design or live execution approval.
