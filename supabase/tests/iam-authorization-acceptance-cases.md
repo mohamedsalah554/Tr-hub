@@ -212,3 +212,14 @@
 | PP-004 | A Member attempts to create, update, publish, approve, or archive a plan/objective | Deny |
 | PP-005 | A Member reads internal KPI measurement values/history through the published-plan visibility path | Deny |
 | PP-006 | A Member can read a published plan linked to a project but is not a project team member or task assignee, then attempts to read that project/task | Allow plan/objective read; deny project/task read unless a separate scope rule grants access |
+
+
+## Planning & Projects — project team member visibility
+| ID | Scenario | Expected |
+|---|---|---|
+| PP-007 | A Member has an active membership in a project team and reads the project profile, linked objectives, milestones, and progress updates | Allow read-only |
+| PP-008 | An active project team Member reads deliverable metadata or content | Allow only when the linked document's own confidentiality and access rules permit |
+| PP-009 | A project team Member attempts to administer the project or modify project-wide fields based only on team membership | Deny |
+| PP-010 | A project team Member attempts to read another member's task assignment or private task updates | Deny unless separately assigned and explicitly authorized |
+| PP-011 | A project team Member attempts to read a restricted document or sensitive evaluation | Deny unless a separate approved sensitive-access rule permits it |
+| PP-012 | A Member attempts project access before membership start or after membership end/revocation | Deny |
