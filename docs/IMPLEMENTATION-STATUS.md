@@ -420,3 +420,14 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - The plan defines separate controlled paths for the already-provisioned live project and clean/new environments. Existing production must validate the current schema rather than replay the baseline; new environments must use a deterministic bootstrap path and must not claim historical replay.
 - Mandatory gates include a verified provider-managed backup/recovery point, complete live-vs-baseline catalog diff, tested clean bootstrap, validate-only forward adoption migration, drift rejection, ledger assertions, and application/security regression tests.
 - Current status: **BASELINE VERIFIED LOCALLY; PRODUCTION ADOPTION NOT READY**. No live database writes, migration-ledger edits, backup changes, or Auth changes were performed.
+
+
+## Live schema fingerprint & adoption preflight — 2026-12-08
+- Re-read the live Supabase project and migration ledger; all ten applied migration records (0002–0011) remain present and unchanged.
+- Ran read-only catalog inventory against the live `trhub` schema: 13 tables, 122 columns, 69 constraints, 35 non-constraint indexes, 3 functions, 6 user triggers, RLS enabled on all 13 tables, zero policies, and zero API-role table grants. Required `pgcrypto`, `citext`, and `btree_gist` extensions are installed in `extensions`.
+- Verified the expected 13-table name inventory and routine/trigger names against the committed catalog-derived baseline. This is an inventory/count match, not yet a byte-for-byte definition fingerprint of all defaults, expressions, function bodies, ACLs, and extension metadata.
+- Observed IAM seed counts: 4 system roles, 6 permissions, 12 role-permission links; members, user_accounts, and user_roles currently contain zero rows. Other project/platform data was not declared empty.
+- Added read-only preflight SQL at `supabase/tests/baseline/adoption_preflight.sql`. Updated the disposable full Supabase workflow to run it and to prove that an unexpected extra table is rejected. CI run is pending verification.
+- Backup gate remains BLOCKED: the connected Supabase tools do not expose backup inventory/restore verification. No backup point or restore test was claimed. User must verify via Dashboard → Database → Backups or Management API, then test restore to an isolated project before live adoption.
+- No live DDL, grants, policies, functions, triggers, Auth changes, data changes, or migration-ledger edits were made.
+- Current status: **LIVE INVENTORY MATCHES BASELINE COUNTS; EXACT FINGERPRINT AND RECOVERY PROOF PENDING; PRODUCTION ADOPTION NOT READY**.
