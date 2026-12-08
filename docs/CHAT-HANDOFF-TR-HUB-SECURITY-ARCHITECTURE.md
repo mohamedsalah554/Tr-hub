@@ -1,0 +1,100 @@
+# TR Hub — Chat Handoff: Security Architecture & RLS Review
+
+Updated: 2026-12-08
+Repository: https://github.com/mohamedsalah554/Tr-hub
+Branch: main
+Supabase project ref: rdukbgwaxfrjqnhvnhvi (eu-central-1)
+
+## How to continue
+Continue the existing TR Hub security architecture and RLS design review from the exact stopping point below. Do not restart the project, repeat approved decisions, or ask the user to restate them. Speak Egyptian Arabic. The user expects practical progress, repo updates, and verification.
+
+**Immediate next step:** Continue the table-by-table Planning & Projects RLS matrix from `docs/security/RLS-RECORD-SCOPE-MATRIX-v1.0.md`. The three policy decisions below are approved. Next, map every entity to SELECT/INSERT/UPDATE/DELETE scope, field restrictions, workflow, audit/history, and related-table inheritance. Then review modules 3–9 in order and consolidate the complete matrix.
+
+## Approved project scope
+- Single committee system for Qalyubia Training & Development Committee; no subcommittees.
+- Every committee member will have an account.
+- Only surveys are public; all other system areas require authentication.
+- Arabic RTL UI.
+- Annual, quarterly, and monthly plans; one yearly plan.
+- Nine approved modules:
+  1. Identity & Access Management
+  2. Planning & Projects
+  3. Training Management
+  4. Evaluation & Performance Management
+  5. Meetings & Approvals
+  6. Documents Management
+  7. Communication & Notifications
+  8. Surveys Management
+  9. Reports & Analytics
+- PRD v0.2, sitemap, user flows, conceptual ERD, Repo Blueprint v1.0, Master Database Design v1.0 and logical groups 1–9 approved.
+- Repository is public: `mohamedsalah554/Tr-hub`.
+
+## Approved technical roles and authority
+- `super_admin`: exactly one account; global IAM/security, audit, export, global settings. Only Super Admin can view audit. No ordinary admin can create/assign/modify another Super Admin. Recovery must restore the same sole identity through a separately designed, strongly verified, audited break-glass process.
+- `system_admin`: technical/day-to-day administration only through explicit granular delegation from Super Admin. No blanket admin powers; no Super Admin lifecycle, audit, export, session revocation, or security-sensitive global settings.
+- `deputy_admin`: broad operational authority across modules 2–9 within committee scope, including normal create/view/update/publish/approve/archive actions, but not IAM/account lifecycle, credentials, role/permission control, session revocation, global/security settings, audit, or export. Sensitive information remains separately gated.
+- `member`: own profile and approved contact fields, assigned/owned/participating records, own attendance/certificates/evaluations, invited surveys, explicitly shared docs. No committee-wide access by default beyond the explicit Planning published-plan exception below.
+- Self-service profile edits limited to approved contact fields; no self-edit of identity, official membership data, positions, status, roles, permissions, or other members.
+
+## Approved account lifecycle
+- `active`: normal protected access according to effective permissions and scope.
+- `pending`: dedicated first-login password-change-only flow; no normal modules/APIs/profile/data reads.
+- `locked`, `disabled`, `archived`: no ordinary protected access; disabled/archived sessions must fail protected-request checks.
+- State is server-managed and transitions audited.
+
+## Approved permission/session architecture
+- V1 permissions use role-based permissions plus narrowly scoped administrative delegation.
+- Direct user-to-permission grants are not supported in v1; `user_permissions` must not contribute to effective permissions.
+- Super Admin singleton: exactly one.
+- Revocation propagation ceiling: 60 seconds; every protected request checks authoritative identity, lifecycle, and effective authorization. Revocation events invalidate cache sooner where possible.
+- Protected operations pass through a trusted server-side gateway; client Data API remains disabled unless equivalent enforcement is proven.
+- JWT must be bound to the active row in `trhub.user_sessions`; do not assume provider session references are populated.
+- Authorization helpers belong in non-exposed `private` schema; prefer SECURITY INVOKER. Any SECURITY DEFINER must follow the documented hardened pattern.
+- Deny by default; DELETE denied by default; archive/soft-delete preferred.
+
+## Planning & Projects decisions approved in this chat
+1. **Published plans and objectives:** Every committee Member can read published annual/quarterly/monthly plans and published objectives committee-wide. Draft/unpublished plans are hidden. Read-only only. Internal KPI measurements/history excluded. This does not grant access to linked projects/tasks.
+2. **Project team visibility:** An active project team Member can read the full non-sensitive project workspace (details, linked objectives, milestones, progress updates, deliverables subject to the linked document's confidentiality rules). Membership is time-bounded and grants no blanket edit/admin rights. It does not expose other members' assignments/private updates, sensitive evaluations, restricted docs, or unrelated records.
+3. **Task assignee permissions:** An assigned Member can read task details and permitted project context; update only their own assignment status through allowed transitions; add execution/progress updates; submit deliverables; record delay reasons/extension requests. No reassigning, editing another member's assignment, changing authoritative due date, deleting, or final close/approval without separate authority/workflow. Actor attribution and history required.
+
+## Current security documentation and tests
+- `docs/security/AUTHORIZATION-ARCHITECTURE-v1.0.md`: architecture and approved IAM/Planning decisions.
+- `docs/security/PERMISSION-CATALOG-v1.0.md`: granular permission vocabulary; not seeded live.
+- `docs/security/PERMISSION-MATRIX-v0.2.md`: role baseline and catalog reference.
+- `docs/security/RLS-RECORD-SCOPE-MATRIX-v1.0.md`: Planning scope baseline; continue expanding table-by-table.
+- `supabase/tests/iam-authorization-acceptance-cases.md`: IAM-001–IAM-121 and Planning tests PP-001–PP-018.
+- `docs/IMPLEMENTATION-STATUS.md`: implementation status and decisions.
+
+## Live Supabase state and hard safety boundaries
+- Schema `trhub` contains 13 IAM tables: members, user_accounts, system_roles, permissions, user_roles, role_permissions, user_permissions, organizational_positions, member_positions, password_reset_log, audit_log, user_sessions, login_attempts.
+- All 13 have RLS enabled, currently no RLS policies, and no Data API grants/USAGE for anon/authenticated/service_role. No helper functions; no module tables 2–8 yet.
+- `relforcerowsecurity=false`.
+- Seed currently has 4 roles, 6 permissions, 12 role_permissions, 5 organizational positions; no members/user_accounts. Existing live seed includes legacy coarse permission keys and `audit.view` grants to System Admin and Deputy Admin, which conflicts with the approved target. Do not treat the live seed as compliant or change it until the complete policy model and tests are ready.
+- A manually created Supabase Auth test user exists but is not linked to IAM and has not signed in. User explicitly does not want login testing now. Do not create/modify/delete users or test user.
+- 0011 migration applied successfully: allows multiple distinct concurrent positions per member but prevents overlapping same-position assignments. Smoke tests passed with fixtures rolled back.
+- No Edge Functions. SMTP not configured; no email recovery v1. Leaked password protection advisor warning remains.
+- `user_permissions` and `user_roles` currently lack expiry columns. JWT-to-session binding remains to be confirmed.
+- **Do not modify live Supabase** (policies, grants, helpers, schema, Auth settings, tokens, users, sessions, or permission seed) during this design review. Documentation/tests only unless separately authorized after secure design and test review.
+
+## Current implementation reality
+- Vite/React foundation and Arabic RTL dashboard exist.
+- IAM screen is a local-only mock preview, not live Supabase account management.
+- No real CRUD/account management is connected yet.
+- CI checks TypeScript, tests, and production build. Verify latest run before saying it passed.
+
+## Immediate continuation sequence
+1. Continue Planning & Projects table-by-table matrix. Use the approved detailed Master Database Design v1.0; if source detail is missing, reopen exact source file rather than infer.
+2. For every table, map role action scope, record relationships, field scope, workflow, membership/assignment time bounds, audit/history, and cross-table leakage cases.
+3. Add acceptance tests as the matrix grows; IDs PP-019 onward.
+4. Review modules 3–9 one at a time, using Master Database Design v1.0 source terminology and actual entities.
+5. Produce consolidated RLS matrix v1.0 and verify all decisions against test cases.
+6. Update implementation status and this handoff before moving into physical policy implementation.
+7. Only after review and approval, plan implementation/migrations/helpers/policies and security tests. Keep live Supabase untouched until explicitly authorized.
+
+## Working rules
+- Keep all user-facing responses in Egyptian Arabic.
+- Do not repeat settled decisions or ask the user to repeat project context.
+- Be explicit about what is approved, proposed, pending, and actually implemented.
+- Never claim GitHub/Supabase changes succeeded without successful tool results and verification.
+- Do not expose service-role credentials or place them in the browser.
+- No live auth/login testing now.
