@@ -3,7 +3,7 @@
 ## Current increment — Organizational position overlap correction
 - Inspected the live `trhub.member_positions` constraints and recorded migrations.
 - Found that the existing exclusion constraint blocks a member from holding any two distinct positions over overlapping dates.
-- Added migration `20261208000100_tr_hub_0011_allow_multiple_distinct_positions_per_member.sql` to scope overlap prevention to the same member and same position.
+- Added migration `20261208070805_tr_hub_0011_allow_multiple_distinct_positions_per_member.sql` to scope overlap prevention to the same member and same position.
 - The existing leadership-position single-holder trigger from migration 0006 remains in place.
 - Applied to the live Supabase project as migration version `20261208070805` (`tr_hub_0011_allow_multiple_distinct_positions_per_member`).
 - Verified migration history and confirmed the new exclusion constraint is present on `trhub.member_positions`.
@@ -323,3 +323,15 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Approved explicit constrained `actor_kind` for append-only history events so autonomous System/Service events do not require fake user accounts; User events require a real account FK.
 - Actor IDs/timestamps are server-controlled; historical references use ON DELETE RESTRICT.
 - Acceptance criteria EPM-251–EPM-262 are approved as design criteria; execution remains pending. Blocker #9 is CLOSED AS DESIGN. Physical DDL/local verification remain pending; no live Supabase changes.
+
+
+## Full physical-design readiness review — 2026-12-08
+- Added `docs/database/PHYSICAL-DESIGN-READINESS-REVIEW-2026-12-08.md` after a repository audit and read-only inspection of live Supabase catalogs.
+- Verified PostgreSQL 17.12; 13 IAM tables with RLS enabled; zero RLS policies and zero anon/authenticated table grants; 30 FKs, 86 CHECK constraints, 58 indexes, zero unindexed FK columns, 8 triggers, and 3 routines in the current schema.
+- Confirmed no EPM tables or operational parent tables (projects, tasks, training_programs, documents) exist in the live schema.
+- Confirmed live migration history has versions 0002–0011 while the repository currently contains only the 0011 SQL source. Recovery/verification of migration sources 0002–0010 is a blocking prerequisite.
+- Corrected the stale 0011 migration filename reference in this status file.
+- Reconciled stale EPM physical-register statements for approved baseline/follow-up representation, lifecycle, typed recommendation sources, minimum-one-link invariant, and actor_kind history behavior.
+- EPM-001–EPM-262 remain documented acceptance criteria; no EPM SQL migrations or executable EPM RLS/integrity test suite exist yet.
+- Readiness decision: NOT READY for executable full-system DDL or live migration. Major design decisions remain approved; missing cross-module physical dictionaries, parent DDL, complete migration source history, EPM field-level dictionary, trusted workflows/triggers, RLS/projections, and executable tests must be completed first.
+- This review was documentation and read-only inspection only. No live Supabase schema, policies, grants, functions, triggers, Auth settings, accounts, or application data were changed.
