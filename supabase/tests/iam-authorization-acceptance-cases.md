@@ -608,3 +608,23 @@
 | EPM-234 | Attempt to delete a project, program, document, or task referenced by historical EPM records | Reject through ON DELETE RESTRICT; use authorized archival instead |
 | EPM-235 | Parent module migration has not created the referenced target table/key before EPM migration | Migration dependency check fails; do not apply EPM migration out of order |
 | EPM-236 | User attempts to infer EPM authorization from project team, training participation, or document linkage alone | Deny unless exact EPM and source/document permissions independently allow it |
+
+
+### EPM — deferred minimum-one Impact Plan link cases
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-237 | Insert an impact plan and its first project link in the same transaction | Commit succeeds |
+| EPM-238 | Insert an impact plan and its first program link in the same transaction | Commit succeeds |
+| EPM-239 | Insert an impact plan with both project and program links | Commit succeeds |
+| EPM-240 | Commit a newly inserted impact plan with no project/program link | Deferred constraint rejects commit and rolls back |
+| EPM-241 | Delete one of multiple links while at least one valid link remains | Commit succeeds |
+| EPM-242 | Delete the final project/program link from a persisted plan | Deferred constraint rejects commit and rolls back |
+| EPM-243 | Reassign a link from one plan to another | Validate both old and new plan IDs at commit; reject if either existing plan becomes linkless |
+| EPM-244 | Link a project or program from a different committee scope | Reject even when the FK exists |
+| EPM-245 | Create plan and link in either order within one transaction | Commit succeeds when at least one valid link exists at commit |
+| EPM-246 | Trigger validation fails at commit | Entire transaction is rolled back; no partial plan/link state remains |
+| EPM-247 | Two concurrent transactions attempt to remove different remaining links from the same plan | Serialize per plan; at most one may commit if the other would leave zero links |
+| EPM-248 | Client attempts to call internal trigger validation helper directly | Deny; helper is not client-executable |
+| EPM-249 | Client attempts to bypass deferred enforcement through direct link-table writes | Constraint still fires; invalid transaction cannot commit |
+| EPM-250 | Remove one link while another link exists but the actor lacks permission to mutate that relationship | Deny under RLS/workflow authorization |
