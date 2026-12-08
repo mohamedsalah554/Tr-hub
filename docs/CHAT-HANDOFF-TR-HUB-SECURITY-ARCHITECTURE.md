@@ -184,3 +184,11 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Persisted transitions: Scheduled -> In_Progress/Cancelled; In_Progress -> Completed/Cancelled. Completed/Cancelled terminal. Cancellation requires reason; completion requires findings/completion data; actor/time server-derived; no hard delete. Exceptional corrections need a separately designed audited workflow.
 - Owner designation alone grants no access; own-owner progress submission is limited to an explicitly permitted workflow. Keep access checks independent from plan/project/program visibility.
 - Next: define lifecycle separately for the next EPM workflow; do not reuse plan or follow-up labels. Live Supabase remains untouched.
+
+
+## EPM continuation — Impact Measurement lifecycle approved (2026-12-08)
+- `IMPACT_MEASUREMENTS` approved labels: Draft, Submitted, Needs_Correction, Verified, Rejected, Superseded.
+- Allowed transitions: Draft -> Submitted; Submitted -> Needs_Correction/Verified/Rejected; Needs_Correction -> Submitted; Verified -> Superseded only after its linked replacement is verified. Rejected and Superseded are terminal; a rejected attempt requires a new record.
+- Recorder/submitter cannot verify the same measurement. Only Verified measurements feed confirmed impact reporting.
+- A correction to a Verified measurement creates a new linked record; old remains current until replacement is verified, then old becomes Superseded. Retain full actor/time/reason history; no silent overwrite or hard delete.
+- Continue with the next unresolved EPM lifecycle only after confirming its own semantics. This is documentation only; live Supabase remains untouched.
