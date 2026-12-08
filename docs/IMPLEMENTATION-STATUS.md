@@ -1,18 +1,18 @@
 # Implementation Status
 
-## Current increment — Member administration preview
-- Added an Arabic RTL member-management preview within the IAM module.
-- Added mock member records, local search, status filtering, summary counters, add/edit form, and local status transitions.
-- Added explicit preview-only notices: all changes are in component state and are not persisted to Supabase or any backend.
-- Account creation, username/password provisioning, and member-account linking remain intentionally unavailable pending server-side authorization and security implementation.
+## Current increment — Member profile validation
+- Added shared validation for member full name, optional member code, phone fields, membership reference, and ISO calendar join date.
+- Added normalization that trims text fields and converts empty optional fields to null.
+- Added unit tests for valid/invalid names, optional field limits, valid/impossible dates, normalization, and invalid-input rejection.
+- Validation is a domain/UI safeguard only. The trusted server must repeat all checks and enforce authorization.
 
 ## Verified boundaries
-- This increment does not connect to Supabase.
-- It does not create, update, or delete real member records or authentication users.
-- Existing IAM unit tests and CI remain the baseline; run CI on this commit before considering the increment verified.
+- Member administration remains a mock-data preview in the web app.
+- No Supabase connection, live member CRUD, Auth user provisioning, or member-account linking was added.
+- No database migration, grant, RLS policy, Auth setting, account, or production data was changed.
 
 ## Next implementation sequence
-1. Review member fields and organizational positions against the approved data model.
-2. Add validation and focused tests for member create/update/status transitions.
-3. Define server-side member APIs and authorization tests.
-4. Only then connect the UI to protected backend operations.
+1. Review member fields and organizational positions against the approved detailed data model.
+2. Define server-side member APIs and authorization tests.
+3. Implement protected backend operations only after RLS and server-side authorization are ready.
+4. Connect the preview UI to those protected APIs and add integration tests.
