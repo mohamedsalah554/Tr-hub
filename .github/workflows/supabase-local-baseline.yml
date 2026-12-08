@@ -83,11 +83,43 @@ jobs:
           print("NOTE: This checks restored source inventory, not historical replay.")
           PY
 
+      - name: Prepare restored migration files for local ledger verification
+        run: |
+          mkdir -p /tmp/trhub-supabase-stack/supabase/migrations
+          cp supabase/migrations/*.sql /tmp/trhub-supabase-stack/supabase/migrations/
+
       - name: Apply catalog-derived baseline to disposable Supabase database
         run: |
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
             -v ON_ERROR_STOP=1 \
             -f supabase/baselines/trhub_schema_baseline_v1.sql
+
+      - name: Adopt restored migration history on the disposable baseline only
+        working-directory: /tmp/trhub-supabase-stack
+        run: |
+          supabase migration repair \
+            20261207175721 20261207183303 20261207223201 20261207223252 \
+            20261207223453 20261207223553 20261207232208 20261207232259 \
+            20261207232324 20261208070805 \
+            --status applied --local
+
+          supabase migration list --local | tee /tmp/trhub-migration-list.txt
+
+          python3 - <<'PY'
+          from pathlib import Path
+          output = Path("/tmp/trhub-migration-list.txt").read_text()
+          expected = [
+              "20261207175721", "20261207183303", "20261207223201",
+              "20261207223252", "20261207223453", "20261207223553",
+              "20261207232208", "20261207232259", "20261207232324",
+              "20261208070805",
+          ]
+          missing = [version for version in expected if version not in output]
+          if missing:
+              raise SystemExit(f"Migration ledger adoption incomplete: {missing}")
+          print("BASELINE_LEDGER_ADOPTION_PASS: all 10 historical versions recorded locally")
+          print("NOTE: migration repair changed only the disposable local ledger; it did not execute historical SQL.")
+          PY
 
       - name: Verify baseline catalog shape and fail-closed security
         run: |
