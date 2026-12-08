@@ -412,3 +412,11 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - This confirms the baseline can be applied and its assertions pass with the local Supabase platform services, managed schemas, and standard API roles present.
 - It does not execute or reconcile historical migrations 0002–0010, verify the migration ledger, test Auth sign-in/session flows or Edge Functions, or establish production deployment readiness.
 - No live Supabase schema, policies, grants, helpers, Auth settings, users, sessions, production data, or migration ledger were changed.
+
+
+## Migration provenance and baseline adoption plan — 2026-12-08
+- Added and verified `docs/database/MIGRATION-PROVENANCE-AND-BASELINE-ADOPTION-PLAN-v1.0.md`.
+- Confirmed the live project ledger contains applied migrations 0002–0011, while the repository contains only the SQL source for 0011. Repository branches, PRs, artifacts, and migration-directory history did not provide trusted SQL for 0002–0010.
+- The plan defines separate controlled paths for the already-provisioned live project and clean/new environments. Existing production must validate the current schema rather than replay the baseline; new environments must use a deterministic bootstrap path and must not claim historical replay.
+- Mandatory gates include a verified provider-managed backup/recovery point, complete live-vs-baseline catalog diff, tested clean bootstrap, validate-only forward adoption migration, drift rejection, ledger assertions, and application/security regression tests.
+- Current status: **BASELINE VERIFIED LOCALLY; PRODUCTION ADOPTION NOT READY**. No live database writes, migration-ledger edits, backup changes, or Auth changes were performed.
