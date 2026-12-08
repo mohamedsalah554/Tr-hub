@@ -365,3 +365,11 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - G0 remains BLOCKED: exact applied migration SQL sources 0002–0010 are not present in the repository.
 - G1 remains BLOCKED: canonical detailed logical source for all nine modules is not yet restored.
 - All database inspection was read-only. No SQL migration, DDL, policy, grant, helper, Auth, user, or data change was made in Supabase.
+
+
+## EPM physical dictionary and dependency audit — 2026-12-08
+- Added `docs/database/physical-design/EPM-v1.0-PHYSICAL-DATA-DICTIONARY-AND-DEPENDENCY-AUDIT.md`.
+- Consolidated the approved 16 core EPM entities, known logical field inventory, confirmed numeric/identity mappings, eight supporting structures, five typed recommendation source FKs, 17 typed history/version subject references, lifecycle summary, integrity requirements, and parent-first dependency graph.
+- Marked unresolved nullability/defaults, actor/audit field naming, project/program evaluation scales, KPI revision uniqueness, and annual review inputs as explicit DDL blockers rather than guessing.
+- EPM is not ready for migration generation/application. Parent module DDL, G0 migration provenance, full source reconciliation, and executable local tests remain outstanding.
+- Documentation only; no Supabase live changes.
