@@ -318,3 +318,66 @@
 | TM-043 | A trainer's program assignment is revoked while the trainer has a cached authorization decision | Deny on the next protected request under the approved freshness contract; invalidate sooner when possible |
 | TM-044 | A trainee's enrollment is cancelled/withdrawn and they attempt to access future sessions or attendance through stale cached scope | Deny future participation scope according to approved enrollment workflow |
 | TM-045 | A Member attempts to use program visibility to access trainer private contact details, import files, or linked restricted documents | Deny fields/files not independently permitted |
+
+## S. Evaluation & Performance Management — table-level RLS and workflow isolation (EPM-001 onward)
+
+| ID | Scenario | Expected |
+|---|---|---|
+| EPM-001 | Member queries another Member's monthly evaluation by guessed UUID | Deny; no row/existence leakage |
+| EPM-002 | Member queries own draft/unapproved evaluation | Deny; only released approved safe projection |
+| EPM-003 | Member reads own approved evaluation | Allow safe result only; no private evaluator comments |
+| EPM-004 | Member creates or submits self-evaluation | Deny |
+| EPM-005 | Member scores, edits, approves, reopens, or comments on own evaluation | Deny |
+| EPM-006 | Member joins another Member's evaluation scores/notes | Deny; no child leakage |
+| EPM-007 | Evaluator accesses evaluation without explicit assignment/authority | Deny |
+| EPM-008 | Deputy Admin accesses sensitive member evaluations using broad role only | Deny absent explicit sensitive-workflow delegation |
+| EPM-009 | System Admin accesses member evaluations without exact active delegation | Deny |
+| EPM-010 | Authorized Committee Chair evaluates Member for monthly period | Allow with server actor/time and workflow validation |
+| EPM-011 | Duplicate evaluation for same Member and period | Reject unique conflict |
+| EPM-012 | Evaluation score outside 1–10 | Reject |
+| EPM-013 | Completed evaluation weights total other than 100% | Reject finalization |
+| EPM-014 | Criterion/weight changed after completed evaluation | Historical snapshots and weighted result unchanged |
+| EPM-015 | Hard delete member evaluation or score | Deny; audited correction/void only |
+| EPM-016 | Reopen evaluation without dedicated permission or reason | Deny |
+| EPM-017 | Authorized reopen with reason and prior/new versions | Allow; immutable history and AUDIT_LOG event |
+| EPM-018 | Client forges evaluator, approver, actor, or timestamp | Reject/overwrite from trusted server |
+| EPM-019 | Member accesses criteria management rows | Deny; safe explanatory projection only |
+| EPM-020 | Deputy changes criteria without explicit permission | Deny |
+| EPM-021 | Member creates/changes evaluation period | Deny |
+| EPM-022 | Duplicate monthly period for same year/month | Reject unique conflict |
+| EPM-023 | Member infers others' evaluations via counts/filters/aggregates | Deny restricted aggregate and side channel |
+| EPM-024 | Project team Member accesses project evaluation through membership | Deny |
+| EPM-025 | Task assignee accesses project evaluation through task link | Deny |
+| EPM-026 | Assigned authorized evaluator reads/submits project evaluation | Allow assigned scope only |
+| EPM-027 | System Admin accesses project/program evaluations without exact delegation | Deny |
+| EPM-028 | Deputy accesses project/program evaluations through broad role only | Deny absent explicit assignment/delegation |
+| EPM-029 | Trainee/trainer/enrolled Member accesses program evaluation through Training links | Deny absent independent evaluator authorization |
+| EPM-030 | Hard delete project/program evaluation | Deny; audited void/archive only |
+| EPM-031 | Member reads committee KPI definitions | Allow published/approved definitions only |
+| EPM-032 | Member reads unpublished KPI measurements or raw evidence | Deny; published aggregate only |
+| EPM-033 | Deputy records KPI measurement with committee scope and explicit permission | Allow; server recorder/time and target snapshot |
+| EPM-034 | Client overwrites prior KPI value/source/recorder without correction workflow | Deny; append correction history |
+| EPM-035 | Indicator definition/target edit changes historical KPI meaning | Preserve historical snapshots |
+| EPM-036 | Member reads draft committee performance review | Deny |
+| EPM-037 | Member reads approved/published committee review | Allow published fields only |
+| EPM-038 | Preparer approves own review without separate authority | Deny |
+| EPM-039 | Hard delete committee review | Deny; archive/void with audit |
+| EPM-040 | Impact plan has both project and program parent, or neither | Reject; exactly one valid parent |
+| EPM-041 | Member accesses impact plan not published or assigned | Deny; no scope inherited from related project/program |
+| EPM-042 | Child impact record uses unrelated/forged parent relationship | Deny; validate actual parent |
+| EPM-043 | Member fetches confidential evidence document linked to impact measurement | Deny unless Documents Management independently authorizes |
+| EPM-044 | Client forges impact measurement recorder/time | Reject/overwrite from trusted server |
+| EPM-045 | Assigned impact follow-up owner submits own progress | Allow own assigned follow-up only |
+| EPM-046 | Follow-up owner edits another owner's follow-up or reassigns self | Deny |
+| EPM-047 | User overwrites/deletes historical impact measurement | Deny; append-only correction |
+| EPM-048 | Member reads draft annual review | Deny |
+| EPM-049 | Member reads approved annual summary | Allow published summary only; deny private monthly evaluations |
+| EPM-050 | Annual review omits analytical achievements/challenges/plan achievement and is only an average | Reject incomplete annual workflow |
+| EPM-051 | Recommendation assignee reads source evaluation through source link | Deny absent independent source authorization |
+| EPM-052 | Assigned Member reads own recommendation and safe linked task context | Allow own recommendation; task policy independently applies |
+| EPM-053 | Recommendation assignee changes source/owner/due date, reassigns, or closes | Deny absent separate workflow authority |
+| EPM-054 | Client forges recommendation source_type/source_id pair | Deny unless approved typed-reference validation passes |
+| EPM-055 | System Admin/Deputy reads AUDIT_LOG based only on evaluation operations role | Deny absent separate audit permission |
+| EPM-056 | Query joins visible recommendation/impact plan to restricted evaluations/evidence/comments | Deny restricted child/source data and side channels |
+| EPM-057 | Member hard-deletes any Evaluation & Performance record/history | Deny; archive/cancel/void/append-only correction |
+| EPM-058 | Evaluator assignment/delegation revoked while cached authorization exists | Deny next protected request under freshness contract; invalidate sooner where possible |
