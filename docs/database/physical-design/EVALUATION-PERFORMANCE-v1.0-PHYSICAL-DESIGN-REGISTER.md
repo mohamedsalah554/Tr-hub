@@ -163,3 +163,20 @@ This is a supporting EPM table, not an additional core logical entity.
 - Each row represents one follow-up occurrence and uses `planned_at`, `owner_member_id`, `findings`, `status`, and `completed_at` plus standard audit fields. One plan may have multiple follow-ups; no single-row-per-plan constraint.
 - Each follow-up is independently authorized. Being the named owner does not by itself grant access or bypass role/permission, committee, record, field, or workflow checks.
 - This decision adds one supporting table only; it does not change the approved count of 16 core EPM logical entities. Documentation/design only; no migration or live Supabase change was made.
+
+
+## 13. Approved Impact Measurement Plan lifecycle — 2026-12-08
+- User approved the following exact status labels for `IMPACT_MEASUREMENT_PLANS` only: `Draft`, `Under_Review`, `Approved`, `Active`, `On_Hold`, `Completed`, `Cancelled`, `Archived`.
+- Allowed transitions:
+  - `Draft -> Under_Review`.
+  - `Under_Review -> Draft` (returned for revision) or `Approved`.
+  - `Approved -> Active` or `Cancelled`.
+  - `Active -> On_Hold`, `Completed`, or `Cancelled`.
+  - `On_Hold -> Active` or `Cancelled`.
+  - `Completed -> Archived`.
+  - `Cancelled -> Archived`.
+- No other transitions are permitted. In particular, `Completed` and `Cancelled` are terminal except for archival; reopening/restarting them is not a direct status update and would require a separately designed, authorized, audited administrative workflow.
+- Every status change must be performed through the trusted workflow, record actor and timestamp, and retain status history. A reason is required for return from review, hold, cancellation, and any exceptional administrative action. Approval/activation/cancellation must validate the actor's explicit permission and committee scope.
+- No hard deletion. Archival preserves the plan and all related measurements, baselines, follow-ups, links, and audit history.
+- This lifecycle applies only to `IMPACT_MEASUREMENT_PLANS`. It does not define or imply statuses for `IMPACT_FOLLOW_UPS`, indicators, measurements, or other EPM workflows.
+- Documentation/physical-design decision only; no migration or live Supabase change was made.
