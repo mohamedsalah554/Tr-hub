@@ -153,3 +153,22 @@ The current role/permission seed contains 4 system roles, 6 permission rows, and
 The available Supabase integration exposes project, schema, migration, SQL, issue, and branch operations, but does not expose a backup-list/backup-restore verification action. Therefore no provider-managed backup timestamp, retention window, or restore point has been independently verified in this workflow. Supabase's current backup guidance says daily backups are automatic for Pro/Team/Enterprise projects and directs users to Dashboard → Database → Backups; Free projects should maintain external exports. See [Supabase Database Backups](https://supabase.com/docs/guides/platform/backups).
 
 **Production adoption remains blocked** until an actual recovery point is verified through the Supabase Dashboard/Management API and a full exact catalog-definition comparison plus restore test is completed. No live database write or migration-ledger edit was performed.
+
+
+## Execution decision update — existing project retained (2026-12-08)
+The user explicitly chose to continue using the existing Supabase project rather than create a new project/branch. The user also stated that losing the existing project data would not be a blocker if a rebuild became necessary. This authorizes treating backup verification as non-blocking for the current work plan; it does not authorize unnecessary destructive operations. The implementation will proceed in-place with additive, forward-only changes and preserve existing data/ledger wherever practical.
+
+### Latest verification
+- Full disposable Supabase local-stack workflow run #48062855220 (https://github.com/mohamedsalah554/Tr-hub/actions/runs/48062855220) completed successfully. All steps passed: stack startup, baseline application, catalog/security assertions, read-only adoption preflight, intentional drift rejection, behavior tests, and stack shutdown.
+- The exact read-only adoption preflight SQL was executed against the existing live project rdukbgwaxfrjqnhvnhvi; result: ADOPTION_PREFLIGHT_PASS.
+- Existing live migration ledger still contains versions 0002–0011; no ledger rows were edited.
+- No live DDL, policy, grant, Auth, or data changes were made by this verification.
+
+### Updated operating path
+1. Continue on the existing live Supabase project; do not create a new branch/project.
+2. Keep the verified baseline as the schema reference, not as a migration to replay on the populated project.
+3. Complete the exact source/design reconciliation and test migration-ledger behavior before adding operational-module DDL.
+4. Apply only forward-only, additive migrations after their disposable-stack tests pass; retain existing IAM seed data and fail-closed RLS until the complete authorization implementation is ready.
+5. Never fabricate missing historical migrations 0002–0010 or manually edit the migration ledger.
+
+**Current status:** EXISTING LIVE PROJECT RETAINED; LIVE BASELINE PREFLIGHT PASSED; LOCAL FULL-STACK TEST PASSED. Operational-module DDL remains gated by exact approved field dictionaries, dependency resolution, migration provenance handling, trusted workflows, RLS design, and executable tests. The prior backup-verification stop condition is waived by the user's explicit instruction for this project, while destructive operations remain excluded unless strictly necessary and separately assessed.
