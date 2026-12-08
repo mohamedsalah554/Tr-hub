@@ -168,3 +168,13 @@
 | IAM-101 | Archived account attempts sign-in or a protected request using an existing token | Deny |
 | IAM-102 | Member attempts to change their own account status | Deny |
 | IAM-103 | Authorized administrator changes an account status through the trusted flow | Allow only for explicitly authorized transitions; audit event recorded |
+
+
+## N. Super Admin singleton policy (approved)
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-104 | Any actor attempts to create a second Super Admin account | Deny |
+| IAM-105 | System Admin or Deputy Admin attempts to assign or promote a user to Super Admin | Deny |
+| IAM-106 | A user attempts to grant themselves the Super Admin role or equivalent global authority | Deny |
+| IAM-107 | Ordinary role assignment or direct permission grant attempts to reproduce Super Admin authority | Deny |
+| IAM-108 | Approved break-glass recovery is invoked for the sole Super Admin identity | Allow only through the separately approved and audited recovery procedure; no second standing Super Admin is created |
