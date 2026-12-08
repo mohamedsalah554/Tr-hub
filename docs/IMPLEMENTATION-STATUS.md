@@ -136,3 +136,12 @@
 - JWT-to-session mapping must be confirmed against current Supabase Auth session claims and mapped to `trhub.user_sessions` before implementation.
 - Added acceptance tests IAM-114–IAM-121.
 - Documentation only: no live Auth settings, token lifetime, session rows, policies, grants, functions, or users changed.
+
+
+## Planning & Projects decision — published plans visibility approved
+- All committee Members can view published plans and published objectives committee-wide.
+- Members cannot view drafts/unpublished plans or objectives under this rule and gain no edit/create/publish/approve/archive authority.
+- Internal KPI measurements and measurement history remain excluded from member-wide visibility.
+- Linked project/task records keep separate record-scope checks; published plan visibility does not imply access to linked operational records.
+- Added Planning & Projects acceptance tests PP-001–PP-006.
+- Documentation only; no live RLS policies, grants, schema, or data changed.
