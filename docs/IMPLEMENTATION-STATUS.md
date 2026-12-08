@@ -103,3 +103,10 @@
 - Inspected live schema: 13 IAM tables; all have RLS enabled, no policies or client Data API grants; operational module tables 2–8 are not yet present.
 - No migrations, policies, grants, helper functions, Auth settings, Edge Functions, accounts, or live permission assignments were changed.
 - Next: resolve the five explicit architecture decisions in the document, then prepare executable helper/RLS tests and table-to-module mapping before implementation.
+
+
+## IAM decision recorded — account lifecycle access policy
+- Approved account statuses and access behavior: `active` = normal protected access according to permissions; `pending` = dedicated first-login password-change flow only; `locked` = temporarily blocked; `disabled` = blocked; `archived` = unavailable for sign-in/protected access while history is retained.
+- Account state must be checked server-side on every protected request; pending flow must not authorize ordinary APIs; users cannot self-change account status; transitions are audited.
+- Added acceptance tests IAM-095–IAM-103.
+- No live account status values, schema, Auth settings, grants, policies, or users were changed in this documentation increment.
