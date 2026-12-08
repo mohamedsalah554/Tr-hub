@@ -793,3 +793,9 @@ Use exact keys already present in the permission catalog. The following are acti
 - Snapshot historical criteria, weights, KPI targets/definitions, and source context so later edits cannot rewrite prior results.
 - RLS is not column-level security. Member-safe results and published aggregates require safe views/RPCs/trusted projections excluding comments, drafts, private notes, raw evidence, and audit metadata.
 - Documentation only; do not deploy policies, grants, helpers, migrations, schema, seed data, Auth settings, accounts, or sessions in this increment.
+
+
+## EPM physical-design ownership decision — 2026-12-08
+- Approved owner semantics: the owner of an impact measurement plan and the owner of an impact follow-up are committee Members.
+- Physical mapping: logical `owner` becomes `owner_member_id UUID NOT NULL` -> `trhub.members(id)`, `ON DELETE RESTRICT`, for both EPM entities. Ownership alone does not grant access; role, committee, record, field, and workflow checks remain mandatory.
+- This is a design-only decision. No live policy or database change was made.
