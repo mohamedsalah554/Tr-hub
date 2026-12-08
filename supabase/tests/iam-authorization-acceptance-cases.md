@@ -267,3 +267,54 @@
 | PP-043 | A user changes a row's project/plan/objective/task relationship to move it into a scope they can access | Deny unless the actor has the exact relationship-management permission and the full workflow passes |
 | PP-044 | A project-team membership or task assignment is revoked while the user has a cached authorization decision | Deny within 60 seconds; invalidate sooner when possible |
 | PP-045 | A query joins a permitted parent row to a restricted child row or uses counts/existence filters to infer restricted records | Deny restricted child data and prevent side-channel leakage |
+
+
+## R. Training Management — table-level RLS and workflow isolation (TM-001 onward)
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TM-001 | A Member queries a draft, archived, or audience-ineligible Training Program by guessed UUID | Deny; only published audience-eligible or own-enrolled program projection is visible |
+| TM-002 | A Member attempts to create an enrollment directly or through a client API | Deny; no trainee self-registration |
+| TM-003 | A Member queries another trainee's profile or contact data | Deny |
+| TM-004 | A Member linked to a TRAINEES row reads their own safe trainee profile | Allow own safe fields only; no account credentials or unrelated member data |
+| TM-005 | A client attempts to set another Member's `TRAINEES.member_id` or spoof the authenticated trainee identity | Deny/reject; identity relationship is server-derived |
+| TM-006 | An external trainee is created or imported and attempts to obtain login access through the trainee record | Deny; no account is created by Training Management |
+| TM-007 | A Member reads their own enrollment and attempts to enumerate other enrollments in the same program | Allow own enrollment only; deny other trainee rows |
+| TM-008 | An operator creates a duplicate `(program_id, trainee_id)` enrollment | Reject unique conflict; no duplicate enrollment |
+| TM-009 | An enrollment transition attempts to use a state outside the six approved states or an invalid transition | Deny; preserve the approved six-state workflow and no-waitlist rule |
+| TM-010 | A Member attempts to change enrollment status, registration time, or program assignment | Deny |
+| TM-011 | A Member reads a program's sessions without being enrolled or otherwise explicitly in scope | Deny sessions not independently visible under participation/assignment scope |
+| TM-012 | A Member enrolled in a program reads its published session schedule | Allow safe schedule fields only |
+| TM-013 | A trainer assigned to one session attempts to read another session or all program sessions | Allow only explicitly assigned session scope |
+| TM-014 | An external trainer is linked to a program/session and attempts to authenticate using that trainer record | Deny; external trainer records do not create accounts |
+| TM-015 | An internal trainer linked to a Member attempts to gain IAM privileges from `TRAINERS.member_id` | Deny; linkage alone grants no IAM role or account authority |
+| TM-016 | A Member queries trainer qualifications/certifications and tries to fetch the linked confidential document directly | Allow only approved summary; deny document/version/storage unless Documents Management independently permits |
+| TM-017 | A project-team member or task assignee attempts to access trainee records, enrollment, attendance, or evaluations through a task/program link | Deny unless an independent Training relationship exists |
+| TM-018 | A Deputy Admin performs an authorized program/session/trainer/enrollment operation within committee scope | Allow with exact operational action, workflow validation, and audit |
+| TM-019 | A Deputy Admin attempts a Training operation outside committee scope or without the required action permission | Deny |
+| TM-020 | A System Admin attempts a Training operation without exact active Super Admin delegation | Deny |
+| TM-021 | A bulk-import operator reads their permitted import batch and validation errors | Allow only to authorized import operators; audit access and protect personal data |
+| TM-022 | A Member attempts to read `TRAINEE_IMPORT_BATCHES`, `TRAINEE_IMPORT_ROWS.raw_data`, or import error details | Deny |
+| TM-023 | A bulk import attempts to create a duplicate trainee/enrollment or forge matched trainee identity | Reject duplicate/forged match; trusted validation and matching only |
+| TM-024 | An assigned trainer attempts to edit or insert attendance for an assigned session | Deny; trainer attendance view is read-only unless a separately approved attendance-entry permission exists |
+| TM-025 | An authorized attendance operator records initial attendance for a trainee enrolled in the session's program | Allow; validate enrollment/program relationship and unique session-trainee pair |
+| TM-026 | A user records attendance for a trainee not enrolled in the session's program | Deny |
+| TM-027 | Attendance metrics are calculated for Present, Late, Absent, and Excused | Present + Late count; Excused excluded; no status reinterpretation |
+| TM-028 | A Deputy Admin or System Admin attempts to correct an already-saved attendance row | Deny |
+| TM-029 | Super Admin corrects saved attendance without a reason or without an immutable before/after log | Deny; reason and correction log are mandatory |
+| TM-030 | Super Admin corrects attendance through the trusted correction workflow with reason | Allow; preserve old/new status, actor, timestamp, and audit trail |
+| TM-031 | A Member attempts to read another trainee's attendance or attendance correction log | Deny; own attendance only, correction log Super Admin only |
+| TM-032 | A System Admin or Deputy Admin attempts to read or modify `ATTENDANCE_CORRECTION_LOG` as an audit record | Deny |
+| TM-033 | A Member attempts to edit evaluation criteria or another trainee's evaluation | Deny |
+| TM-034 | A Member linked to a trainee reads their own session/final evaluation safe result | Allow own identity-linked result only; keep session and final evaluation distinct |
+| TM-035 | An assigned evaluator reads or submits an evaluation not assigned to them | Deny |
+| TM-036 | A Member attempts to read private evaluator notes or another trainee's scores | Deny |
+| TM-037 | A Deputy Admin reads operational evaluation results but is not the assigned evaluator and lacks the separate sensitive-note permission | Allow permitted operational fields only; deny private evaluator notes |
+| TM-038 | A client forges `evaluator`, `recorded_by`, `uploaded_by`, `created_by`, or correction actor fields | Reject or overwrite from trusted server identity; no privilege escalation |
+| TM-039 | A user accesses session/program survey responses only because they can view the Training Program or Session | Deny unless Surveys Management independently authorizes the response |
+| TM-040 | A query joins an allowed program/session to restricted trainees, import rows, attendance, or evaluation rows and infers restricted data through counts/existence | Deny restricted child data and prevent side-channel leakage |
+| TM-041 | A user attempts hard DELETE on any Training Management table or historical correction/evaluation record | Deny; use archive, cancellation, revocation, or audited invalidation |
+| TM-042 | A program's capacity or registration window is exceeded during concurrent enrollment attempts | Trusted transactional validation rejects excess enrollment; RLS alone is not considered sufficient |
+| TM-043 | A trainer's program assignment is revoked while the trainer has a cached authorization decision | Deny on the next protected request under the approved freshness contract; invalidate sooner when possible |
+| TM-044 | A trainee's enrollment is cancelled/withdrawn and they attempt to access future sessions or attendance through stale cached scope | Deny future participation scope according to approved enrollment workflow |
+| TM-045 | A Member attempts to use program visibility to access trainer private contact details, import files, or linked restricted documents | Deny fields/files not independently permitted |
