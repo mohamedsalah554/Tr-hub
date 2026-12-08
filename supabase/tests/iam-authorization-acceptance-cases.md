@@ -154,3 +154,17 @@
 | IAM-092 | User attempts a sensitive field read with only the ordinary module view key | Deny sensitive fields; return only permitted fields if partial response is supported |
 | IAM-093 | A publish/approve operation is attempted before required workflow state/validation | Deny |
 | IAM-094 | A row update changes ownership, committee, assignee, or relationship to an unauthorized scope | Deny |
+
+
+## M. Account lifecycle access policy (approved)
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-095 | Active account calls a protected module operation with the required permission and record/field scope | Allow |
+| IAM-096 | Pending account attempts any ordinary protected module/API or profile read | Deny; only dedicated first-login password-change flow may be used |
+| IAM-097 | Pending account completes the dedicated first-login password-change flow | Allow only the password-change operation; no other data access |
+| IAM-098 | Pending account attempts to use password-change flow token/session to call an ordinary protected API | Deny |
+| IAM-099 | Locked account attempts sign-in or a protected request using an existing token | Deny |
+| IAM-100 | Disabled account attempts sign-in or a protected request using an existing token | Deny |
+| IAM-101 | Archived account attempts sign-in or a protected request using an existing token | Deny |
+| IAM-102 | Member attempts to change their own account status | Deny |
+| IAM-103 | Authorized administrator changes an account status through the trusted flow | Allow only for explicitly authorized transitions; audit event recorded |
