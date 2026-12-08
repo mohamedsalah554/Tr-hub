@@ -49,3 +49,5 @@
 - [PLANNING-PROJECTS-v1.0-PHYSICAL-DESIGN-REGISTER.md](physical-design/PLANNING-PROJECTS-v1.0-PHYSICAL-DESIGN-REGISTER.md) — approved 16-entity inventory and physical-design blockers; field dictionary intentionally pending original source recovery.
 - [EVALUATION-PERFORMANCE-v1.0-PHYSICAL-DESIGN-REGISTER.md](physical-design/EVALUATION-PERFORMANCE-v1.0-PHYSICAL-DESIGN-REGISTER.md) — detailed EPM physical design and approved lifecycle decisions; implementation remains pending.
 - [LOGICAL-SOURCE-CATALOG-v1.0.md](LOGICAL-SOURCE-CATALOG-v1.0.md) — nine-module source reconciliation register.
+
+- [EPM-v1.0-PHYSICAL-DATA-DICTIONARY-AND-DEPENDENCY-AUDIT.md](physical-design/EPM-v1.0-PHYSICAL-DATA-DICTIONARY-AND-DEPENDENCY-AUDIT.md) — consolidated 16-entity field dictionary, supporting structures, typed source/subject references, lifecycle constraints, cross-module dependency graph, and open DDL items.
