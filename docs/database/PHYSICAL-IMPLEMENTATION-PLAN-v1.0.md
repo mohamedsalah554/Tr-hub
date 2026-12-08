@@ -1,0 +1,118 @@
+# TR Hub — Physical Implementation Plan v1.0
+**Prepared:** 2026-12-08  
+**Status:** Execution plan; not migration authorization  
+**Target:** Supabase PostgreSQL 17.12, schema trhub
+
+## 1. Objective and safety boundary
+Convert the approved nine-module logical design into reviewed, reproducible PostgreSQL physical implementation. Work proceeds in dependency order, with a source-controlled migration chain, exact field dictionaries, integrity constraints, indexes, trusted workflows, RLS, safe projections, and executable tests.
+
+This plan authorizes documentation and local/disposable-environment preparation only. It does not authorize applying migrations to the shared/live Supabase project. No live changes are permitted until a separate explicit approval after local tests, diff review, backup, and rollback review.
+
+## 2. Current verified baseline
+- Live migration history: versions 20261207175721 (0002) through 20261208070805 (0011), ten applied versions.
+- Repository currently contains only the SQL source for 0011: `20261208070805_tr_hub_0011_allow_multiple_distinct_positions_per_member.sql`.
+- Source files for applied migrations 0002–0010 are absent from the current repository tree.
+- Current `trhub` schema contains 13 IAM tables, all with RLS enabled; no EPM or operational parent-module tables are present.
+- Current live schema has 30 FKs, 86 CHECK constraints, 58 indexes, 8 triggers, 3 routines; FK leading-index audit found no missing coverage.
+- Current RLS policy count is zero and anon/authenticated direct table grants are zero. Preserve this deny-by-default posture.
+- Relevant installed extensions include pgcrypto, citext, and btree_gist.
+
+## 3. Non-negotiable gates
+### Gate G0 — Migration provenance
+**BLOCKED.** Recover exact source SQL for versions 0002–0010 from an authoritative deployment artifact, trusted backup, or verified source-control history. Compare definitions and checksums against the deployed schema where possible. Do not reconstruct from migration names or current catalog state. Do not add migration 0012 until the source chain is complete and verified.
+
+Deliverables: ten ordered migration files 0002–0011, provenance notes, checksum/integrity report, clean replay proof in a disposable database.
+
+### Gate G1 — Logical specification source of truth
+**BLOCKED.** Restore/commit the detailed approved Master Database Design v1.0 inventories for all nine functional groups, including all entities, fields, relationships, lifecycle definitions, and approval references. Current Database Overview is explicitly a summary, not a substitute.
+
+Deliverables: versioned logical catalog and per-module entity/relationship inventory, reconciled against prior approved decisions.
+
+### Gate G2 — Physical data dictionaries
+For every table, specify: schema/name; purpose; PK; every column/type/nullability/default/generated rule; FK target and ON DELETE behavior; UNIQUE/CHECK/exclusion constraints; indexes; audit/version columns; sensitivity classification; lifecycle; retention/archive behavior; RLS scope; and expected query patterns.
+
+No physical table name, field, or relationship may be guessed from an incomplete summary.
+
+### Gate G3 — Dependency graph and migration order
+Produce a machine-reviewable FK dependency graph and topological migration order. Confirm parent physical DDL before dependent modules. At minimum, EPM depends on IAM `members`/`user_accounts`, Planning & Projects `projects`/`tasks`, Training Management `training_programs`, and Documents Management `documents`.
+
+The eventual order must be derived from all nine module inventories, not assumed from this illustrative dependency list.
+
+### Gate G4 — Integrity and query design
+Specify and test all PK/FK/UNIQUE/CHECK/exclusion constraints, partial indexes, query indexes, deferred invariants, and concurrency locks. Required EPM rules include:
+- one evaluation per member and period;
+- one period per calendar year/month;
+- completed evaluation weight snapshots total exactly 100.00 at transaction boundary;
+- impact plan has at least one valid project/program link at commit;
+- typed history/version subjects identify exactly one real EPM record;
+- snapshot version chains and correction links are same-family, monotonic, non-branching, and applied atomically;
+- measurement/KPI replacement only supersedes the prior current row after replacement verification.
+
+### Gate G5 — Trusted workflows and immutable history
+Implement server-controlled lifecycle transitions, actor/time assignment, append-only event history, immutable snapshots, correction lineage, idempotency, and atomic state transitions. Clients must not directly write lifecycle state, actor identity, timestamps, snapshots, or history.
+
+Use the approved actor mapping: human actor identity -> `user_accounts(id)`; business Member identity -> `members(id)`; history `actor_kind` is constrained to User/System/Service with User requiring an account FK and autonomous System/Service requiring NULL actor_user_id.
+
+### Gate G6 — Authorization and privacy
+Build a table-by-table permission/scope matrix before RLS. Keep Super Admin as sole global authority; System Admin receives only explicitly delegated technical permissions; Deputy Admin receives broad operational scope within the committee; Member access remains assigned/participating/personal with approved published-plan read exceptions.
+
+Implement and test:
+- verified Auth subject -> active user_accounts resolution;
+- committee and record scope checks;
+- independent authorization for linked source/document/task records;
+- safe projections for private evaluations, surveys, documents, accounts, sessions, and audit data;
+- public survey-only access without exposing internal tables;
+- server-side revocation and delegation expiry behavior;
+- no broad client grants or generic allow policies.
+
+### Gate G7 — Executable tests and CI
+Acceptance criteria are not test results. Build automated disposable-database tests for migration replay, constraints, lifecycle transitions, concurrency, hash determinism, immutability, correction lineage, RLS, grants, safe projections, role boundaries, public survey access, and migration recovery.
+
+Run from an empty database and from the verified IAM baseline. Record exact commands, versions, outputs, and commit SHA. Do not claim a test passed unless it actually ran.
+
+### Gate G8 — Deployment readiness and separate approval
+Before any shared/live deployment: inspect migration diff, prove clean replay, run all tests, verify backup and rollback/recovery, review grants/RLS/security-definer routines, and present exact planned changes. Obtain a separate explicit user approval for the target environment and migration batch.
+
+## 4. Module implementation sequence
+This is the proposed planning sequence; final ordering is subject to the complete FK graph:
+1. IAM baseline verification and migration provenance.
+2. Planning & Projects parent tables and trusted workflows.
+3. Training Management parent tables and workflows.
+4. Documents Management parent tables, versions, access rules, and audit.
+5. EPM core entities and typed cross-module links.
+6. Meetings & Approvals.
+7. Communication & Notifications.
+8. Surveys Management, including the separately isolated public survey surface.
+9. Reports & Analytics, based only on approved/safe source projections.
+10. Cross-module RLS, trusted helper routines, seed data, and integration tests in dependency-aware batches.
+
+Shared IAM and authorization primitives may be designed in parallel, but no new shared migration is applied until G0 is closed.
+
+## 5. EPM-specific implementation checklist
+- Complete field-level definitions for all 16 core EPM entities and typed relationship/support tables.
+- Add four approved supporting history/version tables: EPM_RECORD_HISTORY, EPM_RECORD_VERSIONS, EPM_CORRECTION_LINKS, EPM_EVALUATION_VERSION_DETAILS.
+- Define exact typed FK columns for all 17 history/version subject families.
+- Define canonical snapshot serialization and pgcrypto SHA-256 writer with deterministic test vectors.
+- Define per-family snapshot allowlists and sensitive-field redaction.
+- Implement all independently approved lifecycle state machines; do not unify same-looking statuses across tables.
+- Implement deferred impact-plan project/program minimum-link constraint triggers with per-plan serialization.
+- Implement member evaluation weight total validation at transaction boundary.
+- Implement source-state validation for the five typed PERFORMANCE_RECOMMENDATIONS source FKs.
+- Add indexes from query plans and FK/partial-index requirements.
+- Implement exact RLS scope and safe member result projections.
+
+## 6. Work tracking
+| Gate | Status | Exit evidence |
+|---|---|---|
+| G0 Migration provenance | BLOCKED | Verified source for 0002–0011 and clean replay |
+| G1 Logical source catalog | BLOCKED | All nine approved logical inventories committed |
+| G2 Physical dictionaries | NOT STARTED | Complete reviewed dictionaries |
+| G3 Dependency graph | NOT STARTED | Verified FK graph and migration order |
+| G4 Constraints/indexes | NOT STARTED | DDL plus executable integrity/concurrency tests |
+| G5 Trusted workflows/history | NOT STARTED | DDL, routines, and transition/immutability tests |
+| G6 RLS/privacy | NOT STARTED | Policies/projections and positive/negative tests |
+| G7 CI/test proof | NOT STARTED | Reproducible successful test report |
+| G8 Deployment approval | NOT AUTHORIZED | Separate explicit approval |
+
+## 7. Immediate next action
+Resolve G0 first. The ten migration versions are present in the live migration ledger, but only the 0011 source file is in the repository. Search the original development machine, Supabase CLI working directory, deployment artifact storage, or trusted backup for the exact files 0002–0010. Once recovered, verify the files against the live schema and restore them to `supabase/migrations/` in version order. Until then, do not create migration 0012 or modify the live schema.
