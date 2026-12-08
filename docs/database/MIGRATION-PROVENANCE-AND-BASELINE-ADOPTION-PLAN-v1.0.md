@@ -31,12 +31,13 @@ The catalog-derived baseline is a verified schema snapshot, not a recovered hist
 - Existing system-role and permission reference data is present; member/account and operational tables were observed empty in the prior catalog audit. Never infer that all project data is empty.
 - No changes were made to the live project during this inspection.
 
-### Repository provenance search
-- Current `supabase/migrations/` contains only migration 0011.
-- Branches: `main` only.
-- No pull requests or Actions artifacts were found that provide the missing SQL.
-- Repository commit history for the migration directory did not expose the exact SQL source for 0002–0010.
-- Therefore, historical source recovery is currently unsuccessful, not proof that no external backup exists.
+### Repository provenance and recovery
+- `supabase/migrations/` contains all ten files for versions 0002–0011.
+- The exact SQL statements for 0002–0010 were recovered from the live ledger's `statements` arrays. The restored files preserve the original SQL bodies; repository files add only the final newline and explanatory comments where applicable.
+- Migration 0011 was already present and its SQL body matches the ledger statement.
+- No SQL was inferred from migration names or reconstructed from the current catalog.
+- The initial schema creation (historically described as 0001/base schema) has no recovered migration file or trusted original SQL source. The catalog-derived baseline is the replacement bootstrap artifact for clean environments, not proof of the original 0001 SQL.
+- Historical SQL source recovery for 0002–0011: **CLOSED**. Historical replay from empty state: **NOT THE SELECTED STRATEGY**.
 
 ### Baseline verification
 - Clean PostgreSQL 17 baseline verification passed.
@@ -82,18 +83,18 @@ A new environment must start from a deterministic bootstrap path that produces t
 4. Document that its provenance is “baseline bootstrap + forward migrations”, not “historical replay of 0002–0011”.
 5. Test that a second clean environment can be built reproducibly from the same repository commit.
 
-The exact bootstrap mechanism and migration-ledger behavior must be proven in CI before adoption. Do not improvise a production migration that embeds a large baseline or silently skips DDL without a tested, deterministic contract.
+The bootstrap mechanism is the catalog-derived baseline, followed by recording versions 0002–0011 as applied in the **new environment's local migration ledger only**. This is a metadata adoption step; it does not execute those SQL bodies. CI must prove the command and resulting `supabase migration list` output on a disposable full local stack. A future hosted environment would require a separately reviewed and explicitly approved adoption action; never point this local test procedure at the existing live project.
 
 ## 5. Mandatory release gates
 
 | Gate | Required evidence | Current status |
 |---|---|---|
-| Historical SQL recovery | Exact trusted source for 0002–0010 | Not recovered |
+| Historical SQL source recovery | Exact trusted source for 0002–0011 | **Passed** (restored from ledger) |
 | Baseline reproducibility | Clean PostgreSQL + full local Supabase tests | Passed |
 | Existing-live fingerprint | Full catalog comparison against baseline | Partial; requires a dedicated report |
 | Backup/PITR | Verified recovery point and restore procedure | Not verified |
 | Adoption migration | Tested validate-only forward migration | Not built |
-| Clean-environment bootstrap | Repeatable full Supabase build and ledger semantics | Not proven |
+| Clean-environment bootstrap | Baseline + disposable local ledger adoption + migration list | **CI test added; result pending** |
 | Auth/application regression | Username/password and end-to-end flows | Not tested |
 | RLS/policy readiness | Complete policy matrix and positive/negative tests | Not ready |
 | Production rollout | Approved change window, recovery plan, post-checks | Not ready |
@@ -194,10 +195,24 @@ All ten migration files (0002–0011) were fetched back from GitHub after commit
 ### Revised migration adoption path
 1. Keep the restored historical files byte-faithful to the ledger SQL statement content; comments may be retained as comments only.
 2. Run `supabase migration list --remote=rdukbgwaxfrjqnhvnhvi` from a linked local checkout and verify all ten versions align exactly.
-3. On a disposable local Supabase stack, run the restored migrations in timestamp order from an empty database (with the original migration 0001/base schema source recovered from the repository's earlier schema setup or a verified baseline bootstrap). Verify final catalog and seed assertions.
-4. Run the existing-baseline adoption path against a disposable stack whose schema is already provisioned, ensuring migrations are not replayed over existing objects.
-5. Only after the clean replay and existing-live alignment both pass, allow new forward-only migrations after 0011.
-6. Do not run `migration repair` or `db push` against production merely to silence a mismatch. With the original SQL restored, repair should not be needed unless a separately verified timestamp discrepancy is found.
+3. On a disposable local Supabase stack, apply the final-state catalog baseline. Do **not** execute migrations 0002–0011 on top of it; the snapshot already includes their effects.
+4. Copy migration files into the disposable Supabase workspace, use `supabase migration repair <versions> --status applied --local` to record the ten historical versions in that disposable ledger only, then run `supabase migration list --local` and assert all ten align. This tests the selected baseline-adoption route, not historical SQL replay.
+5. Run catalog, security, drift, and behavior assertions after ledger adoption.
+6. Only after the disposable bootstrap + ledger-adoption test and the existing-live read-only ledger alignment both pass, allow new forward-only migrations after 0011.
+7. Do not run `migration repair` or `db push` against the existing live project merely to silence a mismatch. Its ledger already contains 0002–0011; no production ledger operation is needed for this bootstrap test.
 
 ### Important remaining nuance
-The repository's current migrations directory begins at 0002; migration 0001/base schema creation is represented by the catalog baseline, not a recovered historical file. Therefore the clean replay must explicitly test the documented bootstrap-plus-0002–0011 route. Do not claim a complete original-history replay until that bootstrap contract is verified.
+The repository's migrations directory begins at 0002; the original initial-schema SQL is not available as a trusted source. The catalog baseline is a snapshot of the final state after 0011, so applying 0002–0011 after it would be incorrect. The supported new-environment path is baseline bootstrap plus metadata-only recording of 0002–0011 as already represented. Do not describe this as historical replay.
+
+
+## Bootstrap + migration-ledger adoption CI increment — 2026-12-08
+
+The full Supabase local-stack workflow now adds a dedicated step after applying the final-state baseline:
+- copies the ten restored migration files into the disposable Supabase workspace;
+- runs `supabase migration repair <0002–0011 versions> --status applied --local`;
+- runs `supabase migration list --local`;
+- asserts all ten timestamps appear in the local migration list.
+
+This step changes only the disposable local `supabase_migrations.schema_migrations` table. It does not execute the historical SQL bodies and does not connect to the hosted project. It proves the selected clean-environment provenance route: **baseline snapshot + metadata-only adoption + forward migrations**. The live project already has all ten records and is not modified by this workflow.
+
+The workflow run result is pending at the time of this documentation update. A successful result will validate local CLI command compatibility and ledger alignment, but not historical replay or production adoption.
