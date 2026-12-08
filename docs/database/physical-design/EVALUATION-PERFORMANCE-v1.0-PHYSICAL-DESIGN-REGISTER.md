@@ -105,7 +105,7 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 4. CLOSED AS DESIGN (2026-12-08): `PERFORMANCE_RECOMMENDATIONS` typed source targets and eligibility states approved in section 18.5. DDL still requires exact cross-module physical target names.
 5. CLOSED: impact plan and follow-up owner is a Member mapped to `owner_member_id`; see section 10.
 6. PARTIALLY CLOSED (2026-12-08): exact logical target table/key names are mapped in section 19 (`PROJECTS(id)`, `TASKS(id)`, `TRAINING_PROGRAMS(id)`, `DOCUMENTS(id)`). Physical DDL dependency/order and final parent-table definitions remain a gate before EPM migrations.
-7. OPEN: implement and test the transactional invariant that every impact plan has at least one typed project/program link.
+7. CLOSED AS DESIGN (2026-12-08): enforce the minimum-one typed project/program link invariant using PostgreSQL DEFERRABLE INITIALLY DEFERRED constraint triggers; implementation and local transaction tests remain required before migration.
 8. CLOSED AS DESIGN (2026-12-08): immutable history/correction schema is specified in section 17. Remaining work is DDL preparation, exact physical target mapping, hash helper verification, and local tests.
 
 ## 8. Build order and security gates
@@ -526,3 +526,30 @@ The approved logical module inventories and database-wide key convention establi
 - Final physical definitions and migration identifiers for the parent modules are not yet present in this repository; this section records logical target names only.
 - Actor FK mapping remains a separate decision in section 5.
 - The transactional minimum-one-project-or-program link invariant remains open under blocker #7.
+
+
+## 20. Impact Plan minimum-one typed link invariant — approved (2026-12-08)
+
+The user approved PostgreSQL deferred constraint triggers as the authoritative enforcement mechanism for the cross-table invariant:
+
+> Every persisted `IMPACT_MEASUREMENT_PLANS` row must have at least one valid row across `IMPACT_PLAN_PROJECT_LINKS` and `IMPACT_PLAN_PROGRAM_LINKS` at transaction commit.
+
+### 20.1 Required enforcement behavior
+- Implement a shared trusted validation routine and constraint triggers declared `DEFERRABLE INITIALLY DEFERRED`.
+- Cover plan insertion/update and INSERT/UPDATE/DELETE on both typed link tables. A transaction may create a plan and add its first project/program link in any order; validation occurs at transaction end.
+- At commit, reject a plan with zero project links AND zero program links. A project-only plan, program-only plan, or plan with both link types is valid.
+- On link reassignment, validate both the old and new `plan_id` values at transaction end. Deleting one link is allowed if another valid link remains; deleting the final link is rejected.
+- If the parent plan no longer exists because an authorized operation removed it, the validator may skip the missing parent; however, hard deletion of historical EPM plans remains prohibited by the approved retention policy.
+- The check must count actual typed relationship rows and validate each referenced project/program belongs to the same committee scope as the plan. A valid FK alone is insufficient.
+- Concurrent transactions must not be able to each remove/alter different final links and jointly commit an invalid plan. The implementation must serialize validation per plan (for example, lock the parent plan row with an appropriate row lock inside the trusted validator) and include concurrency tests.
+- Constraint enforcement must not depend on client-side checks, API sequencing, or a CHECK constraint attempting to query another table.
+
+### 20.2 Security and implementation requirements
+- Trigger functions are server-owned, use a pinned safe `search_path`, and expose no client-callable bypass. Any SECURITY DEFINER implementation must have a narrowly controlled owner and explicit privilege review.
+- RLS remains independently enforced for plan and link rows. Trigger execution must validate committee scope through trusted database logic without turning link existence into user access.
+- Do not grant client roles direct execution of internal validation helpers. Trusted write workflows may create a plan and its links atomically.
+- Local/isolated-branch tests must cover create-with-link in one transaction, project-only, program-only, both, no-link commit rejection, removal of one of multiple links, final-link deletion rejection, link reassignment, cross-committee link rejection, rollback behavior, and concurrent final-link removal.
+- The approved design does not authorize generating/applying a migration or changing live Supabase.
+
+### 20.3 Decision status
+Blocker #7 is CLOSED AS DESIGN. The trigger implementation, migration, security review, and local integrity/concurrency tests remain execution prerequisites.
