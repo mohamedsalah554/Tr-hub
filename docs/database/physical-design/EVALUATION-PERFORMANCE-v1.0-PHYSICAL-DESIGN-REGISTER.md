@@ -66,11 +66,11 @@ Use the approved database-wide conventions:
 - Calendar dates: DATE.
 - Member evaluation `score`: INTEGER with CHECK 1..10.
 - `weight_percentage`, `applied_weight`, `weight_snapshot`: NUMERIC(5,2), range 0..100.
-- `weighted_score` and `final_score`: NUMERIC(5,2), pending approved rounding rule.
+- `weighted_score` and `final_score`: NUMERIC(5,2), two decimal places. Scores are rounded once at the final calculation/storage boundary using PostgreSQL NUMERIC rounding (for non-negative scores, half away from zero); retain the underlying criterion scores and applied-weight snapshots so the result is reproducible.
 - `sample_size`: INTEGER, non-negative.
 - Free text: TEXT.
 - Lifecycle `status`: TEXT + CHECK constraints after exact allowed labels/transitions are approved; do not create arbitrary status values.
-- Numeric KPI/impact values and targets: precision/scale still requires a decision based on the supported units; do not guess NUMERIC precision.
+- Committee KPI and impact measurement values/targets (`target`, `target_snapshot`, `actual_value`, and numeric `baseline` values once baseline is typed): `NUMERIC(18,6)`. The corresponding `unit` field defines the interpretation (e.g., count, percentage, hours); do not convert or round source measurements on insert. Preserve the submitted source precision and round only for display/reporting.
 - `COMMITTEE_KPI_MEASUREMENTS.period_id` and `COMMITTEE_PERFORMANCE_REVIEWS.period_id`: UUID FK to `MEMBER_EVALUATION_PERIODS(id)` with `ON DELETE RESTRICT`; add indexes and validate one record per indicator/period where the approved workflow requires it. This shared monthly-period relationship is approved.
 - `followup_schedule` and `baseline`: representation is unresolved; choose typed date/measurement fields or JSONB only after the intended shape is approved.
 
@@ -101,7 +101,7 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 
 1. Exact status labels and valid transitions for all workflows except the confirmed member-evaluation status values above.
 2. Confirm the shared-period semantics at workflow level (KPI measurement and committee review cadence must align to the canonical monthly `MEMBER_EVALUATION_PERIODS` record); the physical FK choice itself is approved.
-3. Precision/scale and units for KPI/impact targets and actual values; rounding for weighted/final member scores.
+3. Confirm allowed unit vocabulary and whether each KPI/impact indicator represents a count, percentage, duration, or another measure. Numeric storage is approved as `NUMERIC(18,6)`; weighted/final scores are `NUMERIC(5,2)`.
 4. Typed source targets and allowed source kinds for `PERFORMANCE_RECOMMENDATIONS`; the logical `source_type/source_id` pair must not become an unconstrained polymorphic FK.
 5. Confirm owner semantics for impact plans and follow-ups.
 6. Confirm exact FK names/target table names for Planning & Projects, Training Management, and Documents Management against their final physical schemas.
