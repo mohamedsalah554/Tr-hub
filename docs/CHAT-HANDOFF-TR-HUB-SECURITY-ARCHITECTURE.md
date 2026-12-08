@@ -114,3 +114,13 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Preserve the approved workflows: three program types; six enrollment states and no waitlist; manual individual/bulk registration; no trainee self-registration or trainee login; Present/Absent/Late/Excused attendance; Present+Late counted and Excused excluded; attendance correction by Super Admin only with mandatory reason and before/after log; separate identity-linked session and final evaluations; optional session survey and separate final program survey; certificates remain outside this Training table set.
 - Physical Design must carry the exact approved program-type and enrollment-state labels from the workflow decision record and resolve the evaluator FK target; do not invent values or schema.
 - Next unit: Evaluation & Performance Management. Continue docs/tests only; no live Supabase change until all module designs/tests are complete and user explicitly approves execution.
+
+
+## Latest continuation checkpoint — Evaluation & Performance Management RLS (2026-12-08)
+- RLS matrix covers all 16 approved Evaluation & Performance Management entities in sections 12–15.
+- Acceptance test specifications EPM-001–EPM-058 are in supabase/tests/iam-authorization-acceptance-cases.md.
+- Preserve monthly mandatory Member evaluation: one per Member/period; score 1–10; only authorized Administration and Committee Chair evaluate/approve; Member cannot self-evaluate or add comments and sees own released/approved result only; reopen requires permission, reason, and prior/new versions; no hard delete.
+- Preserve historical criterion/weight snapshots and 100% completed weight total; KPI/review history; Administration/Chair-only project/program evaluations; impact plans/indicators/measurements/follow-ups; analytical annual review; recommendations with independently authorized task links.
+- Physical Design must resolve actor FK targets, status labels/transitions, typed project/program parent for impact plans, typed recommendation source references, and weighted/final score precision/rounding. Do not invent these.
+- Documentation/tests only; live Supabase remains untouched.
+- Next approved module: Meetings & Approvals.
