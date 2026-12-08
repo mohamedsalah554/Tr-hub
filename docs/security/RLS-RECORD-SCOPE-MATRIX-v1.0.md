@@ -813,3 +813,18 @@ Use exact keys already present in the permission catalog. The following are acti
 - One baseline record per (plan, indicator); numeric value NUMERIC(18,6), measured_at required, source required, optional non-negative sample_size, optional evidence document. No hard delete or silent overwrite; correction/version history is governed by the EPM immutable-history workflow.
 - The logical `followup_schedule` is represented by multiple independent `IMPACT_FOLLOW_UPS` rows, not JSON. Each occurrence is separately authorized. Naming a Member as owner does not independently grant read/write access.
 - Member access to baseline/follow-up rows remains denied unless a separate explicitly approved safe projection/permission is defined. All live policies remain untouched.
+
+
+### 15. Impact Measurement Plan lifecycle and record authorization
+The `IMPACT_MEASUREMENT_PLANS` workflow uses only these approved states: `Draft`, `Under_Review`, `Approved`, `Active`, `On_Hold`, `Completed`, `Cancelled`, `Archived`. Allowed transitions are strictly:
+- Draft -> Under_Review.
+- Under_Review -> Draft or Approved.
+- Approved -> Active or Cancelled.
+- Active -> On_Hold, Completed, or Cancelled.
+- On_Hold -> Active or Cancelled.
+- Completed -> Archived.
+- Cancelled -> Archived.
+
+Only Super Admin or Deputy Admin with the exact EPM plan action permission may perform the corresponding operation within committee scope; System Admin requires exact active Super Admin delegation. Members do not create, edit, submit, review, approve, activate, hold, complete, cancel, or archive plans. Member access remains denied unless a separate explicitly approved safe projection/record relationship is defined; a linked project/program, named owner, baseline, or follow-up does not independently grant plan access.
+
+All transitions execute through trusted server workflow validation, append status history with actor and timestamp, and require a reason for return to Draft, hold, cancellation, and exceptional administrative action. Completed and Cancelled plans can only transition to Archived; no direct reopening/restart. Hard DELETE is denied. Archival retains all child history and links. These labels and transitions apply only to IMPACT_MEASUREMENT_PLANS and must not be copied to IMPACT_FOLLOW_UPS or other EPM workflows.
