@@ -231,3 +231,11 @@
 - Future units may be added through system settings. Physical design uses a supporting `MEASUREMENT_UNITS` catalog; only Super Admin manages it, while System Admin and Deputy Admin can read it. Referenced units are deactivated, never hard-deleted.
 - Indicator unit references the catalog; unit changes cannot silently reinterpret historical measurements. Numeric storage remains NUMERIC(18,6). Documentation only; no migration or live Supabase changes.
 - Remaining EPM blockers: non-member workflow status/transition vocabulary; typed baseline and follow-up schedule structures; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable measurement correction and evaluation reopen/version history.
+
+
+## EPM physical-design decision — baseline and follow-up structure approved (2026-12-08)
+- Approved typed baseline storage per impact indicator via supporting table `IMPACT_BASELINE_MEASUREMENTS` (not a new core logical entity): plan_id, indicator_id (must belong to same plan), baseline_value NUMERIC(18,6), measured_at TIMESTAMPTZ, source, optional non-negative sample_size, optional evidence_document_id; unique baseline per plan/indicator. Corrections must follow immutable history rules, not overwrite silently.
+- Approved representing logical `followup_schedule` as multiple independent rows in `IMPACT_FOLLOW_UPS`, not JSON/JSONB. Each occurrence has its own planned_at, owner_member_id, findings, status, completed_at, and audit fields.
+- Owner designation alone grants no access. EPM baseline/follow-up records remain restricted by the approved role, committee, record, field, and workflow rules.
+- Updated physical register, RLS matrix, acceptance tests, and handoff. Documentation only; no live Supabase changes.
+- Remaining blockers: non-member workflow status/transition vocabulary; typed recommendation source targets; exact cross-module FK targets; transactional impact-plan minimum-one-link invariant; immutable correction/version model.
