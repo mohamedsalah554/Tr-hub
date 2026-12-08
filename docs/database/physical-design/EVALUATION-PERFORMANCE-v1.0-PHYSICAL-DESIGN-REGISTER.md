@@ -188,8 +188,8 @@ This is a supporting EPM table, not an additional core logical entity.
 - Allowed transitions:
   - `Scheduled -> In_Progress` or `Cancelled`.
   - `In_Progress -> Completed` or `Cancelled`.
-  - When a scheduled/in-progress occurrence becomes overdue, it remains overdue in the derived projection until it is completed, cancelled, or execution is resumed/recorded. A user cannot manually set or clear Overdue.
-  - From the derived Overdue presentation, the occurrence may be completed or cancelled; execution resumption is represented by the persisted `In_Progress` state (for a previously Scheduled occurrence, the authorized start action changes it to `In_Progress`).
+  - When a scheduled/in-progress occurrence becomes overdue, it remains Overdue in the derived projection until it is completed or cancelled. Resuming work records progress but does not erase the missed planned date or clear Overdue. A user cannot manually set or clear Overdue.
+  - From the derived Overdue presentation, the occurrence may receive progress updates and may be completed or cancelled. A previously Scheduled occurrence may be started by changing its persisted state to `In_Progress`, but it remains displayed as Overdue until it reaches a terminal state.
 - `Completed` and `Cancelled` are terminal. No direct reopening; any exceptional correction must use a separately designed, authorized, audited correction workflow and preserve the prior version.
 - Every persisted transition is performed through trusted workflow validation and records actor/time. Cancellation requires a reason. Completion requires the applicable findings/completion data. No hard delete; preserve all follow-up history.
 - Owner designation does not grant access. The assigned owner may submit permitted progress only through the explicitly authorized follow-up workflow and own-record scope; all other access requires independent EPM permission and record scope.
