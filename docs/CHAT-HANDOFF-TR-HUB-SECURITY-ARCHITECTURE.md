@@ -146,3 +146,10 @@ Continue the existing TR Hub security architecture and RLS design review from th
 - Approved weighted/final member scores as `NUMERIC(5,2)`; round once at final calculation/storage boundary and preserve criterion scores plus applied-weight snapshots.
 - Updated physical-design register and RLS matrix; documentation only, no live Supabase changes.
 - Continue resolving remaining blockers: workflow status/transition vocabulary, unit vocabulary and baseline/follow-up schedule structure, typed recommendation sources, owner semantics, exact cross-module FK targets, transactional impact-plan link invariant, immutable history/correction model.
+
+
+## EPM physical-design decision — impact ownership approved (2026-12-08)
+- Approved: impact measurement plan and impact follow-up owners are committee Members.
+- Physical mapping: preserve logical field `owner`; implement as `owner_member_id UUID NOT NULL` referencing `trhub.members(id)` with `ON DELETE RESTRICT` in both EPM tables. Ownership does not independently grant access or permissions.
+- Physical-design register, RLS matrix, and implementation status updated; documentation only. No migration or live Supabase change.
+- Continue resolving remaining EPM blockers one at a time. Do not execute migrations until design/tests are complete and explicit approval is given.
