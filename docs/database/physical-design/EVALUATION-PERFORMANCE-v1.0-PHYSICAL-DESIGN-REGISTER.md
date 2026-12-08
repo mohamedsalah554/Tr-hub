@@ -27,8 +27,8 @@ The following field names are preserved from the approved logical design. Standa
 | 4 | MEMBER_EVALUATION_SCORES | id, evaluation_id, criterion_id, score, weighted_score, applied_weight, notes |
 | 5 | MEMBER_EVALUATION_WEIGHTS | id, evaluation_id, criterion_id, weight_snapshot |
 | 6 | COMMITTEE_PERFORMANCE_INDICATORS | id, indicator_name, definition, unit, source, calculation_method, frequency, target, status |
-| 7 | COMMITTEE_KPI_MEASUREMENTS | id, indicator_id, period, actual_value, target_snapshot, source_ref, recorded_by, measured_at |
-| 8 | COMMITTEE_PERFORMANCE_REVIEWS | id, period, summary, challenges, recommendations, prepared_by, status, approved_by |
+| 7 | COMMITTEE_KPI_MEASUREMENTS | id, indicator_id, period_id, actual_value, target_snapshot, source_ref, recorded_by, measured_at |
+| 8 | COMMITTEE_PERFORMANCE_REVIEWS | id, period_id, summary, challenges, recommendations, prepared_by, status, approved_by |
 | 9 | PROJECT_EVALUATIONS | id, project_id, evaluator, quality, goal_achievement, schedule_performance, outcomes, recommendations, status |
 | 10 | PROGRAM_EVALUATIONS | id, program_id, evaluator, trainer_quality, content_quality, delivery_quality, outcomes, recommendations, status |
 | 11 | IMPACT_MEASUREMENT_PLANS | id, methodology, baseline, followup_schedule, status, owner |
@@ -71,7 +71,8 @@ Use the approved database-wide conventions:
 - Free text: TEXT.
 - Lifecycle `status`: TEXT + CHECK constraints after exact allowed labels/transitions are approved; do not create arbitrary status values.
 - Numeric KPI/impact values and targets: precision/scale still requires a decision based on the supported units; do not guess NUMERIC precision.
-- `period` in committee KPI measurements and committee reviews: exact representation/relationship is unresolved; do not silently turn it into a text label or a FK.
+- `COMMITTEE_KPI_MEASUREMENTS.period_id` and `COMMITTEE_PERFORMANCE_REVIEWS.period_id`: UUID FK to `MEMBER_EVALUATION_PERIODS(id)` with `ON DELETE RESTRICT`; add indexes and validate one record per indicator/period where the approved workflow requires it.
+- `period_id` in committee KPI measurements and committee reviews: UUID FK to `MEMBER_EVALUATION_PERIODS(id)`. This shared monthly period relationship is approved; each measurement/review must reference one canonical committee period.
 - `followup_schedule` and `baseline`: representation is unresolved; choose typed date/measurement fields or JSONB only after the intended shape is approved.
 
 ## 5. Actor and ownership FK mapping
@@ -100,7 +101,7 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 ## 7. Physical design blockers before executable DDL
 
 1. Exact status labels and valid transitions for all workflows except the confirmed member-evaluation status values above.
-2. Exact period type/relationship for `COMMITTEE_KPI_MEASUREMENTS.period` and `COMMITTEE_PERFORMANCE_REVIEWS.period`.
+2. Confirm the shared-period semantics at workflow level (KPI measurement and committee review cadence must align to the canonical monthly `MEMBER_EVALUATION_PERIODS` record); the physical FK choice itself is approved.
 3. Precision/scale and units for KPI/impact targets and actual values; rounding for weighted/final member scores.
 4. Typed source targets and allowed source kinds for `PERFORMANCE_RECOMMENDATIONS`; the logical `source_type/source_id` pair must not become an unconstrained polymorphic FK.
 5. Confirm owner semantics for impact plans and follow-ups.
@@ -111,15 +112,16 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 ## 8. Build order and security gates
 
 1. Finalize this field-level dictionary (type, nullability, default, PK/FK/UNIQUE/CHECK, indexes).
-2. Confirm dependency tables exist or are included earlier in the ordered migration chain.
-3. Generate DDL in a Supabase CLI-created migration; do not hand-invent migration filenames.
-4. Enable RLS on every EPM table, including the two typed impact-plan link tables.
-5. Keep the `trhub` schema ungranted to client roles until policies and safe projections are reviewed; do not assume schema exposure.
-6. Implement safe member-result and published-aggregate projections without exposing private comments, drafts, raw evidence, or audit metadata. Use `security_invoker = true` for any client-readable view where supported.
-7. Add transactional constraints/triggers for 100% completed evaluation weights, one evaluation per member/period, one period per year/month, impact-plan minimum-one-link, and append-only corrections.
-8. Run positive and negative authorization tests plus constraint tests on a local database or isolated Supabase branch.
-9. Run Supabase security/performance issues checks and inspect migration diff.
-10. Obtain explicit approval before applying any migration to a shared/live Supabase environment.
+2. Confirm `MEMBER_EVALUATION_PERIODS` is created before KPI measurements and committee reviews; both use `period_id` FK to that canonical monthly period table.
+3. Confirm dependency tables exist or are included earlier in the ordered migration chain.
+4. Generate DDL in a Supabase CLI-created migration; do not hand-invent migration filenames.
+5. Enable RLS on every EPM table, including the two typed impact-plan link tables.
+6. Keep the `trhub` schema ungranted to client roles until policies and safe projections are reviewed; do not assume schema exposure.
+7. Implement safe member-result and published-aggregate projections without exposing private comments, drafts, raw evidence, or audit metadata. Use `security_invoker = true` for any client-readable view where supported.
+8. Add transactional constraints/triggers for 100% completed evaluation weights, one evaluation per member/period, one period per year/month, impact-plan minimum-one-link, and append-only corrections.
+9. Run positive and negative authorization tests plus constraint tests on a local database or isolated Supabase branch.
+10. Run Supabase security/performance issues checks and inspect migration diff.
+11. Obtain explicit approval before applying any migration to a shared/live Supabase environment.
 
 ## 9. Supabase platform notes
 
