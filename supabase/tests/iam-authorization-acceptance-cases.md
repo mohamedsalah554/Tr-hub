@@ -132,3 +132,25 @@
 | IAM-074 | System Admin attempts session revocation or security-sensitive global settings | Deny |
 | IAM-075 | System Admin changes an explicitly delegated non-security setting | Allow only for that setting; audit event recorded |
 | IAM-076 | Super Admin revokes a System Admin delegation and System Admin retries | Deny on next protected request under the defined authorization-freshness strategy |
+
+## L. Granular permission key behavior
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-077 | A role has `planning.view` but not `planning.update`; it attempts an update | Deny |
+| IAM-078 | A role has `training.update` but not `training.publish`; it attempts to publish | Deny |
+| IAM-079 | A role has `meetings.view` but not `meetings.approve`; it attempts approval | Deny |
+| IAM-080 | A role has `documents.create` but no `documents.publish`; it attempts publication | Deny |
+| IAM-081 | A role has `communication.create` but no `communication.publish`; it attempts publication | Deny |
+| IAM-082 | A role has `surveys.update` but no `surveys.publish`; it attempts publication | Deny |
+| IAM-083 | Deputy Admin performs each ordinary operation in modules planning/training/evaluation/meetings/documents/communication/surveys within committee scope | Allow only for the corresponding granular key and workflow state |
+| IAM-084 | Deputy Admin attempts any IAM, audit, export, session, or sensitive-data operation without separately approved authority | Deny |
+| IAM-085 | Member requests a record outside ownership, assignment, participation, attendee/trainee, or explicit-share scope | Deny |
+| IAM-086 | Member updates own allowlisted contact fields | Allow |
+| IAM-087 | Member updates protected identity, membership, role, permission, status, or organizational-position fields | Deny |
+| IAM-088 | System Admin uses a technical/admin permission not explicitly delegated by Super Admin | Deny |
+| IAM-089 | System Admin attempts delegation above own ceiling or Super Admin elevation | Deny |
+| IAM-090 | Any role has a view key but no matching create/update/publish/approve/archive key | Deny the ungranted action |
+| IAM-091 | User's account is disabled or permission/delegation revoked, then a protected operation is retried | Deny on next protected request |
+| IAM-092 | User attempts a sensitive field read with only the ordinary module view key | Deny sensitive fields; return only permitted fields if partial response is supported |
+| IAM-093 | A publish/approve operation is attempted before required workflow state/validation | Deny |
+| IAM-094 | A row update changes ownership, committee, assignee, or relationship to an unauthorized scope | Deny |
