@@ -306,3 +306,12 @@ The user authorized and approved one consolidated review of all remaining EPM li
 - Clarified independent RLS: FK existence and project/team/training/document/task visibility never imply EPM record access.
 - Added acceptance cases EPM-226 through EPM-236.
 - This closes the logical target-name discovery gap only. Parent physical DDL/migration order, actor FK mapping, transactional minimum-one-link enforcement, and local RLS/integrity tests remain outstanding. No live Supabase changes.
+
+
+## EPM decision — Impact Plan minimum-one link enforcement approved (2026-12-08)
+- Approved PostgreSQL `DEFERRABLE INITIALLY DEFERRED` constraint triggers as the authoritative mechanism ensuring every persisted impact plan has at least one typed project and/or program link at transaction commit.
+- Project-only, program-only, and both are valid. A zero-link plan cannot commit. Deleting one of multiple links is allowed; deleting/reassigning the final link is rejected unless another valid link remains by commit.
+- Validation covers plan writes and both link tables' INSERT/UPDATE/DELETE, validates old/new plan IDs, same-committee scope, and serializes per plan to prevent concurrent final-link removal races.
+- Internal trigger helpers must be server-owned, use a pinned safe search_path, and not be client-callable. RLS/workflow permissions remain independently enforced.
+- Added acceptance cases EPM-237 through EPM-250. These are test specifications, not executed test results.
+- Structural design blocker #7 is CLOSED AS DESIGN. Trigger DDL, migration, security review, and local integrity/concurrency tests remain. No live Supabase changes.
