@@ -87,3 +87,11 @@
 - Assert denied requests do not leak row existence or sensitive fields.
 - Run after every policy/helper change and before any grant is enabled.
 - Keep live project unchanged until this suite is executable and passes.
+
+## H. Approved audit-log boundary
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-051 | System Admin requests audit log | Deny |
+| IAM-052 | Deputy Admin requests audit log | Deny |
+| IAM-053 | Member requests audit log | Deny |
+| IAM-054 | Super Admin requests audit log | Allow; access is audited where feasible |
