@@ -628,3 +628,21 @@
 | EPM-248 | Client attempts to call internal trigger validation helper directly | Deny; helper is not client-executable |
 | EPM-249 | Client attempts to bypass deferred enforcement through direct link-table writes | Constraint still fires; invalid transaction cannot commit |
 | EPM-250 | Remove one link while another link exists but the actor lacks permission to mutate that relationship | Deny under RLS/workflow authorization |
+
+
+### EPM — actor/account versus Member identity acceptance cases (proposal)
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| EPM-251 | Human evaluator actor references a valid user_accounts.id | Allow; actor FK targets user_accounts |
+| EPM-252 | Evaluator actor column is populated with a members.id that has no matching user_accounts.id | Reject; no account/member ID fallback |
+| EPM-253 | Evaluated member_id references a valid members.id | Allow; subject FK targets members |
+| EPM-254 | Owner/assignee member field references a user_accounts.id that is not a members.id | Reject |
+| EPM-255 | Actor account is linked to a Member through user_accounts.member_id | Keep actor identity as account ID and subject/owner identity as Member ID |
+| EPM-256 | Client attempts to submit or alter evaluator/approver/created_by actor identity | Ignore/reject client value; derive actor server-side |
+| EPM-257 | Historical EPM actor or Member is disabled/archived | Preserve FK and history; access follows current status and permissions |
+| EPM-258 | Delete a referenced account or Member | Reject through ON DELETE RESTRICT |
+| EPM-259 | User-kind history event has NULL actor_user_id | Reject |
+| EPM-260 | System/Service-kind history event has NULL actor_user_id | Allow only if autonomous event kind is explicitly permitted and trusted |
+| EPM-261 | System/Service-kind event supplies a human actor_user_id | Reject inconsistent actor_kind/account combination |
+| EPM-262 | Client attempts to forge actor_kind or call an autonomous event path | Deny; trusted workflow controls actor classification |
