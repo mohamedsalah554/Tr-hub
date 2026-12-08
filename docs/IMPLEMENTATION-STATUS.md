@@ -126,3 +126,13 @@
 - Any future direct-grant capability requires a separately approved design for expiry, scope, grantor authority, revocation, audit, conflict resolution, and tests.
 - Added acceptance tests IAM-109–IAM-113.
 - Documentation only: no live permission assignments, schema, policies, grants, or users changed.
+
+
+## IAM decision recorded — session revocation freshness
+- Approved maximum revocation propagation: 60 seconds for protected operations.
+- Protected requests must check authoritative server-side account/session/permission state; JWT claims and client state alone are insufficient.
+- Protected operations must pass through a trusted server-side gateway; direct client Data API access remains disabled unless equivalent enforcement is proven.
+- Authorization/session cache TTL must not exceed 60 seconds; sensitive operations require fresh checks; revocation events should invalidate cache sooner.
+- JWT-to-session mapping must be confirmed against current Supabase Auth session claims and mapped to `trhub.user_sessions` before implementation.
+- Added acceptance tests IAM-114–IAM-121.
+- Documentation only: no live Auth settings, token lifetime, session rows, policies, grants, functions, or users changed.
