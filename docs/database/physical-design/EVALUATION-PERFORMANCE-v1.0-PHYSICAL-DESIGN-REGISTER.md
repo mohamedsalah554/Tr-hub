@@ -125,3 +125,10 @@ Do not copy these labels to the period, KPI, review, project/program evaluation,
 ## 9. Supabase platform notes
 
 The connected project is PostgreSQL 17.12. Current Supabase changelog notes that new tables are no longer automatically exposed to Data/GraphQL APIs; do not rely on implicit exposure. Explicitly review schema exposure and grants as a separate step. This EPM design keeps direct client grants closed until RLS and safe projections are ready.
+
+
+## 10. Approved ownership FK decision — 2026-12-08
+- User approved that the owner of both impact measurement plans and impact follow-ups is a committee Member, not a user account.
+- Preserve the approved logical field name `owner`; map it physically to `owner_member_id UUID NOT NULL` referencing `trhub.members(id)` with `ON DELETE RESTRICT` in both `IMPACT_MEASUREMENT_PLANS` and `IMPACT_FOLLOW_UPS`. Document this logical-to-physical naming map in the final data dictionary.
+- The owning Member relationship identifies operational responsibility only; it grants no additional read/write permissions by itself. RLS must independently enforce role, committee scope, record scope, workflow, and any delegated permission.
+- This is a documentation/physical-design decision only. No migration or live Supabase change was made.
