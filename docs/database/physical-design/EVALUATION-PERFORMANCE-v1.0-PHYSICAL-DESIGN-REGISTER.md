@@ -293,3 +293,144 @@ Persisted states: `Draft`, `Open`, `In_Progress`, `Blocked`, `Completed`, `Cance
 - Similar labels in separate tables are independently enforced. No table may inherit another table's transition graph by name similarity.
 - This consolidated decision closes the EPM lifecycle vocabulary blocker. Other physical blockers (typed recommendation source FKs, exact cross-module FK targets, transactional minimum-one-impact-plan-link enforcement, immutable correction/version schema, actor FK finalization) remain separate and must be resolved before DDL.
 - Documentation/physical-design decision only; no migration or live Supabase change was made.
+ 
+
+## 17. Immutable History & Versioning — approved physical design (2026-12-08)
+
+### 17.1 Scope and principles
+The user approved the three-layer architecture: (1) live business records, (2) immutable content snapshots, and (3) append-only workflow/event history. The four supporting tables below are physical support structures, not new business modules:
+- `EPM_RECORD_HISTORY`
+- `EPM_RECORD_VERSIONS`
+- `EPM_CORRECTION_LINKS`
+- `EPM_EVALUATION_VERSION_DETAILS`
+
+The design applies to EPM records and their sensitive history. It does not replace PostgreSQL audit/security logging, application logs, or the existing business tables. Business workflow state remains on its owning business row; history and versions are append-only evidence.
+
+### 17.2 Typed subject references — no polymorphic entity IDs
+Both `EPM_RECORD_HISTORY` and `EPM_RECORD_VERSIONS` must identify their subject through typed nullable FK columns, never an unconstrained `entity_type + entity_id` pair. The typed subject set covers:
+- `MEMBER_EVALUATION_PERIODS`
+- `MEMBER_PERFORMANCE_EVALUATIONS`
+- `MEMBER_EVALUATION_CRITERIA`
+- `MEMBER_EVALUATION_SCORES`
+- `MEMBER_EVALUATION_WEIGHTS`
+- `COMMITTEE_PERFORMANCE_INDICATORS`
+- `COMMITTEE_KPI_MEASUREMENTS`
+- `COMMITTEE_PERFORMANCE_REVIEWS`
+- `PROJECT_EVALUATIONS`
+- `PROGRAM_EVALUATIONS`
+- `IMPACT_MEASUREMENT_PLANS`
+- `IMPACT_INDICATORS`
+- `IMPACT_BASELINE_MEASUREMENTS`
+- `IMPACT_MEASUREMENTS`
+- `IMPACT_FOLLOW_UPS`
+- `ANNUAL_PERFORMANCE_REVIEWS`
+- `PERFORMANCE_RECOMMENDATIONS`
+
+Each supporting row has exactly one populated typed subject FK; all other subject FK columns are NULL. Enforce with a database CHECK that sums the non-NULL subject references to exactly one, plus real FK constraints using `ON DELETE RESTRICT`. Exact physical target table names and column names must be mapped against the final EPM and cross-module physical schemas before DDL; the logical entity names above are not permission to invent table names.
+
+### 17.3 EPM_RECORD_HISTORY — append-only event ledger
+Required columns:
+- `id UUID PRIMARY KEY`
+- the 17 typed nullable subject FK columns listed in 17.2, exactly one populated
+- `event_type TEXT NOT NULL` with a closed allowlist enforced by CHECK/reference catalog (e.g. `Created`, `Submitted`, `Correction_Requested`, `Verified`, `Approved`, `Rejected`, `Reopened`, `Superseded`, `Published`, `Archived`, `Field_Corrected`, `Status_Changed`)
+- `from_status TEXT NULL`, `to_status TEXT NULL` (informational snapshots; actual state remains on the business row and is validated against that table's own lifecycle)
+- `actor_user_account_id UUID NOT NULL` FK to `trhub.user_accounts(id)` with `ON DELETE RESTRICT`
+- `occurred_at TIMESTAMPTZ NOT NULL DEFAULT transaction_timestamp()` (server-generated; client cannot supply/override)
+- `reason TEXT NULL`; mandatory for every workflow action whose lifecycle requires a reason
+- `change_summary JSONB NULL` for allowlisted, non-secret metadata only; never store passwords, tokens, session secrets, or duplicate sensitive comments here
+- `record_version_id UUID NULL` FK to `EPM_RECORD_VERSIONS(id)` with `ON DELETE RESTRICT`
+- `request_id UUID NULL` for idempotency/correlation; unique partial index where non-NULL with event type and subject
+- `created_at` is the event timestamp; no mutable `updated_at`
+
+Indexes:
+- one partial index per typed subject FK with `occurred_at DESC`
+- `(actor_user_account_id, occurred_at DESC)`
+- `(event_type, occurred_at DESC)`
+- unique idempotency key for non-NULL request identifiers.
+
+### 17.4 EPM_RECORD_VERSIONS — immutable full snapshots
+Required columns:
+- `id UUID PRIMARY KEY`
+- the same 17 typed nullable subject FK columns, exactly one populated
+- `version_chain_id UUID NOT NULL`: lineage token shared by the original record and any replacement records in the same correction chain; it is not a polymorphic record reference
+- `version_number INTEGER NOT NULL CHECK (version_number > 0)`, unique with `version_chain_id`
+- `snapshot_schema_version SMALLINT NOT NULL CHECK (snapshot_schema_version > 0)`
+- `snapshot JSONB NOT NULL`: complete, allowlisted business snapshot for that record family, with a documented schema version; never include authentication secrets
+- `content_hash BYTEA NOT NULL`: SHA-256 digest computed by the trusted database/version writer over canonical snapshot bytes and schema version
+- `version_reason TEXT NOT NULL`
+- `created_by_user_account_id UUID NOT NULL` FK to `trhub.user_accounts(id)` with `ON DELETE RESTRICT`
+- `created_at TIMESTAMPTZ NOT NULL DEFAULT transaction_timestamp()`
+- optional `source_request_id UUID` for idempotency.
+
+Constraints and behavior:
+- Unique `(version_chain_id, version_number)`; unique idempotency for non-NULL source request.
+- Typed parent FK uses `ON DELETE RESTRICT`; never cascade-delete snapshots.
+- The version writer verifies that the typed parent row's `version_chain_id` matches the version row and that the version number is the next number in the chain.
+- Every versioned business row carries `version_chain_id UUID NOT NULL`; a new unrelated record receives a new UUID. A correction/replacement row inherits the original chain UUID. This is lineage metadata, not an access grant.
+- Create snapshots at controlled material checkpoints: first submission, verification/approval/publication, authorized reopen, material definition changes, and correction/replacement. Do not snapshot every keystroke or harmless UI-only edit.
+- The snapshot is a historical fact and cannot be updated or deleted. A schema change creates a new `snapshot_schema_version`; never reinterpret an old JSONB snapshot silently.
+- Hash computation must be deterministic over canonical serialization; the exact canonicalization helper and pgcrypto availability are DDL prerequisites and must be tested locally. If pgcrypto is unavailable, do not silently substitute a weaker or client-supplied hash.
+
+### 17.5 EPM_CORRECTION_LINKS — explicit replacement lineage
+Required columns:
+- `id UUID PRIMARY KEY`
+- `prior_version_id UUID NOT NULL` FK to `EPM_RECORD_VERSIONS(id)` with `ON DELETE RESTRICT`
+- `replacement_version_id UUID NOT NULL` FK to `EPM_RECORD_VERSIONS(id)` with `ON DELETE RESTRICT`
+- `correction_kind TEXT NOT NULL` allowlisted by record family (e.g. measurement correction, evaluation replacement, authorized reopen version, indicator-definition revision)
+- `reason TEXT NOT NULL`
+- `created_by_user_account_id UUID NOT NULL` FK to `trhub.user_accounts(id)`
+- `created_at TIMESTAMPTZ NOT NULL DEFAULT transaction_timestamp()`
+- `applied_by_user_account_id UUID NULL` FK to `trhub.user_accounts(id)`
+- `applied_at TIMESTAMPTZ NULL`
+- optional `application_event_id UUID` FK to `EPM_RECORD_HISTORY(id)`.
+
+Constraints and behavior:
+- Prior and replacement version IDs must differ, belong to the same `version_chain_id` and same typed record family, and replacement version number must be greater. Enforce in a trusted trigger/function because a row CHECK cannot inspect referenced rows.
+- One replacement version can have at most one prior-version link. Prevent cycles and branching current-lineage ambiguity through trusted workflow validation and uniqueness.
+- `applied_at` and `applied_by_user_account_id` are either both NULL (pending/unapplied) or both non-NULL (applied); enforce with CHECK.
+- A correction link is applied only in the same transaction that verifies/approves the replacement and updates the prior business record to its table-specific terminal/superseded state. If replacement is rejected, the prior approved/verified record remains current; the link remains historical and unapplied.
+- This table records lineage, not permission. Reading either linked version still requires independent record/committee/field/document authorization.
+
+### 17.6 EPM_EVALUATION_VERSION_DETAILS — normalized member-evaluation snapshot rows
+Required columns:
+- `id UUID PRIMARY KEY`
+- `evaluation_version_id UUID NOT NULL` FK to `EPM_RECORD_VERSIONS(id)` with `ON DELETE RESTRICT`
+- `criterion_id UUID NOT NULL` FK to the final physical member-evaluation criteria table with `ON DELETE RESTRICT`
+- `criterion_code_snapshot TEXT NOT NULL`
+- `criterion_name_snapshot TEXT NOT NULL`
+- `weight_snapshot NUMERIC(5,2) NOT NULL CHECK (weight_snapshot BETWEEN 0 AND 100)`
+- `score INTEGER NOT NULL CHECK (score BETWEEN 1 AND 10)`
+- `weighted_score NUMERIC(5,2) NOT NULL`
+- `created_at TIMESTAMPTZ NOT NULL DEFAULT transaction_timestamp()`
+
+Constraints and behavior:
+- Unique `(evaluation_version_id, criterion_id)`.
+- A trusted validation function ensures the referenced version row is specifically a `MEMBER_PERFORMANCE_EVALUATIONS` version; it also verifies that the version's parent evaluation, period, criterion snapshot, and total applied weights are consistent.
+- For a complete evaluation version, the sum of `weight_snapshot` equals exactly 100.00; enforce at the transaction boundary (deferred constraint trigger/trusted RPC), not a row CHECK.
+- Rows are immutable after creation. Reopening creates a new evaluation version and new detail rows; the previous detail set remains intact.
+- This table is restricted at least as tightly as the underlying member evaluation; Members never gain access to evaluator comments or restricted evidence through this table.
+
+### 17.7 Transactional workflows
+All snapshot creation, history append, correction-link application, and business-row state changes execute in one trusted PostgreSQL transaction (security-definer RPC or tightly controlled database trigger/service role):
+1. Validate authenticated actor from trusted session context; never trust a client-supplied actor ID.
+2. Validate exact permission, committee scope, record relationship, field allowlist, and table-specific transition.
+3. Lock affected business rows and relevant version-chain rows with `SELECT ... FOR UPDATE`.
+4. Validate optimistic/idempotency key and expected current state/version.
+5. Create immutable snapshot/detail rows as required.
+6. Append event history with server timestamp and reason.
+7. Apply state/link updates only after all preconditions pass.
+8. Commit atomically; any failure rolls back all effects.
+
+Concurrent corrections must serialize; two replacements cannot both become current. Use row locks plus unique/partial constraints appropriate to each record family.
+
+### 17.8 Immutability, privileges, RLS, and privacy
+- Revoke direct client `INSERT/UPDATE/DELETE` on history, version, correction-link, and evaluation-version-detail tables. Writes only through trusted workflow functions/triggers.
+- Deny UPDATE and DELETE through triggers/privileges even for ordinary administrative roles. Exceptional correction to an erroneous history event is represented by a new compensating event, never mutation.
+- RLS is enabled on all four supporting tables. SELECT follows the exact source record's committee, role, field, workflow, and document/evidence scope. No broad table-level history access.
+- Super Admin has authorized oversight; System Admin requires exact active delegation; Deputy Admin only with exact EPM permission and committee scope. Sensitive member evaluation data remains restricted; Members receive only their approved/released safe projections.
+- No secrets, credentials, access tokens, session tokens, or unnecessary personal data in snapshots/history. Retention follows the source record's approved retention policy; no hard delete.
+- Audit events and immutable business versions are separate concerns; security logs must not become a backdoor for business-data access.
+
+### 17.9 DDL gates and explicit non-goals
+Before writing migrations, confirm exact physical names for all 17 EPM target tables and the actor FK target; verify `user_accounts` exists with the approved key; choose the final canonical JSON serialization/hash implementation; define versionable fields and redaction schemas per record family; map current-row uniqueness rules per workflow; and test RLS on linked versions and history.
+This design does not create migrations, run SQL, alter live Supabase, or decide retention durations. It is the approved physical design for subsequent local DDL/test preparation only.
