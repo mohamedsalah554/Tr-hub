@@ -71,3 +71,11 @@
 - Member ID/code, official membership reference, join date, organizational positions, membership/account status, technical roles, permissions, and other members' data remain protected.
 - Official full-name changes go through an authorized administrator, not the ordinary member self-service form.
 - Added acceptance tests IAM-062–IAM-067. Enforcement must be server-side; live RLS/grants remain unchanged.
+
+
+## IAM decision recorded — System Admin delegated technical administration
+- Approved: System Admin is responsible for day-to-day technical administration through explicit, granular permissions delegated by Super Admin.
+- Delegable operations may include member-profile administration and selected account lifecycle operations (view/create/disable/reset password), each granted separately.
+- System Admin cannot create/assign/modify Super Admin authority or exceed its delegation ceiling.
+- No audit-log access, data export, session revocation, or security-sensitive/global security settings. Narrow non-security settings require explicit delegation.
+- Added acceptance tests IAM-068–IAM-076. Live role grants, RLS, and database grants remain unchanged until executable authorization tests and secure policies are ready.
