@@ -109,7 +109,7 @@ Continue the existing TR Hub security architecture and RLS design review from th
 
 
 ## Latest continuation checkpoint — Training Management RLS (2026-12-08)
-- Training Management RLS matrix now covers all 18 approved logical entities in `docs/security/RLS-RECORD-SCOPE-MATRIX-v1.0.md`, section 4 and its subsections 4.1–4.19.
+- Training Management RLS matrix now covers all 18 approved logical entities in `docs/security/RLS-RECORD-SCOPE-MATRIX-v1.0.md`, section 8 and its subsections 8.1–8.19.
 - Training acceptance tests continue as TM-001–TM-045 in `supabase/tests/iam-authorization-acceptance-cases.md`.
 - Preserve the approved workflows: three program types; six enrollment states and no waitlist; manual individual/bulk registration; no trainee self-registration or trainee login; Present/Absent/Late/Excused attendance; Present+Late counted and Excused excluded; attendance correction by Super Admin only with mandatory reason and before/after log; separate identity-linked session and final evaluations; optional session survey and separate final program survey; certificates remain outside this Training table set.
 - Physical Design must carry the exact approved program-type and enrollment-state labels from the workflow decision record and resolve the evaluator FK target; do not invent values or schema.
