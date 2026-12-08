@@ -49,3 +49,10 @@ Scope limitation: this is a clean PostgreSQL 17.12 database with the project-req
 ## Existing-project migration history
 
 The live project has applied migration versions 0002–0011, while the current repository contains only the 0011 source. This baseline does not repair that historical gap. For existing environments, a separate, tested ledger-reconciliation procedure is required. Any such procedure must first be proven on a disposable clone and separately approved before production use.
+
+
+## Full Supabase local-stack verification
+
+The catalog-derived baseline was also applied successfully to a disposable **full Supabase local stack** in GitHub Actions on 2026-12-08. The workflow started the complete local stack, confirmed the platform schemas and standard API roles were available, applied the baseline to the disposable database, passed the catalog/security assertions and behavioral tests, and stopped the stack successfully. Run: [full Supabase local-stack verification](https://github.com/mohamedsalah554/Tr-hub/actions/runs/48060692030).
+
+This extends the clean-room result to compatibility with the local Supabase stack and its platform-managed schemas/roles being present. It does **not** verify or reconcile the repository's historical migration sequence, does not test Auth sign-in/session flows or Edge Functions, and does not authorize applying the baseline to the live project. The live Supabase project and its migration ledger remained untouched.
