@@ -172,3 +172,32 @@ The user explicitly chose to continue using the existing Supabase project rather
 5. Never fabricate missing historical migrations 0002–0010 or manually edit the migration ledger.
 
 **Current status:** EXISTING LIVE PROJECT RETAINED; LIVE BASELINE PREFLIGHT PASSED; LOCAL FULL-STACK TEST PASSED. Operational-module DDL remains gated by exact approved field dictionaries, dependency resolution, migration provenance handling, trusted workflows, RLS design, and executable tests. The prior backup-verification stop condition is waived by the user's explicit instruction for this project, while destructive operations remain excluded unless strictly necessary and separately assessed.
+
+
+## Historical migration SQL recovery — 2026-12-08
+
+**Recovery result: SUCCESS.** The original SQL for applied migrations 0002–0010 was recovered read-only from the existing project's `supabase_migrations.schema_migrations.statements` array. The ledger contains one SQL statement for each of the ten versions 0002–0011. The recovered SQL lengths match the committed 0002–0010 files after the repository's final newline (ledger character count is one character longer for each file). Migration 0011 was already present in the repository and its SQL body matches the recorded statement; its file also retains explanatory comments not stored in the ledger statement.
+
+The nine recovered files have been restored under `supabase/migrations/` using their original version timestamps and migration names:
+- `20261207175721_tr_hub_0002_lock_down_internal_api_surface.sql`
+- `20261207183303_tr_hub_0003_index_foreign_key_columns.sql`
+- `20261207223201_tr_hub_0004_prevent_duplicate_active_access_grants.sql`
+- `20261207223252_tr_hub_0005_seed_initial_iam_role_permission_matrix.sql`
+- `20261207223453_tr_hub_0006_allow_multiple_committee_members.sql`
+- `20261207223553_tr_hub_0007_restrict_internal_function_execution.sql`
+- `20261207232208_tr_hub_0008_remove_duplicate_active_grant_indexes.sql`
+- `20261207232259_tr_hub_0009_relocate_extensions_out_of_public.sql`
+- `20261207232324_tr_hub_0010_enforce_rls_on_future_internal_tables.sql`
+
+All ten migration files (0002–0011) were fetched back from GitHub after commit and verified present. No historical SQL was invented. No Supabase migration row was inserted, deleted, repaired, or edited. No live DDL or data mutation was performed.
+
+### Revised migration adoption path
+1. Keep the restored historical files byte-faithful to the ledger SQL statement content; comments may be retained as comments only.
+2. Run `supabase migration list --remote=rdukbgwaxfrjqnhvnhvi` from a linked local checkout and verify all ten versions align exactly.
+3. On a disposable local Supabase stack, run the restored migrations in timestamp order from an empty database (with the original migration 0001/base schema source recovered from the repository's earlier schema setup or a verified baseline bootstrap). Verify final catalog and seed assertions.
+4. Run the existing-baseline adoption path against a disposable stack whose schema is already provisioned, ensuring migrations are not replayed over existing objects.
+5. Only after the clean replay and existing-live alignment both pass, allow new forward-only migrations after 0011.
+6. Do not run `migration repair` or `db push` against production merely to silence a mismatch. With the original SQL restored, repair should not be needed unless a separately verified timestamp discrepancy is found.
+
+### Important remaining nuance
+The repository's current migrations directory begins at 0002; migration 0001/base schema creation is represented by the catalog baseline, not a recovered historical file. Therefore the clean replay must explicitly test the documented bootstrap-plus-0002–0011 route. Do not claim a complete original-history replay until that bootstrap contract is verified.
