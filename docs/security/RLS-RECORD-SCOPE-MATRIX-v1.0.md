@@ -882,3 +882,14 @@ The following workflow definitions are table-specific. All status writes, actors
 - History event actor and timestamps are server-derived. Snapshots redact secrets and store only allowlisted business fields. Correction lineage never grants access.
 - Atomic correction workflow locks prior and replacement records, validates state and permission, writes replacement snapshot/event/link, and supersedes the prior record only after replacement verification/approval in one transaction. If the replacement is rejected, the prior approved/verified record remains current.
 - A failed step rolls back all writes. Concurrent replacements must serialize; only one current approved/verified version may remain per applicable lineage.
+
+
+## 20. PERFORMANCE_RECOMMENDATIONS typed-source authorization — approved 2026-12-08
+- Exactly one source FK is populated from the approved set: member performance evaluation, committee performance review, project evaluation, program evaluation, or annual performance review. The source kind is derived from the populated typed FK; do not persist an unconstrained polymorphic `source_type + source_id` pair.
+- Creation validates the exact source record exists, belongs to the same committee scope, and is in its own approved eligible state: member evaluation `Closed`; committee review `Approved`; project evaluation `Approved`; program evaluation `Approved`; annual review `Approved` or `Published`.
+- Recommendation creation permission does not grant access to the source. The actor must independently have permission to use that source; restricted member-evaluation comments/scores must not be copied or exposed.
+- Reading a recommendation cannot reveal restricted source contents. Show only an authorized safe label/reference or a non-disclosing unavailable marker.
+- Source FK is immutable after creation. Wrong-source correction requires cancellation with reason and a new recommendation linked to the correct source.
+- `linked_task_id` is a separate typed relationship. Task assignment, task visibility, project/program membership, and source visibility do not independently grant recommendation access.
+- Source and recommendation RLS are evaluated independently against exact committee scope, role, permission, field sensitivity, and workflow state. Source archiving does not delete or retarget the recommendation.
+- Source FKs use `ON DELETE RESTRICT`; source-to-recommendation lookup indexes do not grant SELECT access.
