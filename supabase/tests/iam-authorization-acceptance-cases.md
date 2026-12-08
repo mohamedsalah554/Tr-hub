@@ -1,0 +1,89 @@
+# IAM Authorization Acceptance Tests — proposal v0.1
+
+**Status:** Test specification only. These are not executable policy tests yet. No RLS policies or database grants are installed. Run through trusted API/database paths using isolated synthetic accounts and records.
+
+## A. Role baseline
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-001 | Active Super Admin accesses an authorized system setting | Allow; audit event recorded |
+| IAM-002 | System Admin accesses a global security setting without delegated permission | Deny |
+| IAM-003 | Deputy Admin requests IAM roles or account lifecycle operation | Deny |
+| IAM-004 | Deputy Admin requests audit log | Deny |
+| IAM-005 | Member requests committee-wide member directory | Deny |
+| IAM-006 | Member requests own permitted profile fields | Allow |
+| IAM-007 | Member has no active role or permission | Deny by default |
+| IAM-008 | Inactive role or inactive permission is assigned | Deny |
+| IAM-009 | Revoked role or direct permission grant is used | Deny |
+| IAM-010 | User has multiple active roles | Only explicit permission union, still subject to record/field scope and deny rules |
+
+## B. Deputy Admin operational scope
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-011 | Deputy Admin views operational record in authorized module 2–9 scope | Allow |
+| IAM-012 | Deputy Admin accesses unrelated/private record without assignment, participation, ownership, or share | Deny |
+| IAM-013 | Deputy Admin attempts account creation, password reset, role assignment, session revocation, or global settings | Deny |
+| IAM-014 | Deputy Admin attempts export | Deny |
+| IAM-015 | Deputy Admin attempts audit-log access | Deny |
+| IAM-016 | Deputy Admin accesses private evaluation answers without explicit evaluator/reviewer authorization | Deny |
+| IAM-017 | Deputy Admin accesses survey respondent identity without explicit authorization | Deny |
+
+## C. Record scope and IDOR protection
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-018 | Member reads own record | Allow permitted fields |
+| IAM-019 | Member substitutes another member UUID in request path/body | Deny; no data leakage |
+| IAM-020 | Assigned user reads assigned record | Allow |
+| IAM-021 | Assignment is revoked, then user retries | Deny |
+| IAM-022 | Participant reads record for own participation | Allow permitted fields only |
+| IAM-023 | User reads record explicitly shared with them | Allow within share scope |
+| IAM-024 | Share expires or is revoked, then user retries | Deny |
+| IAM-025 | Client changes owner_id, member_id, assignee, or scope field during update | Deny |
+| IAM-026 | User inserts a record owned by another user | Deny |
+
+## D. Permission lifecycle and escalation
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-027 | Grantor attempts to grant permission above delegation ceiling | Deny |
+| IAM-028 | Direct user permission is revoked | Deny on next protected request under defined freshness strategy |
+| IAM-029 | Direct user grant has expired | Deny |
+| IAM-030 | User assigns Super Admin to self/another user without authority | Deny |
+| IAM-031 | Legacy iam.accounts.manage is used during migration to granular keys | No implicit privilege expansion; compatibility explicitly defined |
+| IAM-032 | Disabled, locked, or archived account performs protected request | Deny |
+
+## E. API/RLS behavior
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-033 | Unauthenticated request to protected data | Deny |
+| IAM-034 | Authenticated role without application permission | Deny |
+| IAM-035 | UPDATE without matching SELECT scope | No row mutation; explicit API denial |
+| IAM-036 | UPDATE changes row scope to unauthorized owner/assignee | Deny by resulting-row check |
+| IAM-037 | Client queries view over protected tables | Underlying RLS enforced; no definer bypass |
+| IAM-038 | Client attempts privileged endpoint; service credential must not be present client-side | Deny |
+| IAM-039 | User-editable Auth metadata claims admin role | Must not grant authorization |
+| IAM-040 | Role/permission revoked while old JWT remains valid | Sensitive operation rechecks current authorization/session state |
+
+## F. Public survey boundary
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-041 | Public visitor opens published survey with valid public token | Allow intended public survey fields only |
+| IAM-042 | Public visitor submits to published survey | Allow validated submission fields only |
+| IAM-043 | Public visitor reads draft/unpublished survey | Deny |
+| IAM-044 | Public visitor enumerates submissions or respondent identities | Deny |
+| IAM-045 | Expired, revoked, or malformed survey token | Deny |
+
+## G. Field-level and audit requirements
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-046 | Ordinary operational user reads member record | Only approved non-sensitive fields returned |
+| IAM-047 | User without evaluation permission requests private evaluator notes | Deny |
+| IAM-048 | User without identity privilege requests identifiable survey response | Deny |
+| IAM-049 | User reads private document without explicit share | Deny |
+| IAM-050 | Sensitive operation succeeds or fails | Audit actor/action/target/outcome; never passwords, tokens, or secrets |
+
+## Test execution requirements
+- Use isolated synthetic accounts and fixture records only.
+- Include one account per technical role and cases with multiple roles.
+- Verify API response and database state after attempted writes.
+- Assert denied requests do not leak row existence or sensitive fields.
+- Run after every policy/helper change and before any grant is enabled.
+- Keep live project unchanged until this suite is executable and passes.
