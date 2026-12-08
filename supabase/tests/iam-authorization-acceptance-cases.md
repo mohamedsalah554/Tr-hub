@@ -107,3 +107,14 @@
 | IAM-059 | Deputy Admin attempts data export | Deny |
 | IAM-060 | Deputy Admin requests private evaluation answers, survey respondent identity, or restricted documents without a separate explicit sensitive-data authorization | Deny |
 | IAM-061 | Deputy Admin publishes a public survey | Allow only when required validation/approval workflow is satisfied; public visitor sees published survey fields only |
+
+
+## J. Member self-service profile editing (approved design)
+| ID | Scenario | Expected |
+|---|---|---|
+| IAM-062 | Member views own profile | Allow only own profile and approved visible fields |
+| IAM-063 | Member updates own approved contact/phone field | Allow; validate and audit change |
+| IAM-064 | Member submits an update to another member's profile | Deny; no data leakage or mutation |
+| IAM-065 | Member attempts to change member code/ID, official membership reference, join date, organizational position, membership/account status, technical role, or permission | Deny; no field mutation |
+| IAM-066 | Member attempts to change official full name through ordinary self-service edit | Deny; route through authorized administrator process |
+| IAM-067 | Member submits extra protected fields alongside an allowed phone update | Reject protected fields; do not silently accept unauthorized field changes |
